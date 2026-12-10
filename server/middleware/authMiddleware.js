@@ -19,6 +19,8 @@ export const protect = async (req, res, next) => {
         return res.status(401).json({ message: 'Invalid or expired session token, please sign in again.' });
       }
 
+      req.sessionExpiresAt = decoded.exp;
+
       if (mongoose.connection.readyState === 1) {
         try {
           req.user = await User.findById(decoded.id).select('-password');
@@ -66,16 +68,8 @@ export const requireAdmin = (req, res, next) => {
     return res.status(401).json({ message: 'Not authorized, please authenticate.' });
   }
 
-  const adminEmails = (process.env.ADMIN_EMAIL || '')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-
-  const userEmail = (req.user.email || '').toLowerCase().trim();
-
   const isAdmin =
     req.user.role === 'admin' ||
-    (userEmail && adminEmails.includes(userEmail)) ||
     (process.env.NODE_ENV === 'test' && req.headers['x-test-admin'] === 'true');
 
   if (!isAdmin) {

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X,
   Upload,
   FileCheck2,
   AlertTriangle,
@@ -21,9 +20,9 @@ import {
   getAdminPYQQuestions,
   verifyPYQQuestion,
   deletePYQQuestion,
-} from '../../api/aptitudePYQApi';
+} from '../api/aptitudePYQApi';
 
-export const AdminPYQModal = ({ isOpen, onClose, onRefreshData }) => {
+export default function Admin() {
   const [activeTab, setActiveTab] = useState('import'); // 'import' | 'manage'
   const [jsonInput, setJsonInput] = useState('');
   const [autoVerify, setAutoVerify] = useState(true);
@@ -35,29 +34,26 @@ export const AdminPYQModal = ({ isOpen, onClose, onRefreshData }) => {
   const [loadingQuestions, setLoadingQuestions] = useState(false);
   const [filterCompany, setFilterCompany] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [refreshCount, setRefreshCount] = useState(0);
+  const [repositoryError, setRepositoryError] = useState('');
 
   useEffect(() => {
-    if (isOpen && activeTab === 'manage') {
-      fetchAdminQuestions();
-    }
-  }, [isOpen, activeTab, filterCompany, filterStatus]);
-
-  const fetchAdminQuestions = async () => {
-    try {
-      setLoadingQuestions(true);
-      const res = await getAdminPYQQuestions({
-        company: filterCompany,
-        verificationStatus: filterStatus,
-        search: searchQuery,
-      });
-      setQuestions(res.questions || []);
-    } catch (err) {
-      console.error('Failed to fetch admin questions:', err);
-    } finally {
-      setLoadingQuestions(false);
-    }
-  };
+    if (activeTab !== 'manage') return;
+    const controller = new AbortController();
+    setLoadingQuestions(true);
+    setRepositoryError('');
+    getAdminPYQQuestions(
+      { company: filterCompany, verificationStatus: filterStatus },
+      controller.signal
+    ).then((data) => {
+      if (!controller.signal.aborted) setQuestions(data.questions || []);
+    }).catch(() => {
+      if (!controller.signal.aborted) setRepositoryError('Could not load the question bank. Select Refresh to try again.');
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoadingQuestions(false);
+    });
+    return () => controller.abort();
+  }, [activeTab, filterCompany, filterStatus, refreshCount]);
 
   const handleLoadAuthorizedTemplate = () => {
     const template = [
@@ -303,7 +299,6 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
       });
 
       setImportReport(res.report);
-      if (onRefreshData) onRefreshData();
     } catch (err) {
       console.error('Import error:', err);
       alert(err.response?.data?.message || 'Question import failed.');
@@ -318,7 +313,6 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
       setQuestions((prev) =>
         prev.map((q) => (q._id === id ? { ...q, verificationStatus: 'verified' } : q))
       );
-      if (onRefreshData) onRefreshData();
     } catch (err) {
       alert('Failed to verify question.');
     }
@@ -329,17 +323,15 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
     try {
       await deletePYQQuestion(id);
       setQuestions((prev) => prev.filter((q) => q._id !== id));
-      if (onRefreshData) onRefreshData();
     } catch (err) {
       alert('Failed to archive question.');
     }
   };
 
-  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
-      <div className="bg-[#FDFBF3] rounded-3xl border-3 border-[#0F1E1B] editorial-shadow-lg max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="mx-auto max-w-5xl px-3 py-6 sm:px-6">
+      <div className="bg-[#FDFBF3] rounded-3xl border-3 border-[#0F1E1B] editorial-shadow-lg w-full flex flex-col overflow-hidden">
         {/* Top Header */}
         <div className="p-6 border-b-2 border-[#0F1E1B]/15 flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -347,21 +339,15 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
               <ShieldCheck className="w-5 h-5" />
             </span>
             <div>
-              <h3 className="font-serif-headline text-2xl font-black text-[#0F1E1B]">
-                Admin PYQ Management Studio
-              </h3>
+              <h1 className="font-serif-headline text-2xl font-black text-[#0F1E1B]">
+                Admin · Aptitude question bank
+              </h1>
               <p className="text-xs text-[#0F1E1B]/70">
                 Authorized Import, Duplicate Detection, Verification & Question Repository
               </p>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-2 text-[#0F1E1B]/70 hover:text-[#C1440E] rounded-xl hover:bg-[#F5F2E6] border border-transparent hover:border-[#0F1E1B]/20"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
         {/* Tab Navigation */}
@@ -533,6 +519,7 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
               {/* Filter toolbar */}
               <div className="flex flex-wrap items-center gap-3 bg-[#F5F2E6] p-3 rounded-xl border border-[#0F1E1B]/15">
                 <select
+                  aria-label="Filter by company"
                   value={filterCompany}
                   onChange={(e) => setFilterCompany(e.target.value)}
                   className="px-2.5 py-1.5 rounded-lg border border-[#0F1E1B] text-xs font-bold bg-white"
@@ -547,6 +534,7 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
                 </select>
 
                 <select
+                  aria-label="Filter by verification status"
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
                   className="px-2.5 py-1.5 rounded-lg border border-[#0F1E1B] text-xs font-bold bg-white"
@@ -558,7 +546,7 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
                 </select>
 
                 <button
-                  onClick={fetchAdminQuestions}
+                  onClick={() => setRefreshCount((count) => count + 1)}
                   className="bg-[#0F1E1B] text-white px-3 py-1.5 rounded-lg text-xs font-bold"
                 >
                   Refresh
@@ -570,6 +558,8 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
                 <div className="text-center py-8 text-xs font-bold text-[#0F1E1B]/60">
                   Loading repository...
                 </div>
+              ) : repositoryError ? (
+                <p role="alert" className="p-4 text-sm text-rose-800">{repositoryError}</p>
               ) : questions.length === 0 ? (
                 <div className="text-center py-8 text-xs font-bold text-[#0F1E1B]/60 bg-white p-6 rounded-2xl border">
                   No questions match your current filters. Use the "Import & Validate" tab to seed authorized questions.
@@ -645,5 +635,3 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
     </div>
   );
 };
-
-export default AdminPYQModal;

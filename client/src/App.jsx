@@ -5,7 +5,8 @@ import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { Loader2 } from 'lucide-react';
 
-import LandingPage from './pages/LandingPage';
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const Admin = lazy(() => import('./pages/Admin'));
 import Login from './pages/Login';
 import Register from './pages/Register';
 
@@ -47,6 +48,7 @@ function MainLayout() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
+          <Route path="/admin" element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
           {/* Protected Application Routes */}
           <Route
             path="/dashboard"

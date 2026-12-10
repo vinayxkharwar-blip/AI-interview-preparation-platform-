@@ -8,7 +8,7 @@ test.describe('Authentication and Email Validation', () => {
       await page.waitForLoadState('networkidle');
     });
 
-    const invalidEmails = ['a@', 'abc', 'a@@b.com', 'a@b', '@gmail.com'];
+    const invalidEmails = ['a@', 'abc', 'a@@b.com', 'a@b', '@gmail.com', 'user@gmali.com', 'user@YAHHO.com'];
 
     for (const invalidEmail of invalidEmails) {
       test(`rejects invalid email format "${invalidEmail}" with clear error message`, async ({ page }) => {
@@ -58,7 +58,7 @@ test.describe('Authentication and Email Validation', () => {
       await page.waitForLoadState('networkidle');
     });
 
-    const invalidEmails = ['a@', 'abc', 'a@@b.com', 'a@b', '@gmail.com'];
+    const invalidEmails = ['a@', 'abc', 'a@@b.com', 'a@b', '@gmail.com', 'user@gmali.com', 'user@YAHHO.com'];
 
     for (const invalidEmail of invalidEmails) {
       test(`rejects invalid email format "${invalidEmail}" during registration`, async ({ page }) => {
@@ -95,7 +95,7 @@ test.describe('Authentication and Email Validation', () => {
 
   test.describe('End-to-End Registration & Login Lifecycle', () => {
     const timestamp = Date.now();
-    const uniqueEmail = `playwright_candidate_${timestamp}@example.com`;
+    const uniqueEmail = `playwright_candidate_${timestamp}@gmail.com`;
     const password = 'StrongPassword123!';
 
     test('registers successfully with leading/trailing spaces in email and logs in', async ({ page }) => {

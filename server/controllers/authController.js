@@ -31,12 +31,12 @@ if (!process.env.JWT_SECRET) {
 
 export const memoryUsers = [];
 
-export const generateToken = (id, name, email, targetRole, role = 'user') => {
+export const generateToken = (id, name, email, targetRole, role = 'user', expiresAt) => {
   const secret = process.env.JWT_SECRET;
+  const exp = expiresAt ?? Math.floor(Date.now() / 1000) + 30 * 60;
   return jwt.sign(
-    { id, name, email, targetRole, role },
-    secret,
-    { expiresIn: '7d' }
+    { id, name, email, targetRole, role, exp },
+    secret
   );
 };
 
@@ -91,7 +91,8 @@ export const refreshToken = async (req, res) => {
       formattedUser.name,
       formattedUser.email,
       formattedUser.targetRole,
-      formattedUser.role
+      formattedUser.role,
+      req.sessionExpiresAt
     );
     return res.json({
       token: newToken,

@@ -72,7 +72,7 @@ export default function Navbar() {
   const isAnalyticsActive = location.pathname === '/analytics';
   const isLandingActive = location.pathname === '/';
 
-  // Navigation items config - Exactly 5 primary items
+  // Shared desktop and mobile navigation
   const navItems = [
     {
       name: 'Dashboard',
@@ -105,6 +105,9 @@ export default function Navbar() {
       isActive: isAnalyticsActive,
     },
   ];
+  if (user?.role === 'admin') {
+    navItems.push({ name: 'Admin', path: '/admin', icon: Settings, isActive: location.pathname === '/admin' });
+  }
 
   return (
     <>

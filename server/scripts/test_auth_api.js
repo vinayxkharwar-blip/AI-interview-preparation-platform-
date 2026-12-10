@@ -154,7 +154,7 @@ async function runAuthApiTests() {
 
   // --- 5. REGISTRATION, LOGIN, NORMALIZATION & PASSWORD CHECKS ---
   console.log('\n--- 5. FULL AUTH LIFECYCLE WITH EMAIL NORMALIZATION ---');
-  const testEmailRaw = `  Candidate_${Date.now()}@Example.COM   `;
+  const testEmailRaw = `  Candidate_${Date.now()}@Gmail.COM   `;
   const normalizedExpected = testEmailRaw.trim().toLowerCase();
   const testPassword = 'SecurePassword!123';
   const testName = 'Ada Lovelace';

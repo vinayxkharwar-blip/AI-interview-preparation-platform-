@@ -25,8 +25,8 @@ const triggerAuthRedirect = (reason = 'Your session has expired. Please log in a
   isRedirecting = true;
   clearAuthSession();
   if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
-    sessionStorage.setItem('preppilot_auth_redirect_reason', reason);
     window.dispatchEvent(new Event('auth:unauthorized'));
+    sessionStorage.setItem('preppilot_auth_redirect_reason', reason);
     const currentPath = window.location.pathname + window.location.search;
     window.location.href = `/login?redirect=${encodeURIComponent(currentPath)}`;
   }

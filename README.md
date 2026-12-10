@@ -116,3 +116,11 @@ npm run dev
 - **`POST /api/sessions/:id/live/token`**: Generate LiveKit WebRTC room token
 - **`POST /api/sessions/:id/live/tts`**: Generate OpenAI spoken voice audio for live interview
 - **`GET /api/analytics/dashboard`**: Run MongoDB aggregation pipelines for charts
+
+## Admin access and sign-in
+
+The Admin navigation item opens the question bank at `/admin`. An owner can grant access by setting an existing, confirmed user's `role` field to `admin` in MongoDB. Accounts previously granted access through `ADMIN_EMAIL` need this role. New accounts start with the `user` role.
+
+New login and signup sessions expire 30 minutes after authentication. Refreshing a session retains its original deadline. Tokens issued by earlier versions retain their existing expiration.
+
+Both authentication forms check address syntax and reject the domain typos `gmali.com` and `yahho.com`. Signup accepts established email providers and checks DNS mail routing for other domains. An unavailable DNS resolver returns a retry message. Inbox ownership requires a separate email confirmation flow.

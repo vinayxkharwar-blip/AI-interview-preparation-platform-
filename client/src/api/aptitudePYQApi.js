@@ -55,8 +55,8 @@ export const importPYQQuestions = async (payload) => {
   return response.data;
 };
 
-export const getAdminPYQQuestions = async (params = {}) => {
-  const response = await axiosClient.get('/admin/aptitude/questions', { params });
+export const getAdminPYQQuestions = async (params = {}, signal) => {
+  const response = await axiosClient.get('/admin/aptitude/questions', { params, signal });
   return response.data;
 };
 
