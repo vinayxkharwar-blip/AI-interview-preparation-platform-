@@ -35,6 +35,18 @@ const answerSchema = new mongoose.Schema(
       enum: ['PENDING', 'COMPLETED', 'FAILED'],
       default: 'PENDING',
     },
+    language: {
+      type: String,
+      default: '',
+    },
+    code: {
+      type: String,
+      default: '',
+    },
+    companyId: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true }
 );

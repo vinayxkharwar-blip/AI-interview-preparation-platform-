@@ -1,0 +1,201 @@
+[
+  {
+    "companyId": "wipro",
+    "type": "coding",
+    "title": "Frequency Sort Characters / Ascending Tie-Break",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given a string s, sort its characters in descending order of frequency. If two characters have the same frequency, place the smaller ASCII character first.",
+    "constraints": [
+      "1 <= s.length <= 10^4"
+    ],
+    "examples": [
+      { "input": "s = \"tree\"", "output": "\"eert\"" }
+    ],
+    "testCases": [
+      { "input": "\"tree\"", "expected": "eert" },
+      { "input": "\"cccaaa\"", "expected": "aaaccc" },
+      { "input": "\"Aabb\"", "expected": "bbAa" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "coding",
+    "title": "Sum of Prime Numbers Up to N",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an integer n, return the sum of all prime numbers less than or equal to n using the Sieve of Eratosthenes.",
+    "constraints": [
+      "0 <= n <= 10^5"
+    ],
+    "examples": [
+      { "input": "n = 10", "output": "17" },
+      { "input": "n = 2", "output": "2" }
+    ],
+    "testCases": [
+      { "input": "10", "expected": "17" },
+      { "input": "2", "expected": "2" },
+      { "input": "1", "expected": "0" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "coding",
+    "title": "Segregate Even and Odd Numbers",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an integer array nums, reorder the elements so that all even integers appear before all odd integers, preserving the relative order within even and odd groups.",
+    "constraints": [
+      "1 <= nums.length <= 10^4"
+    ],
+    "examples": [
+      { "input": "nums = [12, 34, 45, 9, 8, 90, 3]", "output": "[12, 34, 8, 90, 45, 9, 3]" }
+    ],
+    "testCases": [
+      { "input": "[12,34,45,9,8,90,3]", "expected": "[12,34,8,90,45,9,3]" },
+      { "input": "[1,3,5]", "expected": "[1,3,5]" },
+      { "input": "[2,4,1]", "expected": "[2,4,1]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "coding",
+    "title": "Decimal to Binary String",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a non-negative integer n, convert it to its binary string representation without using built-in base conversion helpers (e.g., toString(2)).",
+    "constraints": [
+      "0 <= n <= 10^9"
+    ],
+    "examples": [
+      { "input": "n = 13", "output": "\"1101\"" },
+      { "input": "n = 0", "output": "\"0\"" }
+    ],
+    "testCases": [
+      { "input": "13", "expected": "1101" },
+      { "input": "0", "expected": "0" },
+      { "input": "32", "expected": "100000" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "coding",
+    "title": "GCD and LCM of Two Numbers",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given two positive integers a and b, compute both their Greatest Common Divisor (GCD) using Euclid's algorithm and Least Common Multiple (LCM). Return { gcd, lcm }.",
+    "constraints": [
+      "1 <= a, b <= 10^6"
+    ],
+    "examples": [
+      { "input": "a = 12, b = 18", "output": "{\"gcd\":6,\"lcm\":36}" }
+    ],
+    "testCases": [
+      { "input": "{\"a\":12,\"b\":18}", "expected": "{\"gcd\":6,\"lcm\":36}" },
+      { "input": "{\"a\":7,\"b\":5}", "expected": "{\"gcd\":1,\"lcm\":35}" },
+      { "input": "{\"a\":20,\"b\":20}", "expected": "{\"gcd\":20,\"lcm\":20}" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "coding",
+    "title": "Spiral Matrix Traversal",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an m x n matrix, return all elements of the matrix in clockwise spiral order.",
+    "constraints": [
+      "1 <= m, n <= 20"
+    ],
+    "examples": [
+      { "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]", "output": "[1,2,3,6,9,8,7,4,5]" }
+    ],
+    "testCases": [
+      { "input": "[[1,2,3],[4,5,6],[7,8,9]]", "expected": "[1,2,3,6,9,8,7,4,5]" },
+      { "input": "[[1,2,3,4],[5,6,7,8],[9,10,11,12]]", "expected": "[1,2,3,4,8,12,11,10,9,5,6,7]" },
+      { "input": "[[7]]", "expected": "[7]" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "concept",
+    "title": "Stack vs Queue & Real-World Applications",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Compare Stack (LIFO) and Queue (FIFO) data structures, their time complexities, and describe two real-world engineering scenarios where each is applied (e.g., call stack, message brokers, BFS).",
+    "constraints": [
+      "Explain circular queue optimization over naive array queue."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "concept",
+    "title": "CPU Scheduling: Round Robin vs SJF",
+    "topic": "OS",
+    "difficulty": "easy",
+    "statement": "Explain Shortest Job First (SJF) and Round Robin CPU scheduling algorithms. What problem does starvation cause in SJF, and how does time quantum selection impact Round Robin?",
+    "constraints": [
+      "Mention context switch trade-off for tiny time quantums."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "concept",
+    "title": "Constructor Overloading & Copy Semantics",
+    "topic": "OOP",
+    "difficulty": "easy",
+    "statement": "Explain constructor chaining and the difference between shallow copy and deep copy when cloning objects containing nested arrays or references.",
+    "constraints": [
+      "Give an example of mutation bugs caused by shallow copies."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "wipro",
+    "type": "concept",
+    "title": "SQL Aggregate Functions & GROUP BY",
+    "topic": "DBMS",
+    "difficulty": "easy",
+    "statement": "How do COUNT(*), COUNT(column), and GROUP BY behave with NULL values? Write a query pattern to find departments with more than 5 active employees.",
+    "constraints": [
+      "Use GROUP BY and HAVING correctly."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  }
+]
+

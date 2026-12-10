@@ -1,0 +1,202 @@
+[
+  {
+    "companyId": "cognizant",
+    "type": "coding",
+    "title": "Reverse Words in a Sentence",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a sentence string s with possible extra spaces, reverse the order of words while normalizing multiple spaces into a single space and trimming leading/trailing spaces.",
+    "constraints": [
+      "1 <= s.length <= 10^4",
+      "Words are separated by one or more spaces."
+    ],
+    "examples": [
+      { "input": "s = \"  hello   world  \"", "output": "\"world hello\"" },
+      { "input": "s = \"the sky is blue\"", "output": "\"blue is sky the\"" }
+    ],
+    "testCases": [
+      { "input": "\"  hello   world  \"", "expected": "world hello" },
+      { "input": "\"the sky is blue\"", "expected": "blue is sky the" },
+      { "input": "\"single\"", "expected": "single" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "coding",
+    "title": "Armstrong Number Check",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a non-negative integer n, return true if it is an Armstrong (narcissistic) number where the sum of its digits raised to the power of the digit count equals n itself.",
+    "constraints": [
+      "0 <= n <= 10^8"
+    ],
+    "examples": [
+      { "input": "n = 153", "output": "true" },
+      { "input": "n = 123", "output": "false" }
+    ],
+    "testCases": [
+      { "input": "153", "expected": "true" },
+      { "input": "9474", "expected": "true" },
+      { "input": "123", "expected": "false" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "coding",
+    "title": "Merge Two Sorted Arrays",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given two sorted integer arrays a and b, merge them into a single sorted array in O(n + m) time.",
+    "constraints": [
+      "0 <= a.length, b.length <= 10^4"
+    ],
+    "examples": [
+      { "input": "a = [1, 3, 5], b = [2, 4, 6]", "output": "[1, 2, 3, 4, 5, 6]" }
+    ],
+    "testCases": [
+      { "input": "{\"a\":[1,3,5],\"b\":[2,4,6]}", "expected": "[1,2,3,4,5,6]" },
+      { "input": "{\"a\":[],\"b\":[1,2]}", "expected": "[1,2]" },
+      { "input": "{\"a\":[1,2,2],\"b\":[2,3]}", "expected": "[1,2,2,2,3]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "coding",
+    "title": "Count Vowels and Consonants",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an input string s, count the number of alphabetic vowels and consonants (case-insensitive, ignoring digits, spaces, and punctuation). Return { vowels, consonants }.",
+    "constraints": [
+      "0 <= s.length <= 10^4"
+    ],
+    "examples": [
+      { "input": "s = \"Cognizant GenC!\"", "output": "{\"vowels\":4,\"consonants\":9}" }
+    ],
+    "testCases": [
+      { "input": "\"Cognizant GenC!\"", "expected": "{\"vowels\":4,\"consonants\":9}" },
+      { "input": "\"AEIOU123\"", "expected": "{\"vowels\":5,\"consonants\":0}" },
+      { "input": "\"xyz\"", "expected": "{\"vowels\":0,\"consonants\":3}" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "coding",
+    "title": "Intersection of Two Arrays (Unique)",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given two integer arrays nums1 and nums2, return a sorted array of their unique common elements.",
+    "constraints": [
+      "1 <= nums1.length, nums2.length <= 10^4"
+    ],
+    "examples": [
+      { "input": "nums1 = [4,9,5], nums2 = [9,4,9,8,4]", "output": "[4, 9]" }
+    ],
+    "testCases": [
+      { "input": "{\"nums1\":[4,9,5],\"nums2\":[9,4,9,8,4]}", "expected": "[4,9]" },
+      { "input": "{\"nums1\":[1,2,2,1],\"nums2\":[2,2]}", "expected": "[2]" },
+      { "input": "{\"nums1\":[1,3],\"nums2\":[2,4]}", "expected": "[]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "coding",
+    "title": "Next Greater Element Array",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an integer array nums, for each element find the first strictly greater element to its right. If none exists, output -1 for that position.",
+    "constraints": [
+      "1 <= nums.length <= 10^4",
+      "Solve in O(n) using a monotonic stack."
+    ],
+    "examples": [
+      { "input": "nums = [4, 5, 2, 25]", "output": "[5, 25, 25, -1]" }
+    ],
+    "testCases": [
+      { "input": "[4,5,2,25]", "expected": "[5,25,25,-1]" },
+      { "input": "[13,7,6,12]", "expected": "[-1,12,12,-1]" },
+      { "input": "[5,4,3,2,1]", "expected": "[-1,-1,-1,-1,-1]" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "concept",
+    "title": "SQL DELETE vs TRUNCATE vs DROP",
+    "topic": "DBMS",
+    "difficulty": "easy",
+    "statement": "Compare DELETE, TRUNCATE, and DROP in SQL across rollback capability, WHERE clause support, identity/auto-increment reset, and DML vs DDL classification.",
+    "constraints": [
+      "Mention transaction logging impact."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "concept",
+    "title": "Four Pillars of OOP",
+    "topic": "OOP",
+    "difficulty": "easy",
+    "statement": "Explain Encapsulation, Abstraction, Inheritance, and Polymorphism with a cohesive real-world software module example (such as a Notification or Billing service).",
+    "constraints": [
+      "Keep explanations practical rather than purely definitions."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "concept",
+    "title": "Primary Key, Foreign Key & Unique Key",
+    "topic": "DBMS",
+    "difficulty": "easy",
+    "statement": "Contrast Primary Key, Unique Key, and Foreign Key constraints in relational schemas. Can a Unique Key contain NULL values, and how does CASCADE work on Foreign Keys?",
+    "constraints": [
+      "Mention referential integrity."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "cognizant",
+    "type": "concept",
+    "title": "HTTP GET vs POST & Session vs JWT",
+    "topic": "Networks",
+    "difficulty": "medium",
+    "statement": "Explain the security and caching differences between HTTP GET and POST. Then contrast stateful server sessions (cookies) vs stateless JWT authentication.",
+    "constraints": [
+      "Mention token revocation trade-offs."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  }
+]

@@ -1,0 +1,203 @@
+[
+  {
+    "companyId": "techmahindra",
+    "type": "coding",
+    "title": "Check Palindrome Integer Without String Conversion",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an integer x, return true if x is a palindrome integer without converting x to a string. Negative integers are not palindromes.",
+    "constraints": [
+      "-2^31 <= x <= 2^31 - 1"
+    ],
+    "examples": [
+      { "input": "x = 121", "output": "true" },
+      { "input": "x = -121", "output": "false" }
+    ],
+    "testCases": [
+      { "input": "121", "expected": "true" },
+      { "input": "-121", "expected": "false" },
+      { "input": "10", "expected": "false" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "coding",
+    "title": "Find Duplicate Number in Array",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an integer array nums containing n + 1 integers where each integer is in the range [1, n], find and return the duplicate integer.",
+    "constraints": [
+      "1 <= n <= 10^4",
+      "Solve without modifying the input array if possible."
+    ],
+    "examples": [
+      { "input": "nums = [1, 3, 4, 2, 2]", "output": "2" }
+    ],
+    "testCases": [
+      { "input": "[1,3,4,2,2]", "expected": "2" },
+      { "input": "[3,1,3,4,2]", "expected": "3" },
+      { "input": "[1,1]", "expected": "1" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "coding",
+    "title": "Sort Array of 0s, 1s, and 2s",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an array nums containing only 0s, 1s, and 2s, sort them in-place in ascending order in a single pass (Dutch National Flag algorithm) and return the array.",
+    "constraints": [
+      "1 <= nums.length <= 10^4",
+      "O(n) time, O(1) space."
+    ],
+    "examples": [
+      { "input": "nums = [2, 0, 2, 1, 1, 0]", "output": "[0, 0, 1, 1, 2, 2]" }
+    ],
+    "testCases": [
+      { "input": "[2,0,2,1,1,0]", "expected": "[0,0,1,1,2,2]" },
+      { "input": "[2,0,1]", "expected": "[0,1,2]" },
+      { "input": "[0]", "expected": "[0]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "coding",
+    "title": "Longest Common Prefix",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Write a function to find the longest common prefix string amongst an array of strings. If there is no common prefix, return an empty string \"\".",
+    "constraints": [
+      "1 <= strs.length <= 200",
+      "0 <= strs[i].length <= 200"
+    ],
+    "examples": [
+      { "input": "strs = [\"flower\",\"flow\",\"flight\"]", "output": "\"fl\"" }
+    ],
+    "testCases": [
+      { "input": "[\"flower\",\"flow\",\"flight\"]", "expected": "fl" },
+      { "input": "[\"dog\",\"racecar\",\"car\"]", "expected": "" },
+      { "input": "[\"techm\",\"tech\"]", "expected": "tech" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "coding",
+    "title": "Count Distinct Elements in Window of Size K",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an array nums and an integer k, return an array containing the count of distinct numbers in every contiguous window of size k.",
+    "constraints": [
+      "1 <= k <= nums.length <= 10^4"
+    ],
+    "examples": [
+      { "input": "nums = [1, 2, 1, 3, 4, 2, 3], k = 4", "output": "[3, 4, 4, 3]" }
+    ],
+    "testCases": [
+      { "input": "{\"nums\":[1,2,1,3,4,2,3],\"k\":4}", "expected": "[3,4,4,3]" },
+      { "input": "{\"nums\":[4,1,1],\"k\":2}", "expected": "[2,1]" },
+      { "input": "{\"nums\":[5,5,5],\"k\":1}", "expected": "[1,1,1]" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "coding",
+    "title": "Transpose of a Matrix",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a 2D integer array matrix of size m x n, return the transpose of the matrix (rows become columns).",
+    "constraints": [
+      "1 <= m, n <= 100"
+    ],
+    "examples": [
+      { "input": "matrix = [[1,2,3],[4,5,6]]", "output": "[[1,4],[2,5],[3,6]]" }
+    ],
+    "testCases": [
+      { "input": "[[1,2,3],[4,5,6]]", "expected": "[[1,4],[2,5],[3,6]]" },
+      { "input": "[[1,2],[3,4]]", "expected": "[[1,3],[2,4]]" },
+      { "input": "[[9]]", "expected": "[[9]]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "concept",
+    "title": "SQL Self Join & Nth Highest Salary",
+    "topic": "DBMS",
+    "difficulty": "medium",
+    "statement": "Explain how a Self Join works using an Employees table with (id, name, managerId). Then write or explain an SQL query to retrieve the 2nd highest distinct salary.",
+    "constraints": [
+      "Handle duplicate salaries cleanly."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "concept",
+    "title": "ARP, NAT, and Load Balancing Basics",
+    "topic": "Networks",
+    "difficulty": "medium",
+    "statement": "Explain what ARP resolves, why NAT is used for IPv4 networks, and how a Layer 7 reverse proxy/load balancer distributes traffic across backend instances.",
+    "constraints": [
+      "Mention health checks and round-robin/least-connections."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "concept",
+    "title": "Static, Final, and Immutable Classes",
+    "topic": "OOP",
+    "difficulty": "easy",
+    "statement": "What does the static keyword mean for methods and variables, and how do you design an immutable class? Why are immutable objects inherently thread-safe?",
+    "constraints": [
+      "Mention defensive copying for mutable fields."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "techmahindra",
+    "type": "concept",
+    "title": "Synchronous vs Asynchronous I/O & Event Loop",
+    "topic": "OS",
+    "difficulty": "easy",
+    "statement": "Contrast blocking synchronous I/O with non-blocking asynchronous I/O. Why can a single-threaded Node.js event loop handle thousands of concurrent network requests efficiently?",
+    "constraints": [
+      "Mention CPU-bound task bottlenecks on the event loop."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  }
+]
+

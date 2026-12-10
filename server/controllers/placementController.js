@@ -14,8 +14,13 @@ import User from '../models/User.js';
 import { memoryUsers } from './authController.js';
 import { sanitizeRole } from '../utils/roleSanitizer.js';
 import { selectTechnicalQuestions } from '../services/technicalQuestionService.js';
-import { memorySessions, memoryQuestions } from './sessionController.js';
+import { memorySessions, memoryQuestions, memoryAnswers, memoryFeedback } from './sessionController.js';
 import { memoryResumes } from './resumeController.js';
+import TechnicalQuestion from '../models/TechnicalQuestion.js';
+import Answer from '../models/Answer.js';
+import Feedback from '../models/Feedback.js';
+import { memoryTechnicalQuestions, technicalRoundPassed } from './technicalRoundController.js';
+import { getCompanyProfile, normalizeCompanyId } from '../../shared/companyProfiles.js';
 
 // In-memory store fallback when MongoDB Atlas is offline / reconnecting
 export const memoryPlacementDrives = [];
@@ -809,7 +814,14 @@ export const submitAptitudeTest = async (req, res) => {
 export const startTechnicalRound = async (req, res) => {
   try {
     const { id } = req.params;
-    const { difficulty = 'mid' } = req.body;
+    const { difficulty = 'mid', companyId: rawCompanyId } = req.body || {};
+
+    if (rawCompanyId !== undefined && rawCompanyId !== null && typeof rawCompanyId !== 'string') {
+      return res.status(400).json({ message: 'companyId must be a string when provided.' });
+    }
+
+    const validatedCompanyId = normalizeCompanyId(rawCompanyId);
+    const companyProfile = getCompanyProfile(validatedCompanyId);
 
     const drive = await findDrive({ _id: id });
     if (!drive) return res.status(404).json({ message: 'Placement drive not found' });
@@ -834,8 +846,9 @@ export const startTechnicalRound = async (req, res) => {
     const targetRole = drive.targetRole || req.user.targetRole || 'Full Stack Engineer';
     const sessionId = new mongoose.Types.ObjectId().toString();
     const userId = req.user._id || req.user.id;
+    const expectedTotalQuestions = companyProfile.codingCount + companyProfile.conceptCount;
 
-    // 1. Create linked Session record
+    // 1. Create linked Session record with explicit validated companyId
     let session = null;
     if (mongoose.connection.readyState === 1) {
       try {
@@ -845,9 +858,11 @@ export const startTechnicalRound = async (req, res) => {
           targetRole,
           interviewType: 'technical',
           difficulty,
-          totalQuestions: 5,
+          totalQuestions: expectedTotalQuestions,
           status: 'in_progress',
-          focusTopic: 'Placement Drive Technical Assessment',
+          focusTopic: `${companyProfile.name} Technical Coding Assessment`,
+          companyId: companyProfile.id,
+          technicalPassed: false,
         });
       } catch (e) {
         console.log('[Technical Session DB Notice]', e.message);
@@ -862,46 +877,15 @@ export const startTechnicalRound = async (req, res) => {
         targetRole,
         interviewType: 'technical',
         difficulty,
-        totalQuestions: 5,
+        totalQuestions: expectedTotalQuestions,
         status: 'in_progress',
-        focusTopic: 'Placement Drive Technical Assessment',
+        focusTopic: `${companyProfile.name} Technical Coding Assessment`,
+        companyId: companyProfile.id,
+        technicalPassed: false,
         createdAt: new Date(),
       };
     }
     memorySessions.push(session);
-
-    // 2. Select optimized technical questions
-    const rawQuestions = selectTechnicalQuestions({
-      targetRole,
-      interviewType: 'technical',
-      difficulty,
-      count: 5,
-      focusTopic: 'Placement Drive Core Engineering & Architecture',
-    });
-
-    // Save Questions to DB/memory
-    const questionsToSave = rawQuestions.map((q, idx) => {
-      const qId = new mongoose.Types.ObjectId().toString();
-      return {
-        _id: qId,
-        id: qId,
-        session: sessionId,
-        questionNumber: q.questionNumber || idx + 1,
-        questionText: q.questionText,
-        category: q.category || 'Technical',
-        expectedKeyPoints: q.expectedKeyPoints || [],
-        hints: q.hints || [],
-      };
-    });
-
-    if (mongoose.connection.readyState === 1) {
-      try {
-        await Question.insertMany(questionsToSave);
-      } catch (e) {
-        console.log('[Question insert fallback]', e.message);
-      }
-    }
-    questionsToSave.forEach((q) => memoryQuestions.push(q));
 
     // Update drive with linked session
     round2.sessionId = sessionId;
@@ -911,8 +895,10 @@ export const startTechnicalRound = async (req, res) => {
     res.json({
       message: 'Technical round session initialized',
       sessionId,
+      companyId: companyProfile.id,
+      companyProfile,
       session,
-      questions: questionsToSave,
+      questions: [],
       drive,
     });
   } catch (error) {
@@ -965,13 +951,61 @@ export const syncTechnicalRound = async (req, res) => {
       });
     }
 
-    // Convert session score (1-10 or 0-100) to 0-100 scale
-    let score = Number(session.overallScore) || 0;
-    if (score <= 10 && score > 0) {
-      score = Math.round(score * 10);
+    // Check if this is a coding-based TechnicalQuestion session
+    let techQuestions = [];
+    let techAnswers = [];
+    let techFeedbacks = [];
+    if (mongoose.connection.readyState === 1 && mongoose.Types.ObjectId.isValid(round2.sessionId)) {
+      try {
+        techQuestions = await TechnicalQuestion.find({ session: round2.sessionId }).lean();
+        if (techQuestions.length > 0) {
+          techAnswers = await Answer.find({ session: round2.sessionId }).lean();
+          techFeedbacks = await Feedback.find({ session: round2.sessionId }).lean();
+        }
+      } catch (e) {}
+    }
+    if (techQuestions.length === 0) {
+      techQuestions = memoryTechnicalQuestions.filter((q) => String(q.session) === String(round2.sessionId));
+      if (techQuestions.length > 0) {
+        techAnswers = memoryAnswers.filter((a) => String(a.session) === String(round2.sessionId));
+        techFeedbacks = memoryFeedback.filter((f) => String(f.session) === String(round2.sessionId));
+      }
     }
 
-    const passed = score >= round2.passThreshold;
+    let score = Number(session.overallScore) || 0;
+    let passed = false;
+
+    if (techQuestions.length > 0) {
+      const profile = getCompanyProfile(session.companyId);
+      const codingIds = new Set(techQuestions.filter((q) => q.type === 'coding').map((q) => String(q._id)));
+      const submittedCoding = new Set(
+        techAnswers.map((a) => String(a.question)).filter((qId) => codingIds.has(qId))
+      );
+
+      const latestByQuestion = new Map();
+      const ansById = new Map(techAnswers.map((a) => [String(a._id), a]));
+      for (const fb of techFeedbacks) {
+        const a = ansById.get(String(fb.answer));
+        if (a) latestByQuestion.set(String(a.question), fb);
+      }
+      const scores = Array.from(latestByQuestion.values()).map((f) => Number(f.score) || 0);
+      const avgScore = scores.length > 0
+        ? Number((scores.reduce((s, n) => s + n, 0) / scores.length).toFixed(1))
+        : Number(session.overallScore) || 0;
+
+      passed = technicalRoundPassed(session, {
+        averageScore: avgScore,
+        codingSubmittedCount: submittedCoding.size,
+        codingCount: profile.codingCount,
+      });
+      score = Math.round(avgScore * 10);
+    } else {
+      if (score <= 10 && score > 0) {
+        score = Math.round(score * 10);
+      }
+      passed = score >= round2.passThreshold;
+    }
+
     round2.attempts += 1;
     round2.score = score;
     round2.passed = passed;

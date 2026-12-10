@@ -1,0 +1,212 @@
+[
+  {
+    "companyId": "deloitte",
+    "type": "coding",
+    "title": "Group Anagrams",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an array of lowercase strings strs, group the anagrams together. Return groups sorted by first element in each group and elements sorted lexicographically within each group.",
+    "constraints": [
+      "1 <= strs.length <= 10^4",
+      "0 <= strs[i].length <= 100"
+    ],
+    "examples": [
+      { "input": "strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]", "output": "[[\"ate\",\"eat\",\"tea\"],[\"bat\"],[\"nat\",\"tan\"]]" }
+    ],
+    "testCases": [
+      { "input": "[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]", "expected": "[[\"ate\",\"eat\",\"tea\"],[\"bat\"],[\"nat\",\"tan\"]]" },
+      { "input": "[\"\"]", "expected": "[[\"\"]]" },
+      { "input": "[\"a\"]", "expected": "[[\"a\"]]" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "coding",
+    "title": "Top K Frequent Elements",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an integer array nums and an integer k, return the k most frequent elements. Break frequency ties by returning the smaller integer first.",
+    "constraints": [
+      "1 <= nums.length <= 10^4",
+      "1 <= k <= number of unique elements"
+    ],
+    "examples": [
+      { "input": "nums = [1,1,1,2,2,3], k = 2", "output": "[1, 2]" },
+      { "input": "nums = [4,4,6,6,2], k = 2", "output": "[4, 6]" }
+    ],
+    "testCases": [
+      { "input": "{\"nums\":[1,1,1,2,2,3],\"k\":2}", "expected": "[1,2]" },
+      { "input": "{\"nums\":[4,4,6,6,2],\"k\":2}", "expected": "[4,6]" },
+      { "input": "{\"nums\":[1],\"k\":1}", "expected": "[1]" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "coding",
+    "title": "Majority Element (> n/2)",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an array nums of size n, return the majority element (the element that appears strictly more than floor(n / 2) times). Assume a majority element always exists.",
+    "constraints": [
+      "1 <= n <= 5 * 10^4",
+      "Solve in O(n) time and O(1) space using Boyer-Moore Voting."
+    ],
+    "examples": [
+      { "input": "nums = [3, 2, 3]", "output": "3" },
+      { "input": "nums = [2, 2, 1, 1, 1, 2, 2]", "output": "2" }
+    ],
+    "testCases": [
+      { "input": "[3,2,3]", "expected": "3" },
+      { "input": "[2,2,1,1,1,2,2]", "expected": "2" },
+      { "input": "[9]", "expected": "9" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "coding",
+    "title": "Best Time to Buy and Sell Stock",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an array prices where prices[i] is the price of a stock on day i, maximize your profit by choosing a single day to buy and a future day to sell. Return 0 if no profit is possible.",
+    "constraints": [
+      "1 <= prices.length <= 10^5",
+      "0 <= prices[i] <= 10^4"
+    ],
+    "examples": [
+      { "input": "prices = [7, 1, 5, 3, 6, 4]", "output": "5" },
+      { "input": "prices = [7, 6, 4, 3, 1]", "output": "0" }
+    ],
+    "testCases": [
+      { "input": "[7,1,5,3,6,4]", "expected": "5" },
+      { "input": "[7,6,4,3,1]", "expected": "0" },
+      { "input": "[2,4,1,7]", "expected": "6" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "coding",
+    "title": "Flatten Nested JSON Keys / Object Sum",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an array of transaction objects { category, amount }, aggregate total amount per category sorted alphabetically by category name.",
+    "constraints": [
+      "0 <= transactions.length <= 10^4",
+      "Return an array of [category, totalAmount] pairs."
+    ],
+    "examples": [
+      { "input": "[{\"category\":\"cloud\",\"amount\":50},{\"category\":\"db\",\"amount\":30},{\"category\":\"cloud\",\"amount\":20}]", "output": "[[\"cloud\",70],[\"db\",30]]" }
+    ],
+    "testCases": [
+      { "input": "[{\"category\":\"cloud\",\"amount\":50},{\"category\":\"db\",\"amount\":30},{\"category\":\"cloud\",\"amount\":20}]", "expected": "[[\"cloud\",70],[\"db\",30]]" },
+      { "input": "[{\"category\":\"api\",\"amount\":15}]", "expected": "[[\"api\",15]]" },
+      { "input": "[]", "expected": "[]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "coding",
+    "title": "Two Sum Sorted / Unsorted",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an array of integers nums and an integer target, return the 0-based indices [i, j] (i < j) of the two numbers such that they add up to target. Assume exactly one valid solution exists.",
+    "constraints": [
+      "2 <= nums.length <= 10^4",
+      "Expected O(n) time complexity."
+    ],
+    "examples": [
+      { "input": "nums = [2, 7, 11, 15], target = 9", "output": "[0, 1]" }
+    ],
+    "testCases": [
+      { "input": "{\"nums\":[2,7,11,15],\"target\":9}", "expected": "[0,1]" },
+      { "input": "{\"nums\":[3,2,4],\"target\":6}", "expected": "[1,2]" },
+      { "input": "{\"nums\":[3,3],\"target\":6}", "expected": "[0,1]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "concept",
+    "title": "ACID Properties & Transaction Isolation",
+    "topic": "DBMS",
+    "difficulty": "medium",
+    "statement": "Explain all four ACID properties in relational databases using a financial bank transfer scenario. What anomalies (dirty read, non-repeatable read, phantom read) does Serializable prevent?",
+    "constraints": [
+      "Tie Atomicity and Isolation directly to rollbacks and locks.",
+      "Mention one real-world performance trade-off."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "concept",
+    "title": "SQL WHERE vs HAVING & Window Functions",
+    "topic": "DBMS",
+    "difficulty": "medium",
+    "statement": "Explain the execution order difference between WHERE and HAVING in SQL. Then explain how ROW_NUMBER() vs RANK() vs DENSE_RANK() behave when finding the 2nd highest salary per department.",
+    "constraints": [
+      "Provide a short SQL query snippet.",
+      "Clearly explain tie handling."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "concept",
+    "title": "REST API Idempotency & HTTP Status Codes",
+    "topic": "Networks",
+    "difficulty": "easy",
+    "statement": "What makes PUT and DELETE idempotent while POST is non-idempotent? Also contrast 401 vs 403 and 400 vs 422 in production API design.",
+    "constraints": [
+      "Give an example of duplicate payment prevention.",
+      "Keep status code semantics accurate."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "deloitte",
+    "type": "concept",
+    "title": "SQL vs NoSQL Schema Design Trade-offs",
+    "topic": "DBMS",
+    "difficulty": "easy",
+    "statement": "Suppose you are architecting an analytics-heavy enterprise reporting module versus an unstructured event logging feed. Which database paradigm fits each use case and why?",
+    "constraints": [
+      "Compare joins, schema enforcement, and horizontal scaling.",
+      "Avoid one-size-fits-all claims."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  }
+]
+

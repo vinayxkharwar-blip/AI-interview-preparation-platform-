@@ -1,0 +1,218 @@
+[
+  {
+    "companyId": "tcs",
+    "type": "coding",
+    "title": "Move Zeros to End",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an integer array nums, move all 0s to the end of it while maintaining the relative order of the non-zero elements. Return the resulting array.",
+    "constraints": [
+      "1 <= nums.length <= 10^4",
+      "-10^4 <= nums[i] <= 10^4",
+      "Solve in O(n) time and O(1) extra space."
+    ],
+    "examples": [
+      { "input": "nums = [0, 1, 0, 3, 12]", "output": "[1, 3, 12, 0, 0]" },
+      { "input": "nums = [0, 0, 1]", "output": "[1, 0, 0]" }
+    ],
+    "testCases": [
+      { "input": "[0, 1, 0, 3, 12]", "expected": "[1,3,12,0,0]" },
+      { "input": "[0]", "expected": "[0]" },
+      { "input": "[4, 2, 0, 5, 0, 0, 9]", "expected": "[4,2,5,9,0,0,0]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "coding",
+    "title": "First Non-Repeating Character Index",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a lowercase string s, find the first non-repeating character in it and return its 0-based index. If every character repeats or the string is empty, return -1.",
+    "constraints": [
+      "0 <= s.length <= 10^5",
+      "s consists only of lowercase English letters."
+    ],
+    "examples": [
+      { "input": "s = \"leetcode\"", "output": "0" },
+      { "input": "s = \"aabb\"", "output": "-1" }
+    ],
+    "testCases": [
+      { "input": "\"tcsdigital\"", "expected": "1" },
+      { "input": "\"loveleetcode\"", "expected": "2" },
+      { "input": "\"aabbcc\"", "expected": "-1" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "coding",
+    "title": "Count Pairs with Given Sum",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an integer array nums and an integer target, count the total number of index pairs (i, j) with i < j such that nums[i] + nums[j] === target.",
+    "constraints": [
+      "2 <= nums.length <= 10^4",
+      "-10^4 <= nums[i], target <= 10^4",
+      "Expected O(n) time using a frequency map."
+    ],
+    "examples": [
+      { "input": "nums = [1, 5, 7, -1, 5], target = 6", "output": "3" },
+      { "input": "nums = [1, 1, 1, 1], target = 2", "output": "6" }
+    ],
+    "testCases": [
+      { "input": "{\"nums\":[1,5,7,-1,5],\"target\":6}", "expected": "3" },
+      { "input": "{\"nums\":[1,1,1,1],\"target\":2}", "expected": "6" },
+      { "input": "{\"nums\":[2,4,6],\"target\":11}", "expected": "0" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "coding",
+    "title": "Rotate Array Right by K Steps",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an integer array nums and a non-negative integer k, rotate the array to the right by k steps and return the rotated array.",
+    "constraints": [
+      "1 <= nums.length <= 10^4",
+      "0 <= k <= 10^5",
+      "Handle k >= nums.length cleanly."
+    ],
+    "examples": [
+      { "input": "nums = [1, 2, 3, 4, 5], k = 2", "output": "[4, 5, 1, 2, 3]" },
+      { "input": "nums = [10, 20, 30], k = 4", "output": "[30, 10, 20]" }
+    ],
+    "testCases": [
+      { "input": "{\"nums\":[1,2,3,4,5],\"k\":2}", "expected": "[4,5,1,2,3]" },
+      { "input": "{\"nums\":[10,20,30],\"k\":4}", "expected": "[30,10,20]" },
+      { "input": "{\"nums\":[7],\"k\":5}", "expected": "[7]" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "coding",
+    "title": "Check Valid Anagram",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given two strings s and t, return true if t is an anagram of s using exact lowercase character counts, and false otherwise.",
+    "constraints": [
+      "1 <= s.length, t.length <= 5 * 10^4",
+      "Strings contain lowercase English letters."
+    ],
+    "examples": [
+      { "input": "s = \"listen\", t = \"silent\"", "output": "true" },
+      { "input": "s = \"rat\", t = \"car\"", "output": "false" }
+    ],
+    "testCases": [
+      { "input": "{\"s\":\"listen\",\"t\":\"silent\"}", "expected": "true" },
+      { "input": "{\"s\":\"rat\",\"t\":\"car\"}", "expected": "false" },
+      { "input": "{\"s\":\"aacc\",\"t\":\"ccac\"}", "expected": "false" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "coding",
+    "title": "Subarray Sum Equals K",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an array of integers nums and an integer k, return the total number of contiguous subarrays whose sum equals k.",
+    "constraints": [
+      "1 <= nums.length <= 2 * 10^4",
+      "-1000 <= nums[i] <= 1000",
+      "Numbers may be negative, so sliding window alone is insufficient; use prefix sum + hashmap."
+    ],
+    "examples": [
+      { "input": "nums = [1, 1, 1], k = 2", "output": "2" },
+      { "input": "nums = [1, 2, 3], k = 3", "output": "2" }
+    ],
+    "testCases": [
+      { "input": "{\"nums\":[1,1,1],\"k\":2}", "expected": "2" },
+      { "input": "{\"nums\":[1,2,3],\"k\":3}", "expected": "2" },
+      { "input": "{\"nums\":[3,4,7,2,-3,1,4,2],\"k\":7}", "expected": "4" }
+    ],
+    "timeLimitMin": 25,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "concept",
+    "title": "SQL Normalization & 3NF vs BCNF",
+    "topic": "DBMS",
+    "difficulty": "easy",
+    "statement": "Explain database normalization up to Third Normal Form (3NF) and BCNF. Give a concrete table example where a relation is in 3NF but violates BCNF, and explain how you would decompose it.",
+    "constraints": [
+      "Include functional dependency notation or a clear schema example.",
+      "Mention trade-offs between normalization and read performance."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "concept",
+    "title": "Process vs Thread & Context Switching",
+    "topic": "OS",
+    "difficulty": "easy",
+    "statement": "Compare OS processes and threads in terms of memory space, isolation, IPC overhead, and context switching cost. When would you pick multi-threading over multi-processing?",
+    "constraints": [
+      "Cover shared heap vs separate address spaces.",
+      "Explain why thread context switch is faster."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "concept",
+    "title": "Polymorphism: Compile-Time vs Runtime",
+    "topic": "OOP",
+    "difficulty": "easy",
+    "statement": "Differentiate compile-time polymorphism (method overloading) and runtime polymorphism (method overriding). How does virtual dispatch work under the hood?",
+    "constraints": [
+      "Provide a short example in Java, C++, or Python/JS.",
+      "Clarify why return type alone does not distinguish overloads."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "tcs",
+    "type": "concept",
+    "title": "TCP vs UDP & 3-Way Handshake",
+    "topic": "Networks",
+    "difficulty": "medium",
+    "statement": "Walk through the TCP 3-way handshake (SYN, SYN-ACK, ACK) and contrast TCP reliability guarantees with UDP speed in real-world applications like video calls vs REST APIs.",
+    "constraints": [
+      "Explain sequence numbers and packet loss handling.",
+      "Give one valid use case for each protocol."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  }
+]

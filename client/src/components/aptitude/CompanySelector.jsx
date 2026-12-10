@@ -26,6 +26,30 @@ import CompanyPatternModal from './CompanyPatternModal';
 import CustomCompanyModal from './CustomCompanyModal';
 import TopicPracticeTab from './TopicPracticeTab';
 import AptitudeAnalyticsTab from './AptitudeAnalyticsTab';
+import { PLACEMENT_COPY } from '../../content/placementCopy';
+import CompanyLogo from '../CompanyLogo';
+import { APTITUDE_COMPANIES } from '../../../../shared/aptitudeCompanies';
+
+const copy = PLACEMENT_COPY.aptitude;
+
+const resolveCompanyLogoMeta = (comp) => {
+  const compId = String(comp?.id || '').trim().toLowerCase();
+  const compName = String(comp?.company || comp?.name || '').trim();
+  const compNameLower = compName.toLowerCase();
+
+  const matched =
+    (compId && APTITUDE_COMPANIES.find((c) => c.id.toLowerCase() === compId)) ||
+    (compNameLower &&
+      APTITUDE_COMPANIES.find((c) => c.name.toLowerCase() === compNameLower));
+
+  if (matched) return matched;
+
+  return {
+    name: compName,
+    initials: compName.slice(0, 2).toUpperCase(),
+    accent: null,
+  };
+};
 
 export const CompanySelector = ({
   user,
@@ -135,17 +159,17 @@ export const CompanySelector = ({
         <div>
           <div className="flex items-center space-x-2">
             <span className="bg-[#F5D90A] text-[#0F1E1B] px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">
-              Recruitment Assessment Engine
+              {copy.banner.eyebrow}
             </span>
             <span className="text-xs font-bold text-[#0F1E1B]/60">
-              Campus Placement Aptitude Arena
+              {copy.banner.subtitleBadge}
             </span>
           </div>
           <h2 className="font-serif-headline text-2xl sm:text-3xl font-black text-[#0F1E1B] mt-1">
-            Company-Wise Aptitude Assessment Module
+            {copy.banner.heading}
           </h2>
           <p className="text-xs sm:text-sm text-[#0F1E1B]/70 max-w-2xl mt-1 leading-relaxed">
-            Practice authenticated previous-year aptitude papers and realistic simulations modeled after official hiring patterns of TCS, Infosys, Accenture, Wipro, Capgemini, Cognizant, HCLTech, Tech Mahindra, and Deloitte.
+            {copy.banner.description}
           </p>
         </div>
 
@@ -159,7 +183,7 @@ export const CompanySelector = ({
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Analytics</span>
+            <span>{copy.banner.analyticsButton}</span>
           </button>
 
           <button
@@ -167,7 +191,7 @@ export const CompanySelector = ({
             className="flex items-center space-x-1.5 bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] px-3.5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all"
           >
             <History className="w-3.5 h-3.5 text-[#C1440E]" />
-            <span>Attempt History</span>
+            <span>{copy.banner.attemptHistoryButton}</span>
           </button>
 
           {user?.role === 'admin' && (
@@ -176,7 +200,7 @@ export const CompanySelector = ({
               className="flex items-center space-x-1.5 bg-[#0F1E1B] hover:bg-[#1A332E] text-[#FDFBF3] px-3.5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all"
             >
               <UploadCloud className="w-3.5 h-3.5 text-[#F5D90A]" />
-              <span>Admin Studio</span>
+              <span>{copy.banner.adminStudioButton}</span>
             </button>
           )}
         </div>
@@ -193,9 +217,9 @@ export const CompanySelector = ({
           }`}
         >
           <Building2 className="w-4 h-4 text-[#C1440E]" />
-          <span>1. Company-Wise Preparation</span>
+          <span>{copy.tabs.companyPrep}</span>
           <span className="bg-[#F5D90A] text-[#0F1E1B] text-[10px] font-black px-2 py-0.5 rounded-full ml-1.5">
-            9 Companies + Custom
+            {copy.tabs.companiesBadge}
           </span>
         </button>
 
@@ -208,9 +232,9 @@ export const CompanySelector = ({
           }`}
         >
           <Layers className="w-4 h-4 text-indigo-600" />
-          <span>2. Topic-Wise Practice</span>
+          <span>{copy.tabs.topicPractice}</span>
           <span className="bg-[#F5F2E6] text-[#0F1E1B] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#0F1E1B]/20 ml-1.5">
-            72 Subtopics
+            {copy.tabs.subtopicsBadge}
           </span>
         </button>
 
@@ -223,7 +247,7 @@ export const CompanySelector = ({
           }`}
         >
           <BarChart3 className="w-4 h-4 text-emerald-600" />
-          <span>3. Performance Analytics</span>
+          <span>{copy.tabs.analytics}</span>
         </button>
       </div>
 
@@ -233,10 +257,10 @@ export const CompanySelector = ({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-serif-headline text-lg font-black text-[#0F1E1B]">
-                Target Campus Hiring Assessments
+                {copy.grid.heading}
               </h3>
               <p className="text-xs text-[#0F1E1B]/60">
-                Choose a company to view verified exam patterns, practice quick drills, or launch a full timed mock test.
+                {copy.grid.subheading}
               </p>
             </div>
             <button
@@ -244,7 +268,7 @@ export const CompanySelector = ({
               className="flex items-center space-x-1.5 bg-[#0F1E1B] hover:bg-[#1A332E] text-[#FDFBF3] px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-transform hover:scale-102"
             >
               <PlusCircle className="w-3.5 h-3.5 text-[#F5D90A]" />
-              <span>Configure Other Company</span>
+              <span>{copy.grid.configureOtherButton}</span>
             </button>
           </div>
 
@@ -261,23 +285,17 @@ export const CompanySelector = ({
                   {/* Card Header */}
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-3">
-                      <span
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm shrink-0 shadow-xs ${
-                          comp.logoBadge || 'bg-[#0F1E1B] text-white'
-                        }`}
-                      >
-                        {comp.company.substring(0, 3)}
-                      </span>
+                      <CompanyLogo company={resolveCompanyLogoMeta(comp)} />
 
                       {isVerified ? (
                         <span className="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black uppercase px-2 py-0.5 rounded-full flex items-center space-x-1">
                           <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          <span>Verified Pattern</span>
+                          <span>{copy.grid.verifiedBadge}</span>
                         </span>
                       ) : (
                         <span className="bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full flex items-center space-x-1">
                           <Sparkles className="w-3 h-3 text-amber-600" />
-                          <span>Practice Simulation</span>
+                          <span>{copy.grid.simulationBadge}</span>
                         </span>
                       )}
                     </div>
@@ -295,21 +313,21 @@ export const CompanySelector = ({
                     {/* Metadata Badges Bar */}
                     <div className="mt-3.5 pt-3 border-t border-[#0F1E1B]/10 grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
                       <div className="bg-[#FDFBF3] p-1.5 rounded-lg border border-[#0F1E1B]/10">
-                        <span className="text-[#0F1E1B]/60 block uppercase">Duration</span>
+                        <span className="text-[#0F1E1B]/60 block uppercase">{copy.grid.durationLabel}</span>
                         <span className="text-xs font-black text-[#0F1E1B]">
                           {comp.expectedDurationMinutes}m
                         </span>
                       </div>
                       <div className="bg-[#FDFBF3] p-1.5 rounded-lg border border-[#0F1E1B]/10">
-                        <span className="text-[#0F1E1B]/60 block uppercase">Cutoff</span>
+                        <span className="text-[#0F1E1B]/60 block uppercase">{copy.grid.cutoffLabel}</span>
                         <span className="text-xs font-black text-[#0F1E1B]">
                           {comp.passCutoffPercentage}%
                         </span>
                       </div>
                       <div className="bg-[#FDFBF3] p-1.5 rounded-lg border border-[#0F1E1B]/10">
-                        <span className="text-[#0F1E1B]/60 block uppercase">Questions</span>
+                        <span className="text-[#0F1E1B]/60 block uppercase">{copy.grid.questionsLabel}</span>
                         <span className="text-xs font-black text-emerald-700">
-                          {comp.totalQuestions || 15} Qs
+                          {comp.totalQuestions || 15} {copy.customModal.questionCountSuffix}
                         </span>
                       </div>
                     </div>
@@ -317,7 +335,7 @@ export const CompanySelector = ({
                     {/* Difficulty Distribution Bar */}
                     <div className="mt-3">
                       <div className="flex items-center justify-between text-[10px] font-bold text-[#0F1E1B]/60 mb-1">
-                        <span>Difficulty Mix:</span>
+                        <span>{copy.grid.difficultyMixLabel}</span>
                         <span>
                           E: {comp.difficultyDistribution?.Easy || '30%'} | M:{' '}
                           {comp.difficultyDistribution?.Medium || '50%'} | H:{' '}
@@ -341,7 +359,7 @@ export const CompanySelector = ({
                         className="w-full bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] py-2 px-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] transition-transform hover:scale-102 flex items-center justify-center space-x-1"
                       >
                         <Play className="w-3 h-3 fill-current text-[#C1440E]" />
-                        <span>Practice (10 Qs)</span>
+                        <span>{copy.grid.practiceButton}</span>
                       </button>
 
                       <button
@@ -350,7 +368,7 @@ export const CompanySelector = ({
                         className="w-full bg-[#0F1E1B] hover:bg-[#1A332E] text-white py-2 px-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] transition-transform hover:scale-102 flex items-center justify-center space-x-1"
                       >
                         <Award className="w-3 h-3 text-[#F5D90A]" />
-                        <span>Full Mock ({comp.fullMockQuestionCount || 20} Qs)</span>
+                        <span>{copy.grid.fullMockPrefix} ({comp.fullMockQuestionCount || 20} {copy.customModal.questionCountSuffix})</span>
                       </button>
                     </div>
 
@@ -360,7 +378,7 @@ export const CompanySelector = ({
                         className="text-[#C1440E] hover:underline flex items-center space-x-1"
                       >
                         <Info className="w-3 h-3" />
-                        <span>View Exam Pattern & Syllabus</span>
+                        <span>{copy.grid.viewPatternButton}</span>
                       </button>
 
                       <button
@@ -368,7 +386,7 @@ export const CompanySelector = ({
                         className="text-[#0F1E1B]/60 hover:text-[#0F1E1B] hover:underline flex items-center space-x-1"
                       >
                         <SlidersHorizontal className="w-3 h-3" />
-                        <span>Custom Setup</span>
+                        <span>{copy.grid.customSetupButton}</span>
                       </button>
                     </div>
                   </div>
@@ -383,13 +401,13 @@ export const CompanySelector = ({
                   <PlusCircle className="w-6 h-6 text-[#C1440E]" />
                 </span>
                 <h4 className="font-serif-headline text-lg font-black text-[#0F1E1B]">
-                  10. Other Tech Companies
+                  {copy.otherCompanyCard.title}
                 </h4>
                 <p className="text-xs font-bold text-[#C1440E] mt-0.5">
-                  Configurable Question-Bank Management
+                  {copy.otherCompanyCard.subtitle}
                 </p>
                 <p className="text-[11px] text-[#0F1E1B]/60 mt-1 leading-relaxed">
-                  Targeting Amazon, Cisco, Oracle, or Mindtree? Configure a custom simulated placement test with tailored timers, questions, and section weightages.
+                  {copy.otherCompanyCard.description}
                 </p>
               </div>
 
@@ -399,7 +417,7 @@ export const CompanySelector = ({
                   className="w-full bg-[#0F1E1B] hover:bg-[#1A332E] text-[#FDFBF3] py-2.5 px-4 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm flex items-center justify-center space-x-1.5 transition-transform hover:scale-102"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#F5D90A]" />
-                  <span>Configure Custom Assessment</span>
+                  <span>{copy.otherCompanyCard.button}</span>
                 </button>
               </div>
             </div>
@@ -423,72 +441,72 @@ export const CompanySelector = ({
           <div className="bg-[#FDFBF3] w-full max-w-md rounded-3xl border-2 border-[#0F1E1B] editorial-shadow-lg p-6 space-y-4">
             <div className="flex items-center justify-between border-b-2 border-[#0F1E1B]/15 pb-3">
               <h3 className="font-serif-headline text-lg font-black text-[#0F1E1B]">
-                Configure Test for {drawerCompany.company}
+                {copy.customModal.titlePrefix} {drawerCompany.company}
               </h3>
               <button
                 onClick={() => setDrawerCompany(null)}
                 className="text-xs font-black text-[#0F1E1B]/60 hover:text-[#0F1E1B]"
               >
-                ✕
+                {copy.customModal.closeLabel}
               </button>
             </div>
 
             <div className="space-y-3 text-xs font-bold">
               <div>
-                <label className="text-[#0F1E1B]/70 uppercase block mb-1">Target Category</label>
+                <label className="text-[#0F1E1B]/70 uppercase block mb-1">{copy.customModal.targetCategoryLabel}</label>
                 <select
                   value={selectedTopic}
                   onChange={(e) => setSelectedTopic(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white font-bold"
                 >
-                  <option value="All Topics">All Comprehensive Topics</option>
-                  <option value="Quantitative Aptitude">Quantitative Aptitude</option>
-                  <option value="Logical Reasoning">Logical Reasoning</option>
-                  <option value="Verbal Ability">Verbal Ability</option>
-                  <option value="Pseudocode">Pseudocode</option>
-                  <option value="Programming">Programming</option>
+                  <option value="All Topics">{copy.customModal.topicOptions.all}</option>
+                  <option value="Quantitative Aptitude">{copy.customModal.topicOptions.quant}</option>
+                  <option value="Logical Reasoning">{copy.customModal.topicOptions.logical}</option>
+                  <option value="Verbal Ability">{copy.customModal.topicOptions.verbal}</option>
+                  <option value="Pseudocode">{copy.customModal.topicOptions.pseudocode}</option>
+                  <option value="Programming">{copy.customModal.topicOptions.programming}</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-[#0F1E1B]/70 uppercase block mb-1">Difficulty Level</label>
+                <label className="text-[#0F1E1B]/70 uppercase block mb-1">{copy.customModal.difficultyLevelLabel}</label>
                 <select
                   value={selectedDifficulty}
                   onChange={(e) => setSelectedDifficulty(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white font-bold"
                 >
-                  <option value="All Difficulties">All Levels</option>
-                  <option value="Easy">Easy</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Hard">Hard</option>
+                  <option value="All Difficulties">{copy.customModal.difficultyOptions.all}</option>
+                  <option value="Easy">{copy.customModal.difficultyOptions.easy}</option>
+                  <option value="Medium">{copy.customModal.difficultyOptions.medium}</option>
+                  <option value="Hard">{copy.customModal.difficultyOptions.hard}</option>
                 </select>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[#0F1E1B]/70 uppercase block mb-1">Questions</label>
+                  <label className="text-[#0F1E1B]/70 uppercase block mb-1">{copy.customModal.questionsLabel}</label>
                   <select
                     value={questionCount}
                     onChange={(e) => setQuestionCount(Number(e.target.value))}
                     className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white font-bold"
                   >
-                    <option value={5}>5 Qs</option>
-                    <option value={10}>10 Qs</option>
-                    <option value={15}>15 Qs</option>
-                    <option value={20}>20 Qs</option>
+                    <option value={5}>5 {copy.customModal.questionCountSuffix}</option>
+                    <option value={10}>10 {copy.customModal.questionCountSuffix}</option>
+                    <option value={15}>15 {copy.customModal.questionCountSuffix}</option>
+                    <option value={20}>20 {copy.customModal.questionCountSuffix}</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="text-[#0F1E1B]/70 uppercase block mb-1">Negative Mark</label>
+                  <label className="text-[#0F1E1B]/70 uppercase block mb-1">{copy.customModal.negativeMarkLabel}</label>
                   <select
                     value={negativeMarking}
                     onChange={(e) => setNegativeMarking(Number(e.target.value))}
                     className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white font-bold"
                   >
-                    <option value={0}>0 (None)</option>
-                    <option value={0.25}>-0.25</option>
-                    <option value={0.33}>-0.33</option>
+                    <option value={0}>{copy.customModal.negativeMarkOptions.none}</option>
+                    <option value={0.25}>{copy.customModal.negativeMarkOptions.quarter}</option>
+                    <option value={0.33}>{copy.customModal.negativeMarkOptions.third}</option>
                   </select>
                 </div>
               </div>
@@ -499,14 +517,14 @@ export const CompanySelector = ({
                 onClick={() => setDrawerCompany(null)}
                 className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#0F1E1B]/70 hover:bg-[#F5F2E6]"
               >
-                Cancel
+                {copy.customModal.cancelButton}
               </button>
               <button
                 onClick={handleLaunchCustomConfigured}
                 disabled={actionLoading}
                 className="bg-[#C1440E] text-white px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm"
               >
-                Launch Test
+                {copy.customModal.launchButton}
               </button>
             </div>
           </div>

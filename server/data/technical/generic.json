@@ -1,0 +1,212 @@
+[
+  {
+    "companyId": "generic",
+    "type": "coding",
+    "title": "Two Sum",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an array of integers nums and an integer target, return the 0-based indices of the two numbers such that they add up to target. Each input has exactly one solution.",
+    "constraints": [
+      "2 <= nums.length <= 10^4",
+      "Solve in O(n) time using a hash map."
+    ],
+    "examples": [
+      { "input": "nums = [2, 7, 11, 15], target = 9", "output": "[0, 1]" },
+      { "input": "nums = [3, 2, 4], target = 6", "output": "[1, 2]" }
+    ],
+    "testCases": [
+      { "input": "{\"nums\":[2,7,11,15],\"target\":9}", "expected": "[0,1]" },
+      { "input": "{\"nums\":[3,2,4],\"target\":6}", "expected": "[1,2]" },
+      { "input": "{\"nums\":[3,3],\"target\":6}", "expected": "[0,1]" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "coding",
+    "title": "Valid Palindrome (Alphanumeric Only)",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a string s, convert uppercase letters to lowercase and ignore all non-alphanumeric characters. Return true if it reads the same forward and backward, otherwise false.",
+    "constraints": [
+      "1 <= s.length <= 2 * 10^5",
+      "Use two pointers without building a reversed string if possible."
+    ],
+    "examples": [
+      { "input": "s = \"A man, a plan, a canal: Panama\"", "output": "true" },
+      { "input": "s = \"race a car\"", "output": "false" }
+    ],
+    "testCases": [
+      { "input": "\"A man, a plan, a canal: Panama\"", "expected": "true" },
+      { "input": "\"race a car\"", "expected": "false" },
+      { "input": "\" \"", "expected": "true" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "coding",
+    "title": "Product of Array Except Self",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an integer array nums, return an array answer such that answer[i] equals the product of all elements of nums except nums[i]. Solve in O(n) time without using the division operator.",
+    "constraints": [
+      "2 <= nums.length <= 10^5",
+      "Do not use division (handle 0 elements naturally via prefix/suffix products)."
+    ],
+    "examples": [
+      { "input": "nums = [1, 2, 3, 4]", "output": "[24, 12, 8, 6]" },
+      { "input": "nums = [-1, 1, 0, -3, 3]", "output": "[0, 0, 9, 0, 0]" }
+    ],
+    "testCases": [
+      { "input": "[1,2,3,4]", "expected": "[24,12,8,6]" },
+      { "input": "[-1,1,0,-3,3]", "expected": "[0,0,9,0,0]" },
+      { "input": "[2,3]", "expected": "[3,2]" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "coding",
+    "title": "Binary Search Target Position",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a sorted integer array nums and a target value, return the index if the target is found. If not, return the index where it would be if inserted in order.",
+    "constraints": [
+      "1 <= nums.length <= 10^4",
+      "Expected O(log n) runtime complexity."
+    ],
+    "examples": [
+      { "input": "nums = [1, 3, 5, 6], target = 5", "output": "2" },
+      { "input": "nums = [1, 3, 5, 6], target = 2", "output": "1" }
+    ],
+    "testCases": [
+      { "input": "{\"nums\":[1,3,5,6],\"target\":5}", "expected": "2" },
+      { "input": "{\"nums\":[1,3,5,6],\"target\":2}", "expected": "1" },
+      { "input": "{\"nums\":[1,3,5,6],\"target\":7}", "expected": "4" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "coding",
+    "title": "Longest Consecutive Sequence",
+    "topic": "DSA",
+    "difficulty": "medium",
+    "statement": "Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence in O(n) average time.",
+    "constraints": [
+      "0 <= nums.length <= 10^5",
+      "Use a Set so each sequence is traversed only from its starting element."
+    ],
+    "examples": [
+      { "input": "nums = [100, 4, 200, 1, 3, 2]", "output": "4" },
+      { "input": "nums = [0, 3, 7, 2, 5, 8, 4, 6, 0, 1]", "output": "9" }
+    ],
+    "testCases": [
+      { "input": "[100,4,200,1,3,2]", "expected": "4" },
+      { "input": "[0,3,7,2,5,8,4,6,0,1]", "expected": "9" },
+      { "input": "[]", "expected": "0" }
+    ],
+    "timeLimitMin": 20,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "coding",
+    "title": "Valid Parentheses",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a string s containing '(', ')', '{', '}', '[' and ']', return true if every open bracket is closed by the same type of bracket in the correct order.",
+    "constraints": [
+      "1 <= s.length <= 10^4"
+    ],
+    "examples": [
+      { "input": "s = \"()[]{}\"", "output": "true" },
+      { "input": "s = \"(]\"", "output": "false" }
+    ],
+    "testCases": [
+      { "input": "\"()[]{}\"", "expected": "true" },
+      { "input": "\"(]\"", "expected": "false" },
+      { "input": "\"{[()]}\"", "expected": "true" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "concept",
+    "title": "Database Indexing & Query Optimization",
+    "topic": "DBMS",
+    "difficulty": "medium",
+    "statement": "How does a database B+ Tree index optimize SELECT queries? Explain composite index leftmost-prefix rule and why applying functions like LOWER(email) can bypass an index.",
+    "constraints": [
+      "Give an example of a composite index (userId, createdAt).",
+      "Discuss read speed vs write amplification."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "concept",
+    "title": "Virtual Memory, Paging & Thrashing",
+    "topic": "OS",
+    "difficulty": "medium",
+    "statement": "Explain how virtual memory uses page tables and the TLB to translate virtual addresses to physical frames. What causes a page fault and when does thrashing occur?",
+    "constraints": [
+      "Contrast minor vs major page faults.",
+      "Explain working set and thrashing mitigation."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "concept",
+    "title": "Composition vs Inheritance",
+    "topic": "OOP",
+    "difficulty": "easy",
+    "statement": "Why do engineering teams often prefer 'Composition over Inheritance'? Explain with an example where deep inheritance hierarchies break under changing requirements.",
+    "constraints": [
+      "Highlight tight coupling and fragile base class issues."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "generic",
+    "type": "concept",
+    "title": "HTTPS Lifecycle: DNS, TCP, TLS & HTTP",
+    "topic": "Networks",
+    "difficulty": "medium",
+    "statement": "Trace what happens over the network when a browser sends an HTTPS API request: DNS lookup, TCP handshake, TLS certificate exchange, and HTTP response caching.",
+    "constraints": [
+      "Mention asymmetric vs symmetric key usage in TLS."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  }
+]
+

@@ -33,8 +33,11 @@ export const submitAptitudeTest = async (id, answers, timeSpentSeconds = 0) => {
   return response.data;
 };
 
-export const startTechnicalRound = async (id, difficulty = 'mid') => {
-  const response = await axiosClient.post(`/placement/${id}/technical/start`, { difficulty });
+export const startTechnicalRound = async (id, difficulty = 'mid', companyId = '') => {
+  const response = await axiosClient.post(`/placement/${id}/technical/start`, {
+    difficulty,
+    companyId,
+  });
   return response.data;
 };
 

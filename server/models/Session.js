@@ -52,6 +52,14 @@ const sessionSchema = new mongoose.Schema(
       type: Number,
       default: null,
     },
+    companyId: {
+      type: String,
+      default: null,
+    },
+    technicalPassed: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

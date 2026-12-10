@@ -43,6 +43,39 @@ const feedbackSchema = new mongoose.Schema(
       type: String,
       default: 'General',
     },
+    companyId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    correctness: {
+      type: Number,
+      min: 1,
+      max: 10,
+      default: null,
+    },
+    complexity: {
+      type: Number,
+      min: 1,
+      max: 10,
+      default: null,
+    },
+    clarity: {
+      type: Number,
+      min: 1,
+      max: 10,
+      default: null,
+    },
+    communication: {
+      type: Number,
+      min: 1,
+      max: 10,
+      default: null,
+    },
+    tip: {
+      type: String,
+      default: '',
+    },
   },
   { timestamps: true }
 );

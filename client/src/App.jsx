@@ -21,6 +21,7 @@ const Analytics = lazy(() => import('./pages/Analytics'));
 const CareerHub = lazy(() => import('./pages/CareerHub'));
 const CoverLetterGenerator = lazy(() => import('./pages/CoverLetterGenerator'));
 const PlacementDrive = lazy(() => import('./pages/PlacementDrive'));
+const TechnicalRound = lazy(() => import('./pages/TechnicalRound'));
 const Profile = lazy(() => import('./pages/Profile'));
 
 function RouteFallback() {
@@ -127,6 +128,14 @@ function MainLayout() {
             element={
               <ProtectedRoute>
                 <PlacementDrive />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/placement/technical/:sessionId"
+            element={
+              <ProtectedRoute>
+                <TechnicalRound />
               </ProtectedRoute>
             }
           />

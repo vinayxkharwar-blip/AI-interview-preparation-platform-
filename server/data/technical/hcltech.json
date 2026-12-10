@@ -1,0 +1,204 @@
+[
+  {
+    "companyId": "hcltech",
+    "type": "coding",
+    "title": "Count Set Bits (Hamming Weight)",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a non-negative integer n, count the number of 1-bits in its binary representation using bitwise operations (e.g. Brian Kernighan's n & (n - 1)).",
+    "constraints": [
+      "0 <= n <= 2^31 - 1"
+    ],
+    "examples": [
+      { "input": "n = 11", "output": "3" },
+      { "input": "n = 128", "output": "1" }
+    ],
+    "testCases": [
+      { "input": "11", "expected": "3" },
+      { "input": "128", "expected": "1" },
+      { "input": "0", "expected": "0" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "coding",
+    "title": "Power of Two Check",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an integer n, return true if it is an exact power of two (n === 2^k for some integer k >= 0), and false otherwise. Solve in O(1) time without loops.",
+    "constraints": [
+      "-2^31 <= n <= 2^31 - 1"
+    ],
+    "examples": [
+      { "input": "n = 16", "output": "true" },
+      { "input": "n = 0", "output": "false" }
+    ],
+    "testCases": [
+      { "input": "16", "expected": "true" },
+      { "input": "1", "expected": "true" },
+      { "input": "0", "expected": "false" }
+    ],
+    "timeLimitMin": 10,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "coding",
+    "title": "Matrix Diagonal Sums",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given an n x n square matrix mat, return the sum of the primary and secondary diagonals. Do not double-count the center element if n is odd.",
+    "constraints": [
+      "1 <= n <= 100"
+    ],
+    "examples": [
+      { "input": "mat = [[1,2,3],[4,5,6],[7,8,9]]", "output": "25" }
+    ],
+    "testCases": [
+      { "input": "[[1,2,3],[4,5,6],[7,8,9]]", "expected": "25" },
+      { "input": "[[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]]", "expected": "8" },
+      { "input": "[[5]]", "expected": "5" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "coding",
+    "title": "Validate IPv4 Address Format",
+    "topic": "Networks",
+    "difficulty": "medium",
+    "statement": "Given a string ip, return true if it is a valid dotted-decimal IPv4 address (4 octets 0..255 with no leading zeros like \"01\"), otherwise false.",
+    "constraints": [
+      "1 <= ip.length <= 50"
+    ],
+    "examples": [
+      { "input": "ip = \"192.168.1.1\"", "output": "true" },
+      { "input": "ip = \"192.168.01.1\"", "output": "false" }
+    ],
+    "testCases": [
+      { "input": "\"192.168.1.1\"", "expected": "true" },
+      { "input": "\"192.168.01.1\"", "expected": "false" },
+      { "input": "\"256.1.1.1\"", "expected": "false" }
+    ],
+    "timeLimitMin": 15,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "coding",
+    "title": "LRU Cache Operations Simulator",
+    "topic": "OS",
+    "difficulty": "medium",
+    "statement": "Simulate an LRU Cache with capacity cap over operations [\"get\", k] and [\"put\", k, v]. Return an array of results for all \"get\" operations (-1 if key is absent).",
+    "constraints": [
+      "1 <= cap <= 100",
+      "Both get and put must run in O(1) average time."
+    ],
+    "examples": [
+      { "input": "{\"cap\":2,\"ops\":[[\"put\",1,1],[\"put\",2,2],[\"get\",1],[\"put\",3,3],[\"get\",2],[\"get\",3]]}", "output": "[1,-1,3]" }
+    ],
+    "testCases": [
+      { "input": "{\"cap\":2,\"ops\":[[\"put\",1,1],[\"put\",2,2],[\"get\",1],[\"put\",3,3],[\"get\",2],[\"get\",3]]}", "expected": "[1,-1,3]" },
+      { "input": "{\"cap\":1,\"ops\":[[\"put\",1,10],[\"put\",2,20],[\"get\",1],[\"get\",2]]}", "expected": "[-1,20]" },
+      { "input": "{\"cap\":2,\"ops\":[[\"put\",1,5],[\"put\",1,9],[\"get\",1]]}", "expected": "[9]" }
+    ],
+    "timeLimitMin": 25,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "coding",
+    "title": "Single Non-Duplicate Element",
+    "topic": "DSA",
+    "difficulty": "easy",
+    "statement": "Given a non-empty integer array nums where every element appears twice except for one element, find and return that single element in O(n) time and O(1) space.",
+    "constraints": [
+      "1 <= nums.length <= 3 * 10^4",
+      "Use XOR property: x ^ x = 0 and x ^ 0 = x."
+    ],
+    "examples": [
+      { "input": "nums = [4, 1, 2, 1, 2]", "output": "4" }
+    ],
+    "testCases": [
+      { "input": "[4,1,2,1,2]", "expected": "4" },
+      { "input": "[2,2,1]", "expected": "1" },
+      { "input": "[99]", "expected": "99" }
+    ],
+    "timeLimitMin": 10,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "concept",
+    "title": "Mutex vs Semaphore & Race Conditions",
+    "topic": "OS",
+    "difficulty": "medium",
+    "statement": "Distinguish a Mutex (binary ownership lock) from a Counting Semaphore. Explain how a race condition happens when incrementing a shared counter without synchronization.",
+    "constraints": [
+      "Discuss ownership (only locking thread unlocks mutex) vs signaling."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "concept",
+    "title": "Memory Segments: Stack vs Heap",
+    "topic": "OS",
+    "difficulty": "easy",
+    "statement": "Compare Stack and Heap memory segments in a running process: allocation speed, lifetime, fragmentation, stack overflow vs memory leaks.",
+    "constraints": [
+      "Mention function frames on the stack."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "concept",
+    "title": "DNS Resolution, DHCP & Subnetting Basics",
+    "topic": "Networks",
+    "difficulty": "easy",
+    "statement": "Explain the roles of DNS, DHCP (DORA steps), and a Subnet Mask (e.g. /24) in a local enterprise network.",
+    "constraints": [
+      "Calculate usable host count in a /24 subnet (254)."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  },
+  {
+    "companyId": "hcltech",
+    "type": "concept",
+    "title": "Deadlock Detection vs Banker's Algorithm",
+    "topic": "OS",
+    "difficulty": "medium",
+    "statement": "Contrast Deadlock Prevention, Deadlock Avoidance (Banker's Algorithm safe state check), and Deadlock Detection/Recovery.",
+    "constraints": [
+      "Mention practical OS trade-off (detect/restart vs conservative avoidance)."
+    ],
+    "examples": [],
+    "testCases": [],
+    "timeLimitMin": 8,
+    "tags": [],
+    "verified": false
+  }
+]
+
