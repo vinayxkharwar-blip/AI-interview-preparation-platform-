@@ -1,4 +1,4 @@
-import validator from 'validator';
+import isEmail from 'validator/lib/isEmail';
 
 /**
  * Validates and normalizes an email address.
@@ -27,7 +27,7 @@ export const validateEmail = (email) => {
     };
   }
 
-  if (!validator.isEmail(trimmed)) {
+  if (!isEmail(trimmed) || /@(gmali|yahho)\.com$/i.test(trimmed)) {
     return {
       isValid: false,
       normalizedEmail: trimmed.toLowerCase(),

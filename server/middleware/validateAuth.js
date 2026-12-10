@@ -1,4 +1,5 @@
 import validator from 'validator';
+import { acceptsMail } from '../utils/mailDomain.js';
 
 /**
  * Middleware to validate and sanitize login request input
@@ -14,7 +15,7 @@ export const validateLoginInput = (req, res, next) => {
 
     const trimmedEmail = typeof email === 'string' ? email.trim() : '';
 
-    if (!validator.isEmail(trimmedEmail)) {
+    if (!validator.isEmail(trimmedEmail) || /@(gmali|yahho)\.com$/i.test(trimmedEmail)) {
       return res.status(400).json({ message: 'Please enter a valid email address.' });
     }
 
@@ -29,7 +30,7 @@ export const validateLoginInput = (req, res, next) => {
 /**
  * Middleware to validate and sanitize registration request input
  */
-export const validateRegisterInput = (req, res, next) => {
+export const validateRegisterInput = async (req, res, next) => {
   try {
     req.body = req.body && typeof req.body === 'object' ? req.body : {};
     const { name, email, password, targetRole } = req.body;
@@ -46,12 +47,21 @@ export const validateRegisterInput = (req, res, next) => {
 
     const trimmedEmail = typeof email === 'string' ? email.trim() : '';
 
-    if (!validator.isEmail(trimmedEmail)) {
+    if (!validator.isEmail(trimmedEmail) || /@(gmali|yahho)\.com$/i.test(trimmedEmail)) {
       return res.status(400).json({ message: 'Please enter a valid email address.' });
     }
 
     if (typeof password === 'string' && password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters long.' });
+    }
+
+    const domain = trimmedEmail.slice(trimmedEmail.lastIndexOf('@') + 1).toLowerCase();
+    try {
+      if (!(await acceptsMail(domain))) {
+        return res.status(400).json({ message: 'This email domain does not accept mail. Check the address and try again.' });
+      }
+    } catch {
+      return res.status(503).json({ message: 'We could not check the email domain right now. Please try again shortly.' });
     }
 
     // Consistent normalization and sanitization

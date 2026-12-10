@@ -33,7 +33,6 @@ export const CompanySelector = ({
   onOpenHistory,
   onOpenAdminStudio,
   actionLoading,
-  refreshTrigger,
 }) => {
   // Navigation tabs: 'company_prep', 'topic_practice', 'analytics'
   const [activeTab, setActiveTab] = useState('company_prep');
@@ -56,7 +55,7 @@ export const CompanySelector = ({
 
   useEffect(() => {
     loadCompanyMetadata();
-  }, [refreshTrigger]);
+  }, []);
 
   const loadCompanyMetadata = async () => {
     try {
@@ -171,7 +170,7 @@ export const CompanySelector = ({
             <span>Attempt History</span>
           </button>
 
-          {(user?.role === 'admin' || user?.email?.includes('admin')) && (
+          {user?.role === 'admin' && (
             <button
               onClick={onOpenAdminStudio}
               className="flex items-center space-x-1.5 bg-[#0F1E1B] hover:bg-[#1A332E] text-[#FDFBF3] px-3.5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all"

@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import axiosClient from '../api/axiosClient';
-import { isTokenExpired, clearAuthSession } from '../utils/token';
+import { tokenExpiresAt, isTokenExpired, clearAuthSession } from '../utils/token';
 
 export const AuthContext = createContext();
 
@@ -49,6 +49,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   useEffect(() => {
+    let active = true;
     const loadUser = async () => {
       if (!token || isTokenExpired(token)) {
         clearAuthSession();
@@ -60,19 +61,20 @@ export const AuthProvider = ({ children }) => {
       try {
         const response = await axiosClient.get('/auth/me');
         const norm = normalizeUser(response.data.user);
-        if (norm) {
+        if (active && norm) {
           setUser(norm);
           localStorage.setItem('user', JSON.stringify(norm));
         }
       } catch (err) {
         console.error('Failed to authenticate stored token:', err);
-        logout();
+        if (active) logout();
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     loadUser();
+    return () => { active = false; };
   }, [token]);
 
   const login = async (email, password) => {
@@ -106,6 +108,35 @@ export const AuthProvider = ({ children }) => {
     sessionStorage.clear();
     setToken(null);
     setUser(null);
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    const expire = () => {
+      if (isTokenExpired(token) && localStorage.getItem('token') === token) {
+        logout();
+        sessionStorage.setItem('preppilot_auth_redirect_reason', 'Your session has expired. Please sign in again.');
+      }
+    };
+    const timer = window.setTimeout(expire, Math.max(0, tokenExpiresAt(token) - Date.now()));
+    window.addEventListener('focus', expire);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', expire);
+    };
+  }, [token, logout]);
+
+  useEffect(() => {
+    const sync = (event) => {
+      if (event.storageArea === localStorage && (event.key === 'token' || event.key === null)) {
+        setUser(null);
+        const nextToken = localStorage.getItem('token');
+        setLoading(Boolean(nextToken));
+        setToken(nextToken);
+      }
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
   }, []);
 
   useEffect(() => {

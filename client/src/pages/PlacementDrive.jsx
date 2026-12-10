@@ -34,7 +34,6 @@ import PlacementReportView from '../components/placement/PlacementReportView';
 import { CompanySelector } from '../components/aptitude/CompanySelector';
 import { PYQTestEngine } from '../components/aptitude/PYQTestEngine';
 import { PYQResultView } from '../components/aptitude/PYQResultView';
-import { AdminPYQModal } from '../components/aptitude/AdminPYQModal';
 import { AttemptHistoryModal } from '../components/aptitude/AttemptHistoryModal';
 import { startPYQTest } from '../api/aptitudePYQApi';
 
@@ -78,13 +77,7 @@ export default function PlacementDrive() {
   const [pyqTestConfig, setPyqTestConfig] = useState(null);
   const [pyqTestData, setPyqTestData] = useState(null);
   const [pyqResult, setPyqResult] = useState(null);
-  const [showAdminModal, setShowAdminModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
-  const [pyqRefreshTrigger, setPyqRefreshTrigger] = useState(0);
-
-  const handleRefreshPYQData = () => {
-    setPyqRefreshTrigger((prev) => prev + 1);
-  };
 
   useEffect(() => {
     fetchCurrentDrive();
@@ -416,14 +409,8 @@ export default function PlacementDrive() {
           user={user}
           onStartTest={handleStartPYQTest}
           onOpenHistory={() => setShowHistoryModal(true)}
-          onOpenAdminStudio={() => setShowAdminModal(true)}
+          onOpenAdminStudio={() => navigate('/admin')}
           actionLoading={actionLoading}
-          refreshTrigger={pyqRefreshTrigger}
-        />
-        <AdminPYQModal
-          isOpen={showAdminModal}
-          onClose={() => setShowAdminModal(false)}
-          onRefreshData={handleRefreshPYQData}
         />
         <AttemptHistoryModal
           isOpen={showHistoryModal}
@@ -701,9 +688,9 @@ export default function PlacementDrive() {
                 Past Attempts
               </button>
 
-              {(user?.role === 'admin' || user?.email?.includes('admin')) && (
+              {user?.role === 'admin' && (
                 <button
-                  onClick={() => setShowAdminModal(true)}
+                  onClick={() => navigate('/admin')}
                   className="text-purple-700 hover:underline"
                 >
                   Admin Studio
@@ -1009,12 +996,6 @@ export default function PlacementDrive() {
         </div>
       )}
 
-      {/* Admin Import & Manage Modal */}
-      <AdminPYQModal
-        isOpen={showAdminModal}
-        onClose={() => setShowAdminModal(false)}
-        onRefreshData={handleRefreshPYQData}
-      />
 
       {/* Student Attempt History Modal */}
       <AttemptHistoryModal
