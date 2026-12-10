@@ -154,14 +154,6 @@ function MainLayout() {
         </Routes>
         </Suspense>
       </main>
-
-      {!isLandingPage && (
-        <footer className="py-8 text-center text-xs text-[#0F1E1B]/70 bg-[#E6E4DC] border-t border-[#0F1E1B]/10">
-          <div className="max-w-7xl mx-auto px-4 font-semibold">
-            <p>PrepPilot AI • AI-Powered Interview Preparation Platform • MERN Stack + OpenAI GPT-4o & Whisper STT</p>
-          </div>
-        </footer>
-      )}
     </div>
   );
 }
