@@ -356,8 +356,8 @@ export default function PlacementDrive() {
   if (loading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#F47721] mb-2.5" />
-        <span className="text-xs font-bold text-[#10221D]/70">{copy.loading}</span>
+        <Loader2 className="w-8 h-8 animate-spin text-[#0B2E22] mb-2.5" />
+        <span className="text-xs font-medium text-[#0B2E22]/70">{copy.loading}</span>
       </div>
     );
   }
@@ -420,7 +420,7 @@ export default function PlacementDrive() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <button
           onClick={() => setPyqView('none')}
-          className="inline-flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-[#10221D] bg-white border border-[#10221D] hover:bg-[#F5F2E6] px-3.5 py-2 rounded-xl transition-all"
+          className="inline-flex min-h-[40px] items-center space-x-2 text-xs font-semibold text-[#0B2E22] bg-white border border-[#0B2E22]/15 hover:bg-[#FAFAF7] px-4 py-2 rounded-full transition-colors cursor-pointer"
         >
           <span>{copy.backToOverview}</span>
         </button>
@@ -489,48 +489,47 @@ export default function PlacementDrive() {
   const isPredefined = PREDEFINED_ROLES.includes(targetRole);
 
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-6 animate-fadeIn">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-fadeIn">
       {/* ================= 1. SIMPLIFIED COMPACT HEADER ================= */}
-      <div className="bg-[#FDFBF3] rounded-2xl border-2 border-[#10221D] editorial-shadow-sm p-4 sm:p-5 space-y-4">
-        {/* Top Header Row: Heading + Subtitle + Progress */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#10221D]/10">
-          <div className="space-y-0.5">
-            <div className="flex items-center space-x-2">
-              <Trophy className="w-5 h-5 text-[#F47721] shrink-0" />
-              <h1 className="font-serif-headline text-xl sm:text-3xl font-black text-[#10221D]">
+      <div className="bg-[#0B2E22] text-white rounded-[24px] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/12">
+          <div className="space-y-1">
+            <div className="flex items-center space-x-2.5">
+              <div className="w-9 h-9 rounded-full bg-[#C6F432] text-[#0B2E22] flex items-center justify-center shrink-0">
+                <Trophy className="w-4 h-4" />
+              </div>
+              <h1 className="font-serif-headline text-2xl sm:text-3xl font-normal text-white">
                 {copy.header.title}
               </h1>
               {drive?.status === 'completed' && (
-                <span className="bg-emerald-100 text-emerald-800 border border-emerald-400 px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0">
+                <span className="bg-[#C6F432] text-[#0B2E22] px-3 py-0.5 rounded-full text-xs font-semibold shrink-0">
                   {copy.header.completedBadge}
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-[#10221D]/70 font-medium">
+            <p className="text-xs sm:text-sm text-white/75">
               {copy.header.subtitle}
             </p>
           </div>
 
-          {/* Small Progress Indicator */}
-          <div className="flex items-center space-x-2 bg-[#F5F2E6] px-3 py-1.5 rounded-xl border border-[#10221D]/15 self-start sm:self-auto shrink-0">
-            <div className="w-2 h-2 rounded-full bg-[#F47721]" />
-            <span className="text-xs font-bold text-[#10221D]">
+          <div className="flex items-center space-x-2.5 bg-white/10 px-4 py-2 rounded-full border border-white/15 self-start sm:self-auto shrink-0">
+            <div className="w-2 h-2 rounded-full bg-[#C6F432]" />
+            <span className="text-xs font-semibold text-white">
               {passedRoundsCount} {copy.header.progressSuffix}
             </span>
-            <div className="w-16 bg-[#10221D]/10 rounded-full h-1.5 overflow-hidden ml-1">
+            <div className="w-16 bg-white/15 rounded-full h-1.5 overflow-hidden ml-1">
               <div
-                className="bg-[#F47721] h-full rounded-full transition-all duration-500"
+                className="bg-[#C6F432] h-full rounded-full transition-all duration-500"
                 style={{ width: `${(passedRoundsCount / 4) * 100}%` }}
               />
             </div>
           </div>
         </div>
 
-        {/* Controls Row: Compact Target Role Dropdown & Actions */}
+        {/* Controls Row */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Target Role Dropdown & Inline Custom Input */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <span className="text-xs font-bold text-[#10221D]/70 shrink-0">
+            <span className="text-xs font-medium text-white/75 shrink-0">
               {copy.header.targetRoleLabel}
             </span>
 
@@ -540,7 +539,7 @@ export default function PlacementDrive() {
                 onChange={handleDropdownSelect}
                 disabled={actionLoading}
                 aria-label={copy.header.roleSelectAriaLabel}
-                className="px-3 py-1.5 bg-white border border-[#10221D] rounded-xl text-xs font-bold text-[#10221D] focus:outline-hidden focus:ring-1 focus:ring-[#10221D] cursor-pointer"
+                className="min-h-[40px] px-3.5 py-1.5 bg-white border border-white/20 rounded-full text-xs font-semibold text-[#0B2E22] focus:outline-none cursor-pointer"
               >
                 {PREDEFINED_ROLES.map((role) => (
                   <option key={role} value={role}>
@@ -550,7 +549,6 @@ export default function PlacementDrive() {
                 <option value="CUSTOM">{copy.header.customRoleOption}</option>
               </select>
 
-              {/* Small Inline Custom Text Input */}
               {isCustomSelected && (
                 <form onSubmit={handleApplyCustomRole} className="flex flex-wrap items-center gap-1.5">
                   <input
@@ -564,15 +562,15 @@ export default function PlacementDrive() {
                     maxLength={100}
                     autoFocus
                     disabled={actionLoading}
-                    className="px-2.5 py-1.5 bg-white border border-[#10221D] rounded-xl text-xs font-medium text-[#10221D] placeholder-[#10221D]/40 focus:outline-hidden focus:ring-1 focus:ring-[#10221D] w-full xs:w-44 sm:w-52"
+                    className="min-h-[40px] px-3 py-1.5 bg-white rounded-full text-xs text-[#0B2E22] placeholder-[#0B2E22]/40 focus:outline-none w-full xs:w-44 sm:w-52"
                   />
                   <button
                     type="submit"
                     disabled={actionLoading || !customInput.trim()}
                     title={copy.header.applyTitle}
-                    className="px-2.5 py-1.5 bg-[#10221D] text-[#FAF8F0] hover:bg-[#1A332E] rounded-xl text-xs font-bold border border-[#10221D] transition-colors disabled:opacity-40 flex items-center space-x-1"
+                    className="min-h-[40px] px-3.5 py-1.5 bg-[#C6F432] text-[#0B2E22] hover:brightness-95 rounded-full text-xs font-semibold transition-all disabled:opacity-40 flex items-center space-x-1 cursor-pointer"
                   >
-                    <Check className="w-3 h-3 text-[#FFC400]" />
+                    <Check className="w-3 h-3" />
                     <span>{copy.header.applyButton}</span>
                   </button>
                   <button
@@ -580,7 +578,7 @@ export default function PlacementDrive() {
                     onClick={handleCancelCustomRole}
                     disabled={actionLoading}
                     title={copy.header.cancelTitle}
-                    className="px-2 py-1.5 bg-white hover:bg-[#F5F2E6] text-[#10221D] rounded-xl text-xs font-medium border border-[#10221D]/30 transition-colors"
+                    className="min-h-[40px] px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-medium border border-white/15 transition-colors cursor-pointer"
                   >
                     {copy.header.cancelButton}
                   </button>
@@ -588,35 +586,34 @@ export default function PlacementDrive() {
               )}
 
               {!isCustomSelected && !isPredefined && (
-                <span className="text-xs font-medium text-[#10221D]/80 bg-white px-2.5 py-1 rounded-xl border border-[#10221D]/20">
+                <span className="text-xs font-medium text-white bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
                   {copy.header.customBadgePrefix} <strong>{targetRole}</strong>
                 </span>
               )}
             </div>
 
             {roleError && (
-              <span className="text-[11px] font-bold text-rose-700">
+              <span className="text-xs font-medium text-rose-300">
                 {roleError}
               </span>
             )}
           </div>
 
-          {/* Actions: Small Reset Drive + View Scorecard if Completed */}
           <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
             <button
               onClick={handleStartFresh}
               disabled={actionLoading}
               title={copy.header.resetTitle}
-              className="px-3 py-1.5 bg-white hover:bg-[#F5F2E6] text-[#10221D] rounded-xl text-xs font-bold border border-[#10221D]/30 transition-colors flex items-center space-x-1.5 disabled:opacity-50"
+              className="min-h-[40px] px-4 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-medium border border-white/15 transition-colors flex items-center space-x-1.5 disabled:opacity-50 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#10221D]/70" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#C6F432]" />
               <span>{copy.header.resetButton}</span>
             </button>
 
             {drive?.status === 'completed' && (
               <button
                 onClick={handleViewFinalReport}
-                className="px-3 py-1.5 bg-[#F47721] hover:bg-[#e06714] text-white rounded-xl text-xs font-bold border border-[#10221D] transition-colors flex items-center space-x-1.5 shadow-xs"
+                className="min-h-[40px] px-4 py-1.5 bg-[#C6F432] hover:brightness-95 text-[#0B2E22] rounded-full text-xs font-semibold transition-all flex items-center space-x-1.5 cursor-pointer"
               >
                 <Trophy className="w-3.5 h-3.5" />
                 <span>{copy.header.scorecardButton}</span>
@@ -627,7 +624,7 @@ export default function PlacementDrive() {
       </div>
 
       {/* ================= 2. FOUR COMPACT ROUND CARDS (2-COLUMN GRID) ================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {[...PLACEMENT_ROUNDS]
           .sort((a, b) => a.order - b.order)
           .map((round) => {
@@ -651,88 +648,85 @@ export default function PlacementDrive() {
               : copy.statusBadges.available;
 
             const statusBadgeClass = r.passed
-              ? 'bg-emerald-100 border-emerald-500 text-emerald-800'
+              ? 'bg-[#C6F432] text-[#0B2E22]'
               : isLocked
-              ? 'bg-neutral-100 border-neutral-300 text-neutral-600'
+              ? 'bg-[#FAFAF7] border border-[#0B2E22]/12 text-[#0B2E22]/50'
               : isRound1 && r.status === 'failed'
-              ? 'bg-rose-100 border-rose-400 text-rose-800'
+              ? 'bg-rose-100 text-rose-800'
               : isRound1 && r.status !== 'in_progress'
-              ? 'bg-neutral-100 border-neutral-300 text-neutral-700'
-              : 'bg-[#FFC400]/30 border-[#FFC400] text-[#10221D]';
+              ? 'bg-[#FAFAF7] border border-[#0B2E22]/12 text-[#0B2E22]/70'
+              : 'bg-[#F7E45A] text-[#0B2E22]';
 
             return (
               <div
                 key={round.id}
                 data-testid={`round-card-${round.id}`}
-                className={`p-4 sm:p-5 rounded-2xl border-2 flex flex-col justify-between transition-all ${
+                className={`p-5 sm:p-6 rounded-[20px] border flex flex-col justify-between transition-all ${
                   r.passed
-                    ? 'bg-emerald-50/60 border-emerald-600 editorial-shadow-sm'
+                    ? 'bg-white border-[#0B2E22] shadow-[0_10px_28px_rgba(11,46,34,0.06)]'
                     : isLocked
-                    ? 'bg-[#FAF8F0]/80 border-neutral-300 opacity-80'
-                    : 'bg-[#FDFBF3] border-[#10221D] editorial-shadow-sm'
+                    ? 'bg-[#FAFAF7] border-[#0B2E22]/10 opacity-80'
+                    : 'bg-white border-[#0B2E22]/12 shadow-[0_8px_24px_rgba(11,46,34,0.04)]'
                 }`}
               >
-                <div className="space-y-3">
-                  {/* Header: Icon + Round Label & Title + Status Pill */}
+                <div className="space-y-3.5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2.5">
+                    <div className="flex items-center space-x-3">
                       <div
-                        className={`w-9 h-9 rounded-xl ${accentStyle.badgeBg} border ${accentStyle.badgeBorder} ${accentStyle.badgeText} flex items-center justify-center font-bold shrink-0`}
+                        className={`w-10 h-10 rounded-full ${accentStyle.badgeBg} border ${accentStyle.badgeBorder} ${accentStyle.badgeText} flex items-center justify-center shrink-0`}
                       >
                         <IconComponent className="w-4 h-4" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-black uppercase tracking-wider text-[#F47721]">
+                        <span className="text-xs font-medium text-[#0B2E22]/60">
                           {roundCopy.label || round.label}
                         </span>
-                        <h3 className="font-serif-headline text-lg sm:text-xl font-black text-[#10221D] leading-tight">
+                        <h3 className="font-serif-headline text-xl sm:text-2xl font-normal text-[#0B2E22] leading-tight">
                           {roundCopy.title || round.title}
                         </h3>
                       </div>
                     </div>
 
                     <span
-                      className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${statusBadgeClass}`}
+                      className={`text-[11px] font-semibold px-3 py-1 rounded-full ${statusBadgeClass}`}
                     >
                       {statusBadgeLabel}
                     </span>
                   </div>
 
-                  {/* Short Description */}
-                  <p className="text-xs text-[#10221D]/75 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#0B2E22]/75 leading-relaxed">
                     {roundCopy.description || round.description}
                   </p>
 
-                  {/* Prerequisite or Meta Chips + Score */}
                   {isLocked ? (
-                    <p className="text-xs font-medium text-amber-800 flex items-center space-x-1.5 bg-amber-50/80 px-3 py-1.5 rounded-xl border border-amber-300/60">
-                      <Lock className="w-3 h-3 text-amber-700 shrink-0" />
+                    <p className="text-xs font-medium text-[#0B2E22]/75 flex items-center space-x-1.5 bg-white px-3.5 py-2 rounded-xl border border-[#0B2E22]/10">
+                      <Lock className="w-3.5 h-3.5 text-[#0B2E22]/55 shrink-0" />
                       <span>{roundCopy.lockedHint}</span>
                     </p>
                   ) : (
                     <div className="space-y-1.5">
                       {roundMeta.length > 0 && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#10221D]/75 bg-[#F5F2E6] px-3 py-1.5 rounded-xl border border-[#10221D]/10">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#0B2E22]/75 bg-[#FAFAF7] px-3.5 py-2 rounded-xl border border-[#0B2E22]/10">
                           {roundMeta.map((chip) => (
                             <span key={chip.label}>
-                              {chip.label}: <strong>{chip.value}</strong>
+                              {chip.label}: <strong className="text-[#0B2E22]">{chip.value}</strong>
                             </span>
                           ))}
                         </div>
                       )}
 
                       {(isRound1 || r.score > 0) && (
-                        <div className="flex items-center justify-between text-[11px] text-[#10221D]/75 px-1">
+                        <div className="flex items-center justify-between text-xs text-[#0B2E22]/70 px-1">
                           {isRound1 ? (
                             <span>
-                              {copy.metrics.attemptsLabel} <strong>{r.attempts}/{r.maxAttempts}</strong>
+                              {copy.metrics.attemptsLabel} <strong className="text-[#0B2E22]">{r.attempts}/{r.maxAttempts}</strong>
                             </span>
                           ) : (
                             <span />
                           )}
                           {r.score > 0 && (
                             <span>
-                              {copy.metrics.scoreLabel} <strong>{r.score}%</strong>
+                              {copy.metrics.scoreLabel} <strong className="text-[#0B2E22]">{r.score}%</strong>
                             </span>
                           )}
                         </div>
@@ -741,39 +735,38 @@ export default function PlacementDrive() {
                   )}
                 </div>
 
-                {/* Action Row (Bound strictly by round.id) */}
-                <div className="pt-3 mt-3 border-t border-[#10221D]/10">
+                <div className="pt-4 mt-4 border-t border-[#0B2E22]/10">
                   {isLocked ? (
                     <button
                       disabled
-                      className="w-full bg-neutral-100 text-neutral-400 py-2 rounded-xl text-xs font-bold border border-neutral-300 flex items-center justify-center space-x-1.5 cursor-not-allowed"
+                      className="w-full min-h-[44px] bg-[#E8EDE9] text-[#0B2E22]/45 py-2 rounded-full text-xs font-semibold flex items-center justify-center space-x-1.5 cursor-not-allowed"
                     >
                       <Lock className="w-3.5 h-3.5" />
                       <span>{copy.statusBadges.locked}</span>
                     </button>
                   ) : round.id === 'round1_aptitude' ? (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <button
                         onClick={handleLaunchPYQSelector}
-                        className="w-full bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] py-2 px-3 rounded-xl text-xs font-bold border border-[#10221D] flex items-center justify-center space-x-1.5 transition-colors"
+                        className="w-full min-h-[44px] bg-[#C6F432] hover:brightness-95 text-[#0B2E22] py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition-all cursor-pointer"
                       >
-                        <Building2 className="w-3.5 h-3.5 text-[#FFC400]" />
+                        <Building2 className="w-4 h-4 text-[#0B2E22]" />
                         <span>{roundCopy.pyqArenaButton}</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#FFC400]" />
+                        <ArrowRight className="w-4 h-4 text-[#0B2E22]" />
                       </button>
 
-                      <div className="flex items-center justify-between text-[11px] font-bold pt-0.5">
+                      <div className="flex items-center justify-between text-xs font-medium pt-0.5 px-1">
                         <button
                           onClick={handleStartAptitude}
                           disabled={actionLoading || r.attempts >= r.maxAttempts}
-                          className="text-[#10221D]/70 hover:text-[#10221D] hover:underline disabled:opacity-40"
+                          className="text-[#0B2E22]/70 hover:text-[#0B2E22] hover:underline disabled:opacity-40 cursor-pointer"
                         >
                           {r.passed ? roundCopy.reviewDiagnosticButton : roundCopy.startDiagnosticButton}
                         </button>
 
                         <button
                           onClick={() => setShowHistoryModal(true)}
-                          className="text-[#F47721] hover:underline"
+                          className="text-[#0B2E22] font-semibold hover:underline cursor-pointer"
                         >
                           {roundCopy.pastAttemptsButton}
                         </button>
@@ -781,7 +774,7 @@ export default function PlacementDrive() {
                         {user?.role === 'admin' && (
                           <button
                             onClick={() => navigate('/admin')}
-                            className="text-purple-700 hover:underline"
+                            className="text-purple-700 hover:underline cursor-pointer"
                           >
                             {roundCopy.adminStudioButton}
                           </button>
@@ -789,11 +782,11 @@ export default function PlacementDrive() {
                       </div>
                     </div>
                   ) : round.id === 'round2_technical' ? (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div>
                         <label
                           htmlFor="round2-company-select"
-                          className="block text-[11px] font-bold text-[#10221D]/75 mb-1"
+                          className="block text-xs font-medium text-[#0B2E22]/75 mb-1"
                         >
                           {roundCopy.companySelectLabel}
                         </label>
@@ -803,7 +796,7 @@ export default function PlacementDrive() {
                           value={companyId}
                           onChange={(e) => setCompanyId(e.target.value)}
                           disabled={actionLoading}
-                          className="w-full px-3 py-2 bg-white border border-[#10221D] rounded-xl text-xs font-bold text-[#10221D] focus:outline-hidden cursor-pointer"
+                          className="w-full min-h-[42px] px-3.5 py-2 bg-[#FAFAF7] border border-[#0B2E22]/15 rounded-xl text-xs font-semibold text-[#0B2E22] focus:outline-none focus:bg-white cursor-pointer"
                         >
                           <option value="">{roundCopy.companySelectPlaceholder}</option>
                           {listCompanyProfiles().map((comp) => (
@@ -817,14 +810,14 @@ export default function PlacementDrive() {
                       <button
                         onClick={handleStartTechnical}
                         disabled={!companyId || actionLoading}
-                        className="w-full bg-[#10221D] hover:bg-[#1A332E] disabled:bg-neutral-200 disabled:text-neutral-500 disabled:border-neutral-300 disabled:cursor-not-allowed text-[#FAF8F0] py-2 px-3 rounded-xl text-xs font-bold border border-[#10221D] flex items-center justify-center space-x-1.5 transition-colors"
+                        className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black disabled:bg-[#E8EDE9] disabled:text-[#0B2E22]/45 disabled:cursor-not-allowed text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition-colors cursor-pointer"
                       >
                         <span>{r.sessionId ? roundCopy.resumeButton : roundCopy.startButton}</span>
-                        <ArrowRight className={`w-3.5 h-3.5 ${!companyId ? 'text-neutral-400' : 'text-[#FFC400]'}`} />
+                        <ArrowRight className={`w-4 h-4 ${!companyId ? 'text-[#0B2E22]/35' : 'text-[#C6F432]'}`} />
                       </button>
 
                       {!companyId && (
-                        <p className="text-[11px] font-medium text-[#10221D]/65 text-center">
+                        <p className="text-xs text-[#0B2E22]/60 text-center">
                           {roundCopy.selectCompanyPrompt}
                         </p>
                       )}
@@ -833,7 +826,7 @@ export default function PlacementDrive() {
                         <button
                           onClick={handleSyncTechnical}
                           disabled={actionLoading}
-                          className="w-full text-center text-[11px] font-bold text-[#F47721] hover:underline pt-0.5"
+                          className="w-full text-center text-xs font-semibold text-[#0B2E22] underline decoration-[#C6F432] decoration-2 pt-0.5 cursor-pointer"
                         >
                           {roundCopy.syncButton}
                         </button>
@@ -843,27 +836,27 @@ export default function PlacementDrive() {
                     <button
                       onClick={handleStartGD}
                       disabled={actionLoading}
-                      className="w-full bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] py-2 px-3 rounded-xl text-xs font-bold border border-[#10221D] flex items-center justify-center space-x-1.5 transition-colors"
+                      className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition-colors cursor-pointer"
                     >
                       <span>{r.passed ? roundCopy.reviewButton : roundCopy.enterButton}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#FFC400]" />
+                      <ArrowRight className="w-4 h-4 text-[#C6F432]" />
                     </button>
                   ) : (
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <button
                         onClick={handleStartResume}
                         disabled={actionLoading}
-                        className="w-full bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] py-2 px-3 rounded-xl text-xs font-bold border border-[#10221D] flex items-center justify-center space-x-1.5 transition-colors"
+                        className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition-colors cursor-pointer"
                       >
                         <span>{r.sessionId ? roundCopy.resumeButton : roundCopy.startButton}</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#FFC400]" />
+                        <ArrowRight className="w-4 h-4 text-[#C6F432]" />
                       </button>
 
                       {r.sessionId && !r.passed && (
                         <button
                           onClick={handleSyncResume}
                           disabled={actionLoading}
-                          className="w-full text-center text-[11px] font-bold text-[#F47721] hover:underline pt-0.5"
+                          className="w-full text-center text-xs font-semibold text-[#0B2E22] underline decoration-[#C6F432] decoration-2 pt-0.5 cursor-pointer"
                         >
                           {roundCopy.syncButton}
                         </button>
@@ -878,22 +871,22 @@ export default function PlacementDrive() {
 
       {/* ================= 3. FINAL COMPACT REPORT BANNER IF COMPLETED ================= */}
       {drive?.status === 'completed' && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#10221D] text-[#FAF8F0] border-2 border-[#10221D] editorial-shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <span className="text-[10px] font-black uppercase text-[#FFC400] tracking-wider">
+        <div className="p-5 sm:p-6 rounded-[24px] bg-[#0B2E22] text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-[#C6F432]">
               {copy.finalBanner.eyebrow}
             </span>
-            <h3 className="font-serif-headline text-xl sm:text-2xl font-black">
+            <h3 className="font-serif-headline text-2xl sm:text-3xl font-normal text-white">
               {copy.finalBanner.title}
             </h3>
-            <p className="text-xs text-[#FAF8F0]/75">
+            <p className="text-xs sm:text-sm text-white/75">
               {copy.finalBanner.description}
             </p>
           </div>
 
           <button
             onClick={handleViewFinalReport}
-            className="bg-[#F47721] hover:bg-[#e06714] text-white px-5 py-2.5 rounded-xl text-xs font-bold border border-white/20 shrink-0 flex items-center space-x-2 transition-transform hover:scale-105"
+            className="min-h-[44px] bg-[#C6F432] hover:brightness-95 text-[#0B2E22] px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold shrink-0 flex items-center space-x-2 transition-transform hover:-translate-y-0.5 cursor-pointer"
           >
             <Trophy className="w-4 h-4" />
             <span>{copy.finalBanner.openScorecardButton}</span>

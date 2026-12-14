@@ -17,8 +17,29 @@ export const buildLiveInterviewTurnPrompt = ({
   questionsAskedSoFar = 1,
   totalQuestions = 5,
 }) => {
-  const resumeSummary = parsedResume
-    ? JSON.stringify(parsedResume, null, 2)
+  const compactResume = parsedResume
+    ? {
+        skills: Array.isArray(parsedResume.skills) ? parsedResume.skills.slice(0, 20) : [],
+        roles: Array.isArray(parsedResume.roles)
+          ? parsedResume.roles.slice(0, 4)
+          : Array.isArray(parsedResume.experience)
+          ? parsedResume.experience.slice(0, 3).map((e) => `${e?.title || ''} ${e?.company ? `at ${e.company}` : ''}`.trim())
+          : [],
+        projects: Array.isArray(parsedResume.projects)
+          ? parsedResume.projects.slice(0, 3).map((p) => ({
+              name: p?.name,
+              techStack: Array.isArray(p?.techStack) ? p.techStack.slice(0, 5) : [],
+            }))
+          : [],
+        education: Array.isArray(parsedResume.education) ? parsedResume.education.slice(0, 2) : [],
+        yearsOfExperience: parsedResume.yearsOfExperience ?? 0,
+        summary: (parsedResume.summaryText || parsedResume.summary || '').slice(0, 350),
+      }
+    : null;
+
+  const serializedResume = compactResume ? JSON.stringify(compactResume, null, 2) : '';
+  const resumeSummary = compactResume
+    ? (serializedResume.length > 3000 ? serializedResume.slice(0, 3000) : serializedResume)
     : 'Not provided. Ask standard role-focused questions based on target role and required skills only.';
 
   const skillsList = requiredSkills && requiredSkills.length > 0

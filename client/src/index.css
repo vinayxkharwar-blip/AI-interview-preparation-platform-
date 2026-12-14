@@ -3,44 +3,49 @@
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #E6E4DC;
-    color: #0F1E1B;
+    background-color: #FAFAF7;
+    color: #0B2E22;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
 .font-serif-headline {
-  font-family: 'Fraunces', 'Instrument Serif', Georgia, serif;
+  font-family: 'Instrument Serif', 'DM Serif Display', Georgia, serif;
+  letter-spacing: -0.02em;
 }
 
 .font-sans-body {
   font-family: 'Inter', system-ui, sans-serif;
 }
 
-/* Warm Editorial Box Shadows */
+/* Soft Editorial Elevation (replaces heavy neo-brutalist offset blocks) */
 .editorial-shadow {
-  box-shadow: 4px 6px 0px 0px rgba(15, 30, 27, 0.95);
+  box-shadow: 0 8px 24px rgba(11, 46, 34, 0.06);
 }
 
 .editorial-shadow-lg {
-  box-shadow: 8px 12px 0px 0px rgba(15, 30, 27, 0.95);
+  box-shadow: 0 20px 50px rgba(11, 46, 34, 0.08);
 }
 
 .editorial-shadow-sm {
-  box-shadow: 2px 3px 0px 0px rgba(15, 30, 27, 0.95);
+  box-shadow: 0 2px 10px rgba(11, 46, 34, 0.05);
+}
+
+.editorial-shadow-md {
+  box-shadow: 0 12px 32px rgba(11, 46, 34, 0.08);
 }
 
 .editorial-terracotta-shadow {
-  box-shadow: 4px 6px 0px 0px #C1440E;
+  box-shadow: 0 8px 24px rgba(198, 244, 50, 0.25);
 }
 
-/* Yellow Highlight Block */
+/* Neon Lime Highlight Pill */
 .yellow-highlight {
-  background-color: #F5D90A;
-  color: #0F1E1B;
+  background-color: #C6F432;
+  color: #0B2E22;
   display: inline-block;
-  padding: 0 0.25em;
-  transform: rotate(-1deg);
-  border-radius: 4px;
+  padding: 0 0.35em;
+  border-radius: 9999px;
 }
 
 /* Animations */
@@ -57,10 +62,10 @@
 
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 10px rgba(245, 217, 10, 0.4);
+    box-shadow: 0 0 12px rgba(198, 244, 50, 0.35);
   }
   50% {
-    box-shadow: 0 0 25px rgba(245, 217, 10, 0.8);
+    box-shadow: 0 0 26px rgba(198, 244, 50, 0.75);
   }
 }
 
@@ -78,12 +83,12 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #E6E4DC;
+  background: #FAFAF7;
 }
 ::-webkit-scrollbar-thumb {
-  background: #0F1E1B;
-  border-radius: 4px;
+  background: rgba(11, 46, 34, 0.25);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #1A332E;
+  background: #0B2E22;
 }

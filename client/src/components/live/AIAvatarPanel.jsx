@@ -12,72 +12,71 @@ export default function AIAvatarPanel({
   const isConnecting = interviewState === STATES.IDLE && liveCaption.includes('...');
 
   return (
-    <div className="lg:col-span-7 bg-[#12211A] text-[#FBF9F3] rounded-3xl border-3 border-[#12211A] p-4 sm:p-6 lg:p-8 flex flex-col justify-between relative overflow-hidden editorial-shadow-lg min-h-[260px] sm:min-h-[360px] lg:min-h-[460px]">
+    <div className="lg:col-span-7 bg-[#0B2E22] text-white rounded-[24px] border border-white/10 p-5 sm:p-7 flex flex-col justify-between relative overflow-hidden shadow-[0_18px_45px_rgba(11,46,34,0.12)] min-h-[260px] sm:min-h-[360px] lg:min-h-[460px]">
 
       {/* Header inside AI Panel */}
       <div className="flex flex-wrap items-center justify-between gap-2 z-10">
-        <div className="flex items-center space-x-2 bg-[#1D3327] px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-[#E7B92E]/40 text-xs text-[#FBF9F3]">
-          <span className={`w-2.5 h-2.5 rounded-full ${isSpeaking ? 'bg-[#E7B92E] animate-ping' : 'bg-emerald-400'}`}></span>
-          <span className="font-bold text-[11px] sm:text-xs">Alex (AI Technical Interviewer)</span>
+        <div className="flex items-center space-x-2 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15 text-xs text-white">
+          <span className={`w-2 h-2 rounded-full ${isSpeaking ? 'bg-[#C6F432] animate-ping' : 'bg-[#C6F432]'}`}></span>
+          <span className="font-medium text-xs">Alex · AI Interviewer</span>
         </div>
 
         {/* Dynamic Status Pill */}
-        <div className="px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider border flex items-center space-x-1.5 bg-[#12211A]/90 border-[#E7B92E] text-[#E7B92E]">
+        <div className="px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1.5 bg-[#C6F432] text-[#0B2E22]">
           {isSpeaking && (
             <>
-              <span className="w-2 h-2 rounded-full bg-[#E7B92E] animate-ping"></span>
-              <span>● AI Speaking</span>
+              <span className="w-2 h-2 rounded-full bg-[#0B2E22] animate-ping"></span>
+              <span>Interviewer is speaking</span>
             </>
           )}
           {interviewState === STATES.LISTENING && (
             <>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>{isMicMuted ? '● Mic Muted' : '● Your Turn'}</span>
+              <span className="w-2 h-2 rounded-full bg-[#0B2E22] animate-pulse"></span>
+              <span>{isMicMuted ? 'Mic muted' : 'Your turn'}</span>
             </>
           )}
           {isEvaluating && (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E7B92E]" />
-              <span>● AI Thinking</span>
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0B2E22]" />
+              <span>Evaluating answer</span>
             </>
           )}
           {interviewState === STATES.IDLE && (
             isConnecting ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E7B92E]" />
-                <span>● Connecting</span>
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0B2E22]" />
+                <span>Connecting</span>
               </>
             ) : (
-              <span>● Ready</span>
+              <span>Ready</span>
             )
           )}
         </div>
       </div>
 
       {/* AI AVATAR ORB VISUALIZER */}
-      <div className="my-auto text-center space-y-3 sm:space-y-5 z-10 py-2 sm:py-6 flex flex-col items-center justify-center">
+      <div className="my-auto text-center space-y-4 sm:space-y-5 z-10 py-4 sm:py-6 flex flex-col items-center justify-center">
         <div className="relative inline-block">
-          {/* Glowing Circular AI Orb */}
-          <div className={`w-24 h-24 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full bg-gradient-to-br from-[#1D3327] via-[#12211A] to-[#254233] border-4 ${
+          <div className={`w-24 h-24 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full bg-[#124B38] border-4 ${
             isSpeaking
-              ? 'border-[#E7B92E] shadow-[0_0_35px_rgba(231,185,46,0.6)] scale-105'
+              ? 'border-[#C6F432] shadow-[0_0_40px_rgba(198,244,50,0.45)] scale-105'
               : (isEvaluating || isConnecting)
-              ? 'border-[#E7B92E] shadow-[0_0_30px_rgba(231,185,46,0.4)] animate-pulse'
-              : 'border-[#E4DDC9]/30'
+              ? 'border-[#C6F432]/80 shadow-[0_0_28px_rgba(198,244,50,0.3)] animate-pulse'
+              : 'border-white/25'
           } flex items-center justify-center mx-auto transition-all duration-300`}>
             {isEvaluating || isConnecting ? (
-              <Loader2 className="w-10 h-10 sm:w-16 sm:h-16 text-[#E7B92E] animate-spin" />
+              <Loader2 className="w-10 h-10 sm:w-14 sm:h-14 text-[#C6F432] animate-spin" />
             ) : (
-              <Volume2 className={`w-16 h-16 ${isSpeaking ? 'text-[#E7B92E] scale-110' : 'text-[#DCEEDF]/60'} transition-transform duration-300`} />
+              <Volume2 className={`w-14 h-14 ${isSpeaking ? 'text-[#C6F432] scale-110' : 'text-white/60'} transition-transform duration-300`} />
             )}
           </div>
 
           {/* Equalizer Bar Mouth */}
-          <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 flex items-center space-x-1.5 bg-[#12211A] px-5 py-1.5 rounded-full border-2 border-[#E7B92E] shadow-md">
+          <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 flex items-center space-x-1.5 bg-[#0B2E22] px-5 py-1.5 rounded-full border border-[#C6F432]/70 shadow-md">
             {[0.4, 0.9, 0.6, 1.0, 0.7, 0.4].map((scale, i) => (
               <div
                 key={i}
-                className={`w-1.5 bg-[#E7B92E] rounded-full transition-all duration-150 ${
+                className={`w-1.5 bg-[#C6F432] rounded-full transition-all duration-150 ${
                   isSpeaking
                     ? 'motion-safe:animate-bounce'
                     : (isEvaluating || isConnecting)
@@ -86,7 +85,7 @@ export default function AIAvatarPanel({
                 }`}
                 style={{
                   height: isSpeaking ? `${scale * 22}px` : (isEvaluating || isConnecting) ? `${scale * 12}px` : '6px',
-                  animationDelay: `${i * 100}ms`
+                  animationDelay: `${i * 100}ms`,
                 }}
               />
             ))}
@@ -94,18 +93,18 @@ export default function AIAvatarPanel({
         </div>
 
         <div>
-          <h3 className="text-xl font-bold font-serif-headline text-[#FBF9F3]">Alex</h3>
-          <p className="text-xs text-[#DCEEDF]/80 font-semibold tracking-wide uppercase mt-0.5">AI Interviewer</p>
+          <h3 className="text-2xl font-normal font-serif-headline text-white">Alex</h3>
+          <p className="text-xs text-white/65 mt-0.5">AI Interviewer</p>
         </div>
       </div>
 
       {/* Live AI Caption Strip */}
-      <div className="z-10 bg-[#1D3327]/95 backdrop-blur-md p-4 rounded-2xl border border-[#E7B92E]/30 text-center">
+      <div className="z-10 bg-white/[0.06] backdrop-blur-md p-4 rounded-2xl border border-white/12 text-center">
         <div className="flex items-center justify-center space-x-1.5 mb-1">
-          {liveCaption.includes('...') && <Loader2 className="w-3 h-3 text-[#E7B92E] animate-spin" />}
-          <p className="text-[10px] font-extrabold text-[#E7B92E] uppercase tracking-widest">Live AI Captions</p>
+          {liveCaption.includes('...') && <Loader2 className="w-3 h-3 text-[#C6F432] animate-spin" />}
+          <p className="text-[11px] font-semibold text-[#C6F432]">Live transcript</p>
         </div>
-        <p className="text-xs sm:text-sm font-medium text-[#FBF9F3] leading-relaxed italic">"{liveCaption}"</p>
+        <p className="text-xs sm:text-sm text-white/95 leading-relaxed">“{liveCaption}”</p>
       </div>
 
     </div>

@@ -1,9 +1,14 @@
 import Answer from '../models/Answer.js';
 import Question from '../models/Question.js';
 import Feedback from '../models/Feedback.js';
-import { transcribeAudio } from '../services/sttService.js';
-import { generateLLMJson } from '../services/llmService.js';
-import { buildAnswerFeedbackPrompt } from '../prompts/feedbackPrompts.js';
+import { transcribeAudioDetailed } from '../services/sttService.js';
+import { evaluateAnswerStructured } from '../services/llmService.js';
+import {
+  ANSWER_EVALUATION_SYSTEM_PROMPT,
+  buildAnswerFeedbackPrompt,
+} from '../prompts/feedbackPrompts.js';
+import { getResumeContext } from './resumeController.js';
+import { classifyAnswerRejection } from '../../shared/answerValidation.js';
 import { memoryQuestions, memoryAnswers, memoryFeedback } from './sessionController.js';
 import { checkSessionOwnership } from '../utils/authz.js';
 import fs from 'fs';
@@ -17,13 +22,17 @@ export const transcribeAnswerAudio = async (req, res) => {
       return res.status(400).json({ message: 'No audio file provided for transcription.' });
     }
 
-    const transcript = await transcribeAudio(tempPath);
+    const result = await transcribeAudioDetailed(tempPath);
 
     // Audio file is ephemeral and deleted after transcription to protect candidate privacy.
     // We explicitly return audioUrl: null rather than a dead/404 URL.
     return res.json({
-      transcript,
+      transcript: result.transcript || '',
       audioUrl: null,
+      noSpeechProb: result.noSpeechProb ?? null,
+      avgLogprob: result.avgLogprob ?? null,
+      discarded: Boolean(result.discarded),
+      rejectionReason: result.rejectionReason || null,
     });
   } catch (error) {
     console.error('[Transcribe Error]', error);
@@ -43,18 +52,23 @@ export const transcribeAnswerAudio = async (req, res) => {
 // @route POST /api/answers/submit
 export const submitAnswer = async (req, res) => {
   try {
-    const { sessionId, questionId, transcript, answerType = 'text', audioUrl = null } = req.body;
+    const {
+      sessionId,
+      questionId,
+      transcript = '',
+      answerType = 'text',
+      audioUrl = null,
+      speechSeconds = null,
+      noSpeechProb = null,
+      avgLogprob = null,
+    } = req.body;
 
-    if (!sessionId || !questionId || transcript == null) {
-      return res.status(400).json({ message: 'Session ID, Question ID, and transcript text are required.' });
+    if (!sessionId || !questionId) {
+      return res.status(400).json({ message: 'Session ID and Question ID are required.' });
     }
 
-    if (typeof transcript !== 'string' || !transcript.trim()) {
-      return res.status(400).json({ message: 'Transcript cannot be empty.' });
-    }
-
-    const trimmedTranscript = transcript.trim();
-    if (trimmedTranscript.length > 8000) {
+    const rawTranscript = typeof transcript === 'string' ? transcript.trim() : '';
+    if (rawTranscript.length > 8000) {
       return res.status(400).json({ message: 'Transcript exceeds maximum allowed length of 8000 characters.' });
     }
 
@@ -88,26 +102,142 @@ export const submitAnswer = async (req, res) => {
     const category = question.category || 'General';
     const expectedKeyPoints = question.expectedKeyPoints || [];
 
-    // 2. Save Answer
+    // Check answer validity with shared isRealAnswer rules (backend source of truth)
+    const effectiveSpeechSecs =
+      speechSeconds !== null && speechSeconds !== undefined
+        ? Number(speechSeconds)
+        : answerType === 'text'
+        ? 5
+        : 0;
+    const validation = classifyAnswerRejection(rawTranscript, effectiveSpeechSecs, noSpeechProb);
+
+    const parsedSpeechSecs = Number.isFinite(Number(speechSeconds)) ? Number(speechSeconds) : null;
+    const parsedNoSpeechProb = Number.isFinite(Number(noSpeechProb)) ? Number(noSpeechProb) : null;
+    const parsedAvgLogprob = Number.isFinite(Number(avgLogprob)) ? Number(avgLogprob) : null;
+
+    if (!validation.valid) {
+      console.warn('[Answer Rejection]', {
+        reason: validation.reason,
+        sessionId,
+        questionId,
+        answerType,
+        speechSeconds: parsedSpeechSecs,
+        noSpeechProb: parsedNoSpeechProb,
+      });
+
+      let noAnswerDoc;
+      try {
+        noAnswerDoc = await Answer.create({
+          session: sessionId,
+          question: questionId,
+          user: req.user._id,
+          transcript: rawTranscript || '[No answer detected]',
+          answerType,
+          audioUrl: audioUrl || null,
+          status: 'no_answer',
+          speechSeconds: parsedSpeechSecs,
+          noSpeechProb: parsedNoSpeechProb,
+          avgLogprob: parsedAvgLogprob,
+          rejectionReason: validation.reason,
+          evaluationStatus: 'COMPLETED',
+        });
+      } catch {
+        noAnswerDoc = {
+          _id: 'ans-' + Date.now(),
+          session: sessionId,
+          question: questionId,
+          user: req.user._id,
+          transcript: rawTranscript || '[No answer detected]',
+          answerType,
+          audioUrl: audioUrl || null,
+          status: 'no_answer',
+          speechSeconds: parsedSpeechSecs,
+          noSpeechProb: parsedNoSpeechProb,
+          avgLogprob: parsedAvgLogprob,
+          rejectionReason: validation.reason,
+          evaluationStatus: 'COMPLETED',
+          createdAt: new Date(),
+        };
+      }
+      if (memoryAnswers.length >= 200) memoryAnswers.shift();
+      memoryAnswers.push(noAnswerDoc);
+
+      let noAnswerFeedback;
+      const zeroSubScores = { clarity: 0, depth: 0, star: 0, confidence: 0 };
+      const rejectMsg = 'We did not catch a full answer. Try again or type your answer.';
+      try {
+        noAnswerFeedback = await Feedback.create({
+          answer: noAnswerDoc._id,
+          session: sessionId,
+          score: 0,
+          answered: false,
+          subScores: zeroSubScores,
+          summary: rejectMsg,
+          evaluationStatus: 'COMPLETED',
+          evaluationSource: 'none',
+          strengths: [],
+          weaknesses: [],
+          suggestion: rejectMsg,
+          category,
+        });
+      } catch {
+        noAnswerFeedback = {
+          _id: 'fb-' + Date.now(),
+          answer: noAnswerDoc._id,
+          session: sessionId,
+          score: 0,
+          answered: false,
+          subScores: zeroSubScores,
+          summary: rejectMsg,
+          evaluationStatus: 'COMPLETED',
+          evaluationSource: 'none',
+          strengths: [],
+          weaknesses: [],
+          suggestion: rejectMsg,
+          category,
+        };
+      }
+      if (memoryFeedback.length >= 200) memoryFeedback.shift();
+      memoryFeedback.push(noAnswerFeedback);
+
+      return res.status(201).json({
+        answer: noAnswerDoc,
+        feedback: noAnswerFeedback,
+        status: 'no_answer',
+        rejectionReason: validation.reason,
+        message: rejectMsg,
+        evaluationStatus: 'COMPLETED',
+      });
+    }
+
+    // 2. Save Validated Answer
     let savedAnswer;
     try {
       savedAnswer = await Answer.create({
         session: sessionId,
         question: questionId,
         user: req.user._id,
-        transcript: trimmedTranscript,
+        transcript: rawTranscript,
         answerType,
         audioUrl: audioUrl || null,
+        status: 'answered',
+        speechSeconds: parsedSpeechSecs,
+        noSpeechProb: parsedNoSpeechProb,
+        avgLogprob: parsedAvgLogprob,
       });
-    } catch (e) {
+    } catch {
       savedAnswer = {
         _id: 'ans-' + Date.now(),
         session: sessionId,
         question: questionId,
         user: req.user._id,
-        transcript: trimmedTranscript,
+        transcript: rawTranscript,
         answerType,
         audioUrl: audioUrl || null,
+        status: 'answered',
+        speechSeconds: parsedSpeechSecs,
+        noSpeechProb: parsedNoSpeechProb,
+        avgLogprob: parsedAvgLogprob,
         createdAt: new Date(),
       };
     }
@@ -117,80 +247,120 @@ export const submitAnswer = async (req, res) => {
     }
     memoryAnswers.push(savedAnswer);
 
-    // 3. Call LLM for 1-10 scoring & feedback evaluation
+    // 3. Call OpenAI Structured Outputs Evaluation (question + transcript + compact resume summary only)
+    const resumeSummary = await getResumeContext(req.user?._id || req.user?.id);
     const feedbackPrompt = buildAnswerFeedbackPrompt({
       questionText,
       category,
       expectedKeyPoints,
-      candidateAnswer: transcript,
+      candidateAnswer: rawTranscript,
+      resumeSummary,
     });
 
-    const fbLLMResult = await generateLLMJson(feedbackPrompt, 'You are an AI interview grading assistant.');
+    const evalResult = await evaluateAnswerStructured({
+      prompt: feedbackPrompt,
+      systemMessage: ANSWER_EVALUATION_SYSTEM_PROMPT,
+    });
 
-    const isAiSuccess = Boolean(fbLLMResult && fbLLMResult._meta?.source === 'openai');
+    const isAiSuccess = Boolean(evalResult.meta?.source === 'openai' && evalResult.validatedResult);
     const evaluationStatus = isAiSuccess ? 'COMPLETED' : 'FAILED';
-    const evaluationSource = isAiSuccess ? 'openai' : (fbLLMResult?._meta?.source || 'mock');
-    const evaluationError = isAiSuccess ? '' : (fbLLMResult?._meta?.reason || 'AI evaluation service temporarily unavailable');
+    const evaluationSource = isAiSuccess ? 'openai' : (evalResult.meta?.source || 'mock');
+    const evaluationError = isAiSuccess ? '' : (evalResult.meta?.reason || 'AI evaluation service temporarily unavailable');
 
-    // MOCK RESPONSE SAFETY: Mock scores must NEVER be stored or presented as genuine student scores
-    const scoreToSave = isAiSuccess && typeof fbLLMResult?.score === 'number'
-      ? Math.min(10, Math.max(1, fbLLMResult.score))
-      : null;
+    const validated = evalResult.validatedResult;
+    let finalAnswerStatus = 'answered';
+    let scoreToSave = null;
+    let subScoresToSave = null;
+    let strengthsToSave = [];
+    let weaknessesToSave = [];
+    let suggestionToSave =
+      'AI grading could not be completed. Your answer is safely saved. Please click "Retry Evaluation" to re-evaluate with the AI grading engine.';
+    let summaryToSave = '';
 
-    const strengthsToSave = isAiSuccess && Array.isArray(fbLLMResult?.strengths) && fbLLMResult.strengths.length > 0
-      ? fbLLMResult.strengths
-      : (isAiSuccess ? ['Clear technical articulation'] : []);
+    if (isAiSuccess && validated) {
+      subScoresToSave = validated.scores;
+      summaryToSave = validated.summary || '';
+      if (!validated.answered) {
+        finalAnswerStatus = 'no_answer';
+        scoreToSave = 0;
+        strengthsToSave = [];
+        weaknessesToSave = validated.improvements;
+        suggestionToSave =
+          validated.improvements[0] ||
+          'We did not catch a full answer. Try again or type your answer.';
+      } else {
+        const avg100 =
+          (validated.scores.clarity +
+            validated.scores.depth +
+            validated.scores.star +
+            validated.scores.confidence) /
+          4;
+        scoreToSave = Math.min(10, Math.max(1, Math.round((avg100 / 10) * 10) / 10));
+        strengthsToSave = validated.strengths;
+        weaknessesToSave = validated.improvements;
+        suggestionToSave =
+          validated.improvements[0] ||
+          validated.summary ||
+          'Practice structured communication using concrete examples.';
+      }
+    } else {
+      weaknessesToSave = ['AI evaluation service was temporarily unavailable. Answer preserved for retry.'];
+    }
 
-    const weaknessesToSave = isAiSuccess && Array.isArray(fbLLMResult?.weaknesses)
-      ? fbLLMResult.weaknesses
-      : (isAiSuccess ? [] : ['AI evaluation service was temporarily unavailable. Answer preserved for retry.']);
-
-    const suggestionToSave = isAiSuccess
-      ? (fbLLMResult?.suggestion || fbLLMResult?.actionableFeedback || 'Practice structured communication using concrete examples.')
-      : 'AI grading could not be completed. Your answer is safely saved. Please click "Retry Evaluation" to re-evaluate with the AI grading engine.';
-
-    const categoryToSave = fbLLMResult?.category || category;
-
-    // Update answer evaluationStatus
+    // Update answer status & evaluationStatus
     try {
       if (savedAnswer && savedAnswer._id) {
-        await Answer.findByIdAndUpdate(savedAnswer._id, { evaluationStatus });
+        await Answer.findByIdAndUpdate(savedAnswer._id, {
+          evaluationStatus,
+          status: finalAnswerStatus,
+        });
       }
-    } catch (e) {
+    } catch {
       // Memory fallback
     }
     if (savedAnswer) {
       savedAnswer.evaluationStatus = evaluationStatus;
+      savedAnswer.status = finalAnswerStatus;
     }
 
-    // 4. Save Feedback
+    // 4. Save Feedback (storing rawModelOutput and validatedResult separately)
     let savedFeedback;
     try {
       savedFeedback = await Feedback.create({
         answer: savedAnswer._id,
         session: sessionId,
         score: scoreToSave,
+        answered: finalAnswerStatus === 'answered',
+        subScores: subScoresToSave || { clarity: null, depth: null, star: null, confidence: null },
+        summary: summaryToSave,
+        rawModelOutput: evalResult.rawModelOutput || '',
+        validatedResult: validated || null,
         evaluationStatus,
         evaluationSource,
         evaluationError,
         strengths: strengthsToSave,
         weaknesses: weaknessesToSave,
         suggestion: suggestionToSave,
-        category: categoryToSave,
+        category,
       });
-    } catch (e) {
+    } catch {
       savedFeedback = {
         _id: 'fb-' + Date.now(),
         answer: savedAnswer._id,
         session: sessionId,
         score: scoreToSave,
+        answered: finalAnswerStatus === 'answered',
+        subScores: subScoresToSave || { clarity: null, depth: null, star: null, confidence: null },
+        summary: summaryToSave,
+        rawModelOutput: evalResult.rawModelOutput || '',
+        validatedResult: validated || null,
         evaluationStatus,
         evaluationSource,
         evaluationError,
         strengths: strengthsToSave,
         weaknesses: weaknessesToSave,
         suggestion: suggestionToSave,
-        category: categoryToSave,
+        category,
       };
     }
 
@@ -202,6 +372,7 @@ export const submitAnswer = async (req, res) => {
     res.status(201).json({
       answer: savedAnswer,
       feedback: savedFeedback,
+      status: finalAnswerStatus,
       evaluationStatus,
     });
   } catch (error) {

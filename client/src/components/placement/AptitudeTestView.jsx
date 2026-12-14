@@ -124,20 +124,20 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
   const answeredCount = Object.keys(answers).length;
 
   return (
-    <div className="bg-[#FDFBF3] rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-lg p-3.5 sm:p-8 max-w-5xl mx-auto my-2 sm:my-6 animate-fadeIn">
+    <div className="bg-white rounded-2xl border border-[#0B2E22]/15 editorial-shadow-lg p-3.5 sm:p-8 max-w-5xl mx-auto my-2 sm:my-6 animate-fadeIn">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-[#0F1E1B]/15 pb-3 sm:pb-4 mb-4 sm:mb-6 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-[#0B2E22]/15 pb-3 sm:pb-4 mb-4 sm:mb-6 gap-3">
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
-            <span className="bg-[#F5D90A] text-[#0F1E1B] px-2.5 py-0.5 rounded-md text-[10px] sm:text-xs font-black uppercase tracking-wider">
+            <span className="bg-[#C6F432] text-[#0B2E22] px-2.5 py-0.5 rounded-md text-[10px] sm:text-xs font-black uppercase tracking-wider">
               Round 1 of 4
             </span>
-            <span className="text-[11px] sm:text-xs font-bold text-[#0F1E1B]/60">Attempt {testData?.currentAttempt || 1} of {testData?.maxAttempts || 3}</span>
+            <span className="text-[11px] sm:text-xs font-bold text-[#0B2E22]/60">Attempt {testData?.currentAttempt || 1} of {testData?.maxAttempts || 3}</span>
           </div>
-          <h2 className="font-serif-headline text-xl sm:text-3xl font-black text-[#0F1E1B] leading-tight mt-0.5">
+          <h2 className="font-serif-headline text-xl sm:text-3xl font-black text-[#0B2E22] leading-tight mt-0.5">
             Aptitude & Reasoning Assessment
           </h2>
-          <p className="text-xs sm:text-sm text-[#0F1E1B]/70 font-medium">
+          <p className="text-xs sm:text-sm text-[#0B2E22]/70 font-medium">
             15 Questions across Quantitative, Logical, and Verbal Ability • 60% Pass Benchmark
           </p>
         </div>
@@ -148,17 +148,17 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
               className={`flex items-center space-x-2 px-3 py-1.5 rounded-xl border-2 font-mono font-bold text-sm ${
                 timeLeft < 180
                   ? 'bg-rose-50 border-rose-500 text-rose-600 animate-pulse'
-                  : 'bg-[#F5F2E6] border-[#0F1E1B] text-[#0F1E1B]'
+                  : 'bg-[#FAFAF7] border-[#0B2E22] text-[#0B2E22]'
               }`}
             >
-              <Clock className="w-4 h-4 text-[#C1440E]" />
+              <Clock className="w-4 h-4 text-[#0B2E22]" />
               <span>{formatTime(timeLeft)}</span>
             </div>
 
             <button
               onClick={() => handleSubmit(false)}
               disabled={isSubmitting}
-              className="bg-[#C1440E] hover:bg-[#A3370B] text-white px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm hover:scale-102 transition-transform disabled:opacity-50"
+              className="bg-[#0B2E22] hover:bg-[#A3370B] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm hover:scale-102 transition-transform disabled:opacity-50"
             >
               {isSubmitting ? 'Evaluating...' : 'Submit Test'}
             </button>
@@ -167,14 +167,14 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
           <div className="flex items-center space-x-2">
             <button
               onClick={onCancel}
-              className="bg-[#0F1E1B] text-[#FDFBF3] px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm hover:bg-[#1A332E] transition-all"
+              className="bg-[#0B2E22] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm hover:bg-[#0B2E22] transition-all"
             >
               Back to Dashboard
             </button>
             {result.passed && (
               <button
                 onClick={onCancel}
-                className="bg-[#F47721] hover:bg-[#e06714] text-white px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm flex items-center space-x-1.5 transition-all"
+                className="bg-[#0B2E22] hover:bg-[#0B2E22] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm flex items-center space-x-1.5 transition-all"
               >
                 <span>Proceed to Round 2</span>
                 <ArrowRight className="w-3.5 h-3.5 text-white" />
@@ -189,7 +189,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
         <div className="space-y-6">
           {/* Result Banner */}
           <div
-            className={`p-6 rounded-2xl border-2 border-[#0F1E1B] ${
+            className={`p-6 rounded-2xl border border-[#0B2E22]/15 ${
               result.passed
                 ? 'bg-emerald-50 text-emerald-950 editorial-shadow'
                 : 'bg-rose-50 text-rose-950 editorial-shadow'
@@ -198,7 +198,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center space-x-4">
                 <div
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-[#0F1E1B] ${
+                  className={`w-14 h-14 rounded-2xl flex items-center justify-center border border-[#0B2E22]/15 ${
                     result.passed ? 'bg-emerald-400 text-emerald-950' : 'bg-rose-400 text-rose-950'
                   }`}
                 >
@@ -229,35 +229,35 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
             </div>
 
             {/* Section Breakdown Badges */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-[#0F1E1B]/15">
-              <div className="bg-white/80 p-3 rounded-xl border border-[#0F1E1B]/20">
-                <div className="text-[11px] font-bold text-[#0F1E1B]/70 uppercase">Quantitative Aptitude</div>
-                <div className="text-lg font-black text-[#0F1E1B]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-[#0B2E22]/15">
+              <div className="bg-white/80 p-3 rounded-xl border border-[#0B2E22]/20">
+                <div className="text-[11px] font-bold text-[#0B2E22]/70 uppercase">Quantitative Aptitude</div>
+                <div className="text-lg font-black text-[#0B2E22]">
                   {result.breakdown?.quantitative?.score} / {result.breakdown?.quantitative?.total}
                 </div>
-                <div className="text-[10px] text-[#0F1E1B]/60 font-medium">Math & Percentages</div>
+                <div className="text-[10px] text-[#0B2E22]/60 font-medium">Math & Percentages</div>
               </div>
-              <div className="bg-white/80 p-3 rounded-xl border border-[#0F1E1B]/20">
-                <div className="text-[11px] font-bold text-[#0F1E1B]/70 uppercase">Logical Reasoning</div>
-                <div className="text-lg font-black text-[#0F1E1B]">
+              <div className="bg-white/80 p-3 rounded-xl border border-[#0B2E22]/20">
+                <div className="text-[11px] font-bold text-[#0B2E22]/70 uppercase">Logical Reasoning</div>
+                <div className="text-lg font-black text-[#0B2E22]">
                   {result.breakdown?.logical?.score} / {result.breakdown?.logical?.total}
                 </div>
-                <div className="text-[10px] text-[#0F1E1B]/60 font-medium">Puzzles & Deductions</div>
+                <div className="text-[10px] text-[#0B2E22]/60 font-medium">Puzzles & Deductions</div>
               </div>
-              <div className="bg-white/80 p-3 rounded-xl border border-[#0F1E1B]/20">
-                <div className="text-[11px] font-bold text-[#0F1E1B]/70 uppercase">Verbal Ability</div>
-                <div className="text-lg font-black text-[#0F1E1B]">
+              <div className="bg-white/80 p-3 rounded-xl border border-[#0B2E22]/20">
+                <div className="text-[11px] font-bold text-[#0B2E22]/70 uppercase">Verbal Ability</div>
+                <div className="text-lg font-black text-[#0B2E22]">
                   {result.breakdown?.verbal?.score} / {result.breakdown?.verbal?.total}
                 </div>
-                <div className="text-[10px] text-[#0F1E1B]/60 font-medium">Grammar & Vocabulary</div>
+                <div className="text-[10px] text-[#0B2E22]/60 font-medium">Grammar & Vocabulary</div>
               </div>
             </div>
           </div>
 
           {/* Solutions & Explanations Header */}
           <div className="flex items-center justify-between pt-4">
-            <h4 className="font-serif-headline text-xl font-black text-[#0F1E1B] flex items-center space-x-2">
-              <BookOpen className="w-5 h-5 text-[#C1440E]" />
+            <h4 className="font-serif-headline text-xl font-black text-[#0B2E22] flex items-center space-x-2">
+              <BookOpen className="w-5 h-5 text-[#0B2E22]" />
               <span>Detailed Solutions & Step-by-Step Explanations</span>
             </h4>
           </div>
@@ -273,10 +273,10 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center space-x-2">
-                    <span className="w-6 h-6 rounded-md bg-[#0F1E1B] text-[#FDFBF3] text-xs font-bold flex items-center justify-center">
+                    <span className="w-6 h-6 rounded-md bg-[#0B2E22] text-white text-xs font-bold flex items-center justify-center">
                       Q{idx + 1}
                     </span>
-                    <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#F5F2E6] border border-[#0F1E1B]/20 text-[#0F1E1B]">
+                    <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#FAFAF7] border border-[#0B2E22]/20 text-[#0B2E22]">
                       {q.section}
                     </span>
                   </div>
@@ -297,7 +297,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                   </span>
                 </div>
 
-                <p className="font-bold text-[#0F1E1B] text-sm sm:text-base mt-2">{q.questionText}</p>
+                <p className="font-bold text-[#0B2E22] text-sm sm:text-base mt-2">{q.questionText}</p>
 
                 {/* Option grid review */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
@@ -313,7 +313,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                             ? 'bg-emerald-100/90 border-emerald-600 text-emerald-950 font-bold'
                             : isUserChoice
                             ? 'bg-rose-100/80 border-rose-500 text-rose-950 line-through'
-                            : 'bg-white/60 border-neutral-200 text-[#0F1E1B]/70'
+                            : 'bg-white/60 border-neutral-200 text-[#0B2E22]/70'
                         }`}
                       >
                         <span>{opt}</span>
@@ -328,8 +328,8 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
 
                 {/* Step-by-Step Explanation */}
                 {q.explanation && (
-                  <div className="mt-3 p-3 rounded-lg bg-[#FDFBF3] border border-[#0F1E1B]/15 text-xs text-[#0F1E1B]/80">
-                    <span className="font-bold text-[#C1440E]">Explanation: </span>
+                  <div className="mt-3 p-3 rounded-lg bg-white border border-[#0B2E22]/15 text-xs text-[#0B2E22]/80">
+                    <span className="font-bold text-[#0B2E22]">Explanation: </span>
                     {q.explanation}
                   </div>
                 )}
@@ -338,17 +338,17 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
           </div>
 
           {/* Bottom Actions */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-[#0F1E1B]/15">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-[#0B2E22]/15">
             <button
               onClick={onCancel}
-              className="w-full sm:w-auto bg-[#0F1E1B] text-[#FDFBF3] px-5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm hover:bg-[#1A332E] transition-all"
+              className="w-full sm:w-auto bg-[#0B2E22] text-white px-5 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm hover:bg-[#0B2E22] transition-all"
             >
               ← Back to Dashboard
             </button>
             {result.passed ? (
               <button
                 onClick={onCancel}
-                className="w-full sm:w-auto bg-[#F47721] hover:bg-[#e06714] text-white px-5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm flex items-center justify-center space-x-2 transition-transform hover:scale-102"
+                className="w-full sm:w-auto bg-[#0B2E22] hover:bg-[#0B2E22] text-white px-5 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm flex items-center justify-center space-x-2 transition-transform hover:scale-102"
               >
                 <span>Proceed to Round 2: Technical Interview</span>
                 <ArrowRight className="w-4 h-4 text-white" />
@@ -356,7 +356,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
             ) : (
               <button
                 onClick={onCancel}
-                className="w-full sm:w-auto bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] px-5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all"
+                className="w-full sm:w-auto bg-white hover:bg-[#FAFAF7] text-[#0B2E22] px-5 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all"
               >
                 Return to Placement Arena
               </button>
@@ -369,7 +369,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
           {/* Main Question Column */}
           <div className="lg:col-span-8 space-y-4 sm:space-y-5">
             {/* Section tabs & Progress */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F5F2E6] p-2 sm:p-2.5 rounded-xl border border-[#0F1E1B]/15">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FAFAF7] p-2 sm:p-2.5 rounded-xl border border-[#0B2E22]/15">
               <div className="flex space-x-1 overflow-x-auto max-w-full">
                 {['all', 'quantitative', 'logical', 'verbal'].map((sec) => (
                   <button
@@ -377,21 +377,21 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                     onClick={() => setSelectedSection(sec)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all min-h-[36px] sm:min-h-[32px] shrink-0 touch-manipulation ${
                       selectedSection === sec
-                        ? 'bg-[#0F1E1B] text-[#FDFBF3] shadow-xs'
-                        : 'text-[#0F1E1B]/70 hover:text-[#0F1E1B]'
+                        ? 'bg-[#0B2E22] text-white shadow-xs'
+                        : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
                     }`}
                   >
                     {sec}
                   </button>
                 ))}
               </div>
-              <span className="text-xs font-bold text-[#0F1E1B]/70 px-2 shrink-0">
-                Answered: <b className="text-[#0F1E1B]">{answeredCount}</b> / {questions.length}
+              <span className="text-xs font-bold text-[#0B2E22]/70 px-2 shrink-0">
+                Answered: <b className="text-[#0B2E22]">{answeredCount}</b> / {questions.length}
               </span>
             </div>
 
             {/* Mobile Question Quick Bar (Visible on mobile/tablet < 1024px) */}
-            <div className="lg:hidden flex items-center space-x-1.5 overflow-x-auto p-1.5 bg-[#F5F2E6] rounded-xl border border-[#0F1E1B]/15 no-scrollbar">
+            <div className="lg:hidden flex items-center space-x-1.5 overflow-x-auto p-1.5 bg-[#FAFAF7] rounded-xl border border-[#0B2E22]/15 no-scrollbar">
               {questions.map((q, idx) => {
                 const isAnswered = Boolean(answers[q.questionId]);
                 const isCurrent = idx === currentIdx;
@@ -403,10 +403,10 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                     aria-label={`Jump to question ${idx + 1}`}
                     className={`shrink-0 w-9 h-9 rounded-lg text-xs font-bold border-2 transition-all touch-manipulation flex items-center justify-center ${
                       isCurrent
-                        ? 'border-[#0F1E1B] bg-[#F5D90A] text-[#0F1E1B] font-black scale-105'
+                        ? 'border-[#0B2E22] bg-[#C6F432] text-[#0B2E22] font-black scale-105'
                         : isAnswered
                         ? 'border-emerald-700 bg-emerald-600 text-white'
-                        : 'border-[#0F1E1B]/30 bg-white text-[#0F1E1B]/70'
+                        : 'border-[#0B2E22]/30 bg-white text-[#0B2E22]/70'
                     }`}
                   >
                     {idx + 1}
@@ -417,20 +417,20 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
 
             {/* Current Question Display */}
             {currentQuestion ? (
-              <div className="p-4 sm:p-6 rounded-2xl bg-white border-2 border-[#0F1E1B] editorial-shadow-sm">
+              <div className="p-4 sm:p-6 rounded-2xl bg-white border border-[#0B2E22]/15 editorial-shadow-sm">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center space-x-2">
-                    <span className="w-7 h-7 rounded-lg bg-[#0F1E1B] text-[#FDFBF3] font-bold text-xs flex items-center justify-center">
+                    <span className="w-7 h-7 rounded-lg bg-[#0B2E22] text-white font-bold text-xs flex items-center justify-center">
                       Q{currentIdx + 1}
                     </span>
-                    <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#F5D90A]/40 text-[#0F1E1B]">
+                    <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#C6F432]/40 text-[#0B2E22]">
                       {currentQuestion.section}
                     </span>
                   </div>
-                  <span className="text-xs font-semibold text-[#0F1E1B]/60">Single Choice</span>
+                  <span className="text-xs font-semibold text-[#0B2E22]/60">Single Choice</span>
                 </div>
 
-                <h3 className="font-bold text-base sm:text-lg text-[#0F1E1B] leading-relaxed my-3 sm:my-4 break-words">
+                <h3 className="font-bold text-base sm:text-lg text-[#0B2E22] leading-relaxed my-3 sm:my-4 break-words">
                   {currentQuestion.questionText}
                 </h3>
 
@@ -446,13 +446,13 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                         onClick={() => handleSelectOption(option)}
                         className={`w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-center space-x-3 min-h-[48px] touch-manipulation cursor-pointer ${
                           isSelected
-                            ? 'bg-[#0F1E1B] text-[#FDFBF3] border-[#0F1E1B] editorial-shadow-sm font-bold scale-[1.01]'
-                            : 'bg-[#FDFBF3] hover:bg-[#F5F2E6] border-[#0F1E1B]/20 text-[#0F1E1B]'
+                            ? 'bg-[#0B2E22] text-white border-[#0B2E22] editorial-shadow-sm font-bold scale-[1.01]'
+                            : 'bg-white hover:bg-[#FAFAF7] border-[#0B2E22]/20 text-[#0B2E22]'
                         }`}
                       >
                         <span
                           className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
-                            isSelected ? 'bg-[#F5D90A] text-[#0F1E1B]' : 'bg-[#E6E4DC] text-[#0F1E1B]'
+                            isSelected ? 'bg-[#C6F432] text-[#0B2E22]' : 'bg-[#FAFAF7] text-[#0B2E22]'
                           }`}
                         >
                           {letter}
@@ -464,11 +464,11 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                 </div>
 
                 {/* Question Navigation Footer */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#0F1E1B]/15">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#0B2E22]/15">
                   <button
                     onClick={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
                     disabled={currentIdx === 0}
-                    className="flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-[#0F1E1B]/30 hover:bg-[#F5F2E6] disabled:opacity-40 min-h-[44px] touch-manipulation cursor-pointer"
+                    className="flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/30 hover:bg-[#FAFAF7] disabled:opacity-40 min-h-[44px] touch-manipulation cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Previous</span>
@@ -476,7 +476,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
 
                   <button
                     onClick={handleClearCurrent}
-                    className="text-xs font-semibold text-[#C1440E] hover:underline min-h-[44px] px-2 flex items-center touch-manipulation cursor-pointer"
+                    className="text-xs font-semibold text-[#0B2E22] hover:underline min-h-[44px] px-2 flex items-center touch-manipulation cursor-pointer"
                   >
                     Clear Choice
                   </button>
@@ -487,7 +487,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                       <button
                         onClick={() => handleSubmit(false)}
                         disabled={isSubmitting}
-                        className="lg:hidden flex items-center space-x-1 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#C1440E] text-white hover:bg-[#A3370B] min-h-[44px] touch-manipulation disabled:opacity-50 cursor-pointer"
+                        className="lg:hidden flex items-center space-x-1 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#0B2E22] text-white hover:bg-[#A3370B] min-h-[44px] touch-manipulation disabled:opacity-50 cursor-pointer"
                       >
                         <span>{isSubmitting ? 'Submitting...' : 'Submit'}</span>
                       </button>
@@ -496,7 +496,7 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                     <button
                       onClick={() => setCurrentIdx((prev) => Math.min(questions.length - 1, prev + 1))}
                       disabled={currentIdx === questions.length - 1}
-                      className="flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#0F1E1B] text-[#FDFBF3] hover:bg-[#1A332E] disabled:opacity-40 min-h-[44px] touch-manipulation cursor-pointer"
+                      className="flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#0B2E22] text-white hover:bg-[#0B2E22] disabled:opacity-40 min-h-[44px] touch-manipulation cursor-pointer"
                     >
                       <span>Next</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -509,9 +509,9 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
 
           {/* Right Question Palette Column */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-[#F5F2E6] p-4 rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-sm">
-              <h4 className="font-serif-headline text-base font-black text-[#0F1E1B] mb-3 flex items-center space-x-2">
-                <Layers className="w-4 h-4 text-[#C1440E]" />
+            <div className="bg-[#FAFAF7] p-4 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm">
+              <h4 className="font-serif-headline text-base font-black text-[#0B2E22] mb-3 flex items-center space-x-2">
+                <Layers className="w-4 h-4 text-[#0B2E22]" />
                 <span>Question Palette</span>
               </h4>
 
@@ -527,10 +527,10 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                       onClick={() => setCurrentIdx(idx)}
                       className={`h-11 rounded-lg text-xs font-bold border-2 transition-all touch-manipulation min-h-[44px] flex items-center justify-center cursor-pointer ${
                         isCurrent
-                          ? 'border-[#0F1E1B] bg-[#F5D90A] text-[#0F1E1B] editorial-shadow-sm scale-105'
+                          ? 'border-[#0B2E22] bg-[#C6F432] text-[#0B2E22] editorial-shadow-sm scale-105'
                           : isAnswered
                           ? 'border-emerald-700 bg-emerald-600 text-white'
-                          : 'border-[#0F1E1B]/30 bg-white text-[#0F1E1B]/70 hover:border-[#0F1E1B]'
+                          : 'border-[#0B2E22]/30 bg-white text-[#0B2E22]/70 hover:border-[#0B2E22]'
                       }`}
                     >
                       {idx + 1}
@@ -540,27 +540,27 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
               </div>
 
               {/* Legend */}
-              <div className="mt-4 pt-4 border-t border-[#0F1E1B]/15 space-y-1.5 text-[11px] font-bold">
+              <div className="mt-4 pt-4 border-t border-[#0B2E22]/15 space-y-1.5 text-[11px] font-bold">
                 <div className="flex items-center space-x-2">
                   <span className="w-3.5 h-3.5 rounded bg-emerald-600 border border-emerald-700" />
-                  <span className="text-[#0F1E1B]/70">Answered ({answeredCount})</span>
+                  <span className="text-[#0B2E22]/70">Answered ({answeredCount})</span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <span className="w-3.5 h-3.5 rounded bg-[#F5D90A] border border-[#0F1E1B]" />
-                  <span className="text-[#0F1E1B]/70">Current Question</span>
+                  <span className="w-3.5 h-3.5 rounded bg-[#C6F432] border border-[#0B2E22]" />
+                  <span className="text-[#0B2E22]/70">Current Question</span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <span className="w-3.5 h-3.5 rounded bg-white border border-[#0F1E1B]/30" />
-                  <span className="text-[#0F1E1B]/70">Unanswered ({questions.length - answeredCount})</span>
+                  <span className="w-3.5 h-3.5 rounded bg-white border border-[#0B2E22]/30" />
+                  <span className="text-[#0B2E22]/70">Unanswered ({questions.length - answeredCount})</span>
                 </div>
               </div>
 
               {/* Submit CTA */}
-              <div className="mt-6 pt-4 border-t border-[#0F1E1B]/15">
+              <div className="mt-6 pt-4 border-t border-[#0B2E22]/15">
                 <button
                   onClick={() => handleSubmit(false)}
                   disabled={isSubmitting}
-                  className="w-full bg-[#C1440E] hover:bg-[#A3370B] text-white py-3 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all disabled:opacity-50 min-h-[44px] touch-manipulation cursor-pointer"
+                  className="w-full bg-[#0B2E22] hover:bg-[#A3370B] text-white py-3 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all disabled:opacity-50 min-h-[44px] touch-manipulation cursor-pointer"
                 >
                   {isSubmitting ? 'Evaluating...' : 'Complete & Submit Round 1'}
                 </button>

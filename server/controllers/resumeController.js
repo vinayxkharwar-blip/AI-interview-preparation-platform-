@@ -10,6 +10,128 @@ import fs from 'fs';
 // In-memory fallback store when MongoDB is offline
 export const memoryResumes = [];
 
+const MAX_SUMMARY_CHARS = 3000; // ~750-800 tokens max
+
+/**
+ * Builds a compact structured summary (skills, roles, projects, education, years of experience)
+ * bounded to ~800 tokens so interview prompts never blow up context or use raw PDF text.
+ */
+export const buildStructuredResumeSummary = (parsedData = {}, targetRoleFallback = null) => {
+  const skills = Array.isArray(parsedData.skills)
+    ? parsedData.skills.map((s) => String(s).trim()).filter(Boolean).slice(0, 20)
+    : [];
+
+  const experienceList = Array.isArray(parsedData.experience) ? parsedData.experience : [];
+  const roles = experienceList
+    .map((exp) => {
+      if (!exp) return null;
+      const title = exp.title ? String(exp.title).trim() : '';
+      const company = exp.company ? String(exp.company).trim() : '';
+      const duration = exp.duration ? String(exp.duration).trim() : '';
+      return [title, company && `at ${company}`, duration && `(${duration})`].filter(Boolean).join(' ');
+    })
+    .filter(Boolean)
+    .slice(0, 5);
+
+  if (roles.length === 0 && (parsedData.targetRole || targetRoleFallback)) {
+    roles.push(String(parsedData.targetRole || targetRoleFallback).trim());
+  }
+
+  const projects = (Array.isArray(parsedData.projects) ? parsedData.projects : [])
+    .slice(0, 4)
+    .map((p) => ({
+      name: String(p?.name || 'Project').trim().slice(0, 80),
+      description: String(p?.description || '').trim().slice(0, 180),
+      techStack: Array.isArray(p?.techStack) ? p.techStack.slice(0, 6).map((t) => String(t).trim()) : [],
+    }));
+
+  const education = (Array.isArray(parsedData.education) ? parsedData.education : [])
+    .slice(0, 3)
+    .map((e) => ({
+      degree: String(e?.degree || '').trim().slice(0, 100),
+      institution: String(e?.institution || '').trim().slice(0, 100),
+      year: String(e?.year || '').trim().slice(0, 20),
+    }));
+
+  let yearsOfExperience = Number(parsedData.yearsOfExperience);
+  if (!Number.isFinite(yearsOfExperience) || yearsOfExperience < 0) {
+    yearsOfExperience = experienceList.length > 0 ? Math.min(15, experienceList.length) : 0;
+  }
+
+  const summaryPayload = {
+    skills,
+    roles,
+    projects,
+    education,
+    yearsOfExperience,
+    summaryText: String(parsedData.summary || '').trim().slice(0, 400),
+  };
+
+  let serialized = JSON.stringify(summaryPayload);
+  if (serialized.length > MAX_SUMMARY_CHARS) {
+    summaryPayload.projects = summaryPayload.projects.slice(0, 2);
+    summaryPayload.skills = summaryPayload.skills.slice(0, 12);
+    summaryPayload.summaryText = summaryPayload.summaryText.slice(0, 200);
+  }
+
+  return summaryPayload;
+};
+
+/**
+ * Helper: returns the candidate's compact structured resume summary (or null) without throwing.
+ */
+export const getResumeContext = async (userId, resumeId = null) => {
+  try {
+    if (!userId && !resumeId) return null;
+    let resumeDoc = null;
+
+    if (mongoose.connection.readyState === 1) {
+      try {
+        if (resumeId && mongoose.Types.ObjectId.isValid(resumeId)) {
+          resumeDoc = await Resume.findById(resumeId).select('user structuredSummary parsedData').lean();
+        }
+        if (!resumeDoc && userId && mongoose.Types.ObjectId.isValid(userId)) {
+          resumeDoc = await Resume.findOne({ user: userId })
+            .sort({ createdAt: -1 })
+            .select('user structuredSummary parsedData')
+            .lean();
+        }
+      } catch (dbErr) {
+        console.warn('[getResumeContext DB Notice]', dbErr.message);
+      }
+    }
+
+    if (!resumeDoc) {
+      if (resumeId) {
+        resumeDoc = memoryResumes.find(
+          (r) => String(r._id) === String(resumeId) || String(r.id) === String(resumeId)
+        );
+      }
+      if (!resumeDoc && userId) {
+        resumeDoc = memoryResumes.find((r) => String(r.user) === String(userId));
+      }
+    }
+
+    if (!resumeDoc) return null;
+
+    if (
+      resumeDoc.structuredSummary &&
+      (Array.isArray(resumeDoc.structuredSummary.skills) || resumeDoc.structuredSummary.summaryText)
+    ) {
+      return resumeDoc.structuredSummary;
+    }
+
+    if (resumeDoc.parsedData) {
+      return buildStructuredResumeSummary(resumeDoc.parsedData);
+    }
+
+    return null;
+  } catch (err) {
+    console.warn('[getResumeContext Safe Fallback]', err.message);
+    return null;
+  }
+};
+
 // @desc Upload & Parse Resume
 // @route POST /api/resumes/upload
 export const uploadResume = async (req, res) => {
@@ -62,6 +184,8 @@ export const uploadResume = async (req, res) => {
       parsedData.targetRole = null;
     }
 
+    const structuredSummary = buildStructuredResumeSummary(parsedData, parsedData.targetRole);
+
     console.log('[Resume Upload] Resulting Parsed Data:', {
       atsScore: parsedData.atsScore,
       targetRole: parsedData.targetRole,
@@ -81,6 +205,7 @@ export const uploadResume = async (req, res) => {
         fileName: req.file.originalname,
         fileType,
         rawText,
+        structuredSummary,
         parsedData,
       });
     } catch (dbErr) {
@@ -91,6 +216,7 @@ export const uploadResume = async (req, res) => {
         fileName: req.file.originalname,
         fileType,
         rawText,
+        structuredSummary,
         parsedData,
         createdAt: new Date(),
       };
@@ -110,7 +236,8 @@ export const uploadResume = async (req, res) => {
       fs.promises.unlink(req.file.path).catch(() => {});
     }
     console.error('[Resume Upload Error]', error);
-    res.status(500).json({ message: error.message || 'Error processing resume file.' });
+    const statusCode = error.statusCode && Number.isInteger(error.statusCode) ? error.statusCode : 500;
+    res.status(statusCode).json({ message: error.message || 'Error processing resume file.' });
   }
 };
 

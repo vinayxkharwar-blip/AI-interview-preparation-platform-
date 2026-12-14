@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import axiosClient from '../api/axiosClient';
+import { useLiveAudioVisualizer } from '../hooks/useLiveAudioVisualizer';
+import { isRealAnswer } from '../../../shared/answerValidation';
 import { Mic, Square, RefreshCw, Type, Loader2, Sparkles, AlertCircle, CheckCircle2, ArrowRight, AlertTriangle } from 'lucide-react';
 
 const MAX_RECORDING_DURATION = 300; // 5 minutes in seconds
@@ -13,8 +15,14 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
   const [audioUrl, setAudioUrl] = useState('');
   const [transcribeLoading, setTranscribeLoading] = useState(false);
   const [transcript, setTranscript] = useState('');
+  const [speechSeconds, setSpeechSeconds] = useState(0);
+  const [noSpeechProb, setNoSpeechProb] = useState(null);
+  const [avgLogprob, setAvgLogprob] = useState(null);
+  const [noSpeechHint, setNoSpeechHint] = useState(false);
   const [error, setError] = useState('');
   const [isSupported, setIsSupported] = useState(true);
+
+  const { startMonitoring, stopMonitoring, getSpeechSeconds } = useLiveAudioVisualizer();
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -75,9 +83,19 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
       setAudioBlob(null);
       setAudioUrl('');
       setTranscript('');
+      setSpeechSeconds(0);
+      setNoSpeechProb(null);
+      setAvgLogprob(null);
+      setNoSpeechHint(false);
       audioChunksRef.current = [];
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          noiseSuppression: true,
+          echoCancellation: true,
+          autoGainControl: true,
+        },
+      });
       mediaRecorderRef.current = new MediaRecorder(stream);
 
       mediaRecorderRef.current.ondataavailable = (event) => {
@@ -87,6 +105,10 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
       };
 
       mediaRecorderRef.current.onstop = () => {
+        const measuredSpeechSeconds = getSpeechSeconds();
+        setSpeechSeconds(measuredSpeechSeconds);
+        stopMonitoring();
+
         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         if (audioUrlRef.current) {
           URL.revokeObjectURL(audioUrlRef.current);
@@ -97,8 +119,13 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
         setAudioUrl(url);
 
         stream.getTracks().forEach((track) => track.stop());
-        handleTranscribeAudio(audioBlob);
+        handleTranscribeAudio(audioBlob, measuredSpeechSeconds);
       };
+
+      startMonitoring(stream, {
+        onSpeechStarted: () => setNoSpeechHint(false),
+        onNoSpeechHint: () => setNoSpeechHint(true),
+      });
 
       mediaRecorderRef.current.start();
       setIsRecording(true);
@@ -133,7 +160,7 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
     }
   };
 
-  const handleTranscribeAudio = async (blob) => {
+  const handleTranscribeAudio = async (blob, measuredSpeechSeconds = 0) => {
     setTranscribeLoading(true);
     setError('');
 
@@ -144,11 +171,20 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
       const res = await axiosClient.post('/answers/transcribe', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      setTranscript(res.data.transcript || '');
+      const text = (res.data.transcript || '').trim();
+      const nsp = res.data.noSpeechProb ?? null;
+      const logp = res.data.avgLogprob ?? null;
+      setNoSpeechProb(nsp);
+      setAvgLogprob(logp);
+      setTranscript(text);
       setTranscribeLoading(false);
+
+      if (res.data.discarded || (typeof nsp === 'number' && nsp > 0.6) || !isRealAnswer(text, measuredSpeechSeconds)) {
+        setError('We did not catch a full answer. Try again or type your answer.');
+      }
     } catch (err) {
       console.error('Transcription error:', err);
-      setError(err.response?.data?.message || 'Speech-to-text transcription fallback. You can type or edit your response manually.');
+      setError(err.response?.data?.message || 'Speech-to-text transcription unavailable. You can type or edit your response manually.');
       setTranscribeLoading(false);
     }
   };
@@ -160,7 +196,13 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
     const answerText = transcript.trim();
 
     if (!answerText) {
-      setError('Please provide or type an answer before submitting.');
+      setError('We did not catch a full answer. Try again or type your answer.');
+      return;
+    }
+
+    const effectiveSpeechSecs = mode === 'voice' ? speechSeconds : 5;
+    if (!isRealAnswer(answerText, effectiveSpeechSecs)) {
+      setError('We did not catch a full answer. Try again or type your answer.');
       return;
     }
 
@@ -169,6 +211,9 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
         transcript: answerText,
         answerType: mode,
         audioUrl: mode === 'voice' ? audioUrl : '',
+        speechSeconds: mode === 'voice' ? speechSeconds : null,
+        noSpeechProb: mode === 'voice' ? noSpeechProb : null,
+        avgLogprob: mode === 'voice' ? avgLogprob : null,
       });
     } catch (err) {
       console.error('[AnswerRecorder] Error executing onAnswerSubmitted callback:', err);
@@ -195,34 +240,36 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
   const isNearLimit = isRecording && recordingTime >= WARNING_THRESHOLD;
 
   return (
-    <div className="bg-[#FDFBF3] text-[#0F1E1B] p-6 sm:p-8 rounded-3xl border-3 border-[#0F1E1B] editorial-shadow-lg space-y-6">
+    <div className="bg-white text-[#0B2E22] p-6 sm:p-8 rounded-[24px] border border-[#0B2E22]/12 shadow-[0_12px_32px_rgba(11,46,34,0.06)] space-y-6">
       {/* Mode Selector Tabs */}
-      <div className="flex items-center justify-between border-b-2 border-[#0F1E1B]/15 pb-4">
-        <span className="font-serif-headline text-lg font-bold text-[#0F1E1B]">Your Answer Input</span>
-        <div className="flex items-center bg-[#F5F2E6] p-1 rounded-2xl border-2 border-[#0F1E1B]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0B2E22]/10 pb-4">
+        <span className="font-serif-headline text-xl font-normal text-[#0B2E22]">Your answer</span>
+        <div className="flex items-center bg-[#FAFAF7] p-1 rounded-full border border-[#0B2E22]/12">
           <button
             type="button"
             onClick={() => handleModeChange('voice')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all ${mode === 'voice' ? 'bg-[#0F1E1B] text-[#FDFBF3] editorial-shadow-sm' : 'text-[#0F1E1B]/70 hover:text-[#0F1E1B]'
-              }`}
+            className={`px-4 py-1.5 rounded-full text-xs font-medium flex items-center space-x-1.5 transition-colors cursor-pointer ${
+              mode === 'voice' ? 'bg-[#0B2E22] text-white' : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
+            }`}
           >
-            <Mic className="w-3.5 h-3.5 text-[#F5D90A]" />
-            <span>Voice Record (OpenAI STT)</span>
+            <Mic className={`w-3.5 h-3.5 ${mode === 'voice' ? 'text-[#C6F432]' : ''}`} />
+            <span>Voice record</span>
           </button>
           <button
             type="button"
             onClick={() => handleModeChange('text')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all ${mode === 'text' ? 'bg-[#0F1E1B] text-[#FDFBF3] editorial-shadow-sm' : 'text-[#0F1E1B]/70 hover:text-[#0F1E1B]'
-              }`}
+            className={`px-4 py-1.5 rounded-full text-xs font-medium flex items-center space-x-1.5 transition-colors cursor-pointer ${
+              mode === 'text' ? 'bg-[#0B2E22] text-white' : 'text-[#0B2E22]/70 hover:text-[#0B2E22]'
+            }`}
           >
             <Type className="w-3.5 h-3.5" />
-            <span>Type Answer</span>
+            <span>Type instead</span>
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-rose-50 border-2 border-rose-600 rounded-2xl flex items-center space-x-3 text-rose-800 text-xs font-bold animate-fadeIn">
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center space-x-3 text-rose-800 text-xs font-medium animate-fadeIn">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -231,25 +278,31 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
       {/* Voice Mode Controls */}
       {mode === 'voice' && (
         <div className="space-y-6">
-          <div className="flex flex-col items-center justify-center p-8 bg-[#F5F2E6] rounded-2xl border-2 border-[#0F1E1B]">
+          <div className="flex flex-col items-center justify-center p-8 bg-[#FAFAF7] rounded-[20px] border border-[#0B2E22]/12">
             {isRecording ? (
               <div className="flex flex-col items-center space-y-4 w-full">
                 <div className="relative">
-                  <div className="w-20 h-20 rounded-full bg-rose-500/20 border-2 border-rose-600 flex items-center justify-center animate-ping absolute inset-0"></div>
-                  <div className="w-20 h-20 rounded-full bg-[#C1440E] flex items-center justify-center text-white relative z-10 shadow-lg">
-                    <Mic className="w-8 h-8 text-[#F5D90A]" />
+                  <div className="w-20 h-20 rounded-full bg-[#C6F432]/30 border-2 border-[#0B2E22] flex items-center justify-center animate-ping absolute inset-0"></div>
+                  <div className="w-20 h-20 rounded-full bg-[#0B2E22] flex items-center justify-center text-white relative z-10 shadow-md">
+                    <Mic className="w-8 h-8 text-[#C6F432]" />
                   </div>
                 </div>
                 <div className="text-center">
-                  <span className="font-mono text-3xl font-black text-[#C1440E]">{formatTime(recordingTime)}</span>
-                  <p className="text-xs text-[#0F1E1B]/80 font-bold mt-1">Recording live voice response... Speak clearly (Max 5:00)</p>
+                  <span className="font-mono text-3xl font-semibold text-[#0B2E22]">{formatTime(recordingTime)}</span>
+                  <p className="text-xs text-[#0B2E22]/75 font-medium mt-1">Recording your answer... Speak clearly (max 5:00)</p>
                 </div>
 
-                {/* 30-second warning banner */}
+                {noSpeechHint && (
+                  <div className="p-3 bg-[#F7E45A]/40 border border-[#0B2E22]/15 rounded-xl flex items-center space-x-2 text-xs font-medium text-[#0B2E22]">
+                    <AlertTriangle className="w-4 h-4 text-[#0B2E22] shrink-0" />
+                    <span>We cannot hear you. Check your mic or type your answer.</span>
+                  </div>
+                )}
+
                 {isNearLimit && (
-                  <div className="p-3 bg-[#FEF9C3] border-2 border-[#0F1E1B] rounded-xl flex items-center space-x-2 text-xs font-bold text-[#0F1E1B] animate-bounce">
-                    <AlertTriangle className="w-4 h-4 text-[#C1440E]" />
-                    <span>⚠️ 30 seconds remaining! Recording will auto-stop at 5:00 ({remainingSeconds}s left).</span>
+                  <div className="p-3 bg-[#F7E45A]/60 border border-[#0B2E22]/15 rounded-xl flex items-center space-x-2 text-xs font-medium text-[#0B2E22]">
+                    <AlertTriangle className="w-4 h-4 text-[#0B2E22]" />
+                    <span>30 seconds remaining ({remainingSeconds}s left).</span>
                   </div>
                 )}
 
@@ -257,10 +310,10 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
                   type="button"
                   onClick={stopRecording}
                   aria-label="Stop recording audio"
-                  className="px-6 py-2.5 bg-[#0F1E1B] text-[#FDFBF3] rounded-2xl font-bold text-sm flex items-center space-x-2 editorial-shadow hover:scale-105 transition-transform"
+                  className="min-h-[44px] px-6 py-2.5 bg-[#0B2E22] text-white rounded-full font-semibold text-sm flex items-center space-x-2 hover:bg-black transition-colors cursor-pointer"
                 >
-                  <Square className="w-4 h-4 text-[#F5D90A] fill-current" />
-                  <span>Stop Recording</span>
+                  <Square className="w-4 h-4 text-[#C6F432] fill-current" />
+                  <span>Stop recording</span>
                 </button>
               </div>
             ) : (
@@ -270,22 +323,21 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
                   onClick={startRecording}
                   disabled={transcribeLoading || isSubmitting}
                   aria-label="Start recording audio"
-                  className="w-20 h-20 rounded-full bg-[#0F1E1B] text-[#FDFBF3] flex items-center justify-center editorial-shadow transition-all hover:scale-110 group disabled:opacity-50"
+                  className="w-20 h-20 rounded-full bg-[#C6F432] text-[#0B2E22] flex items-center justify-center shadow-sm transition-transform hover:scale-105 group disabled:opacity-50 cursor-pointer"
                 >
-                  <Mic className="w-8 h-8 text-[#F5D90A] group-hover:scale-110 transition-transform" />
+                  <Mic className="w-8 h-8 text-[#0B2E22] transition-transform" />
                 </button>
-                <p className="text-xs text-[#0F1E1B]/75 font-bold">Click microphone to record your audio answer (Max 5 mins)</p>
+                <p className="text-xs text-[#0B2E22]/70 font-medium">Tap microphone to record your spoken answer (max 5 mins)</p>
               </div>
             )}
 
-            {/* Audio Playback Controls */}
             {audioUrl && !isRecording && (
-              <div className="mt-4 w-full max-w-md bg-[#FDFBF3] p-3 rounded-2xl border-2 border-[#0F1E1B] flex items-center space-x-3 shadow-xs">
+              <div className="mt-4 w-full max-w-md bg-white p-3 rounded-2xl border border-[#0B2E22]/12 flex items-center space-x-3">
                 <audio src={audioUrl} controls className="w-full h-8" />
                 <button
                   type="button"
                   onClick={startRecording}
-                  className="p-2 text-[#0F1E1B] hover:text-[#C1440E] transition-colors"
+                  className="p-2 text-[#0B2E22]/70 hover:text-[#0B2E22] transition-colors cursor-pointer"
                   title="Re-record"
                   aria-label="Re-record audio"
                 >
@@ -299,20 +351,20 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
 
       {/* Transcription Status or Text Input Confirmation */}
       {transcribeLoading ? (
-        <div className="p-6 bg-[#F3E8FF] rounded-2xl border-2 border-[#0F1E1B] flex flex-col items-center justify-center space-y-2 text-[#0F1E1B]">
-          <Loader2 className="w-6 h-6 animate-spin text-[#C1440E]" />
-          <span className="text-sm font-bold">Transcribing audio via OpenAI Whisper STT...</span>
+        <div className="p-6 bg-[#FAFAF7] rounded-2xl border border-[#0B2E22]/12 flex flex-col items-center justify-center space-y-2 text-[#0B2E22]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#0B2E22]" />
+          <span className="text-sm font-medium">Transcribing your spoken answer...</span>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="flex items-center justify-between">
-            <label className="block text-xs font-bold text-[#0F1E1B] uppercase tracking-wider">
-              {mode === 'voice' ? 'Transcribed Answer (Review & Edit if needed)' : 'Type Candidate Response'}
+            <label className="block text-xs font-semibold text-[#0B2E22]/80">
+              {mode === 'voice' ? 'Transcribed answer (edit if needed)' : 'Your typed response'}
             </label>
             {transcript.trim() && (
-              <span className="text-xs text-emerald-800 font-bold flex items-center space-x-1">
+              <span className="text-xs text-emerald-700 font-medium flex items-center space-x-1">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                <span>Ready for AI Evaluation</span>
+                <span>Ready to save</span>
               </span>
             )}
           </div>
@@ -324,27 +376,27 @@ export default function AnswerRecorder({ onAnswerSubmitted, isSubmitting }) {
             onKeyDown={handleKeyDown}
             placeholder={
               mode === 'voice'
-                ? 'Your transcribed response will appear here automatically...'
-                : 'Type your comprehensive response to this question here...'
+                ? 'Your live transcript will appear here...'
+                : 'Type your answer here...'
             }
-            className="w-full p-4 bg-[#F5F2E6] border-2 border-[#0F1E1B] rounded-2xl text-[#0F1E1B] placeholder-[#0F1E1B]/40 focus:outline-none focus:bg-[#FDFBF3] text-sm leading-relaxed font-medium"
+            className="w-full p-4 bg-[#FAFAF7] border border-[#0B2E22]/15 rounded-2xl text-[#0B2E22] placeholder-[#0B2E22]/40 focus:outline-none focus:bg-white focus:border-[#0B2E22] text-sm leading-relaxed"
           />
 
           <button
             type="submit"
             disabled={!transcript.trim() || isSubmitting}
-            className="w-full py-4 px-6 rounded-2xl font-bold text-[#FDFBF3] bg-[#0F1E1B] hover:bg-[#1A332E] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all editorial-shadow flex items-center justify-center space-x-2 cursor-pointer z-20 relative"
+            className="w-full min-h-[48px] py-3.5 px-6 rounded-full font-semibold text-[#0B2E22] bg-[#C6F432] hover:brightness-95 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2 cursor-pointer z-20 relative"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin text-[#F5D90A]" />
-                <span>Evaluating Answer with AI Rubric...</span>
+                <Loader2 className="w-5 h-5 animate-spin text-[#0B2E22]" />
+                <span>Evaluating your answer...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-5 h-5 text-[#F5D90A]" />
-                <span>Submit Answer for AI Grading</span>
-                <ArrowRight className="w-4 h-4 text-[#F5D90A]" />
+                <Sparkles className="w-4 h-4 text-[#0B2E22]" />
+                <span>Save & evaluate answer</span>
+                <ArrowRight className="w-4 h-4 text-[#0B2E22]" />
               </>
             )}
           </button>

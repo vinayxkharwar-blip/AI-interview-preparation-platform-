@@ -14,48 +14,48 @@ export default function CandidatePreview({
   currentQuestionText,
 }) {
   return (
-    <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+    <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
 
       {/* Candidate Camera Window */}
-      <div className="relative aspect-video bg-[#12211A] rounded-3xl border-3 border-[#12211A] overflow-hidden editorial-shadow flex items-center justify-center shrink-0">
+      <div className="relative aspect-video bg-[#0B2E22] rounded-[20px] border border-[#0B2E22]/15 overflow-hidden shadow-[0_8px_24px_rgba(11,46,34,0.08)] flex items-center justify-center shrink-0">
         {!isCameraOff ? (
           <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover transform -scale-x-100" />
         ) : (
-          <div className="text-center text-[#FBF9F3]/60 space-y-1 p-4">
-            <VideoOff className="w-8 h-8 mx-auto text-[#C05C33]" />
-            <p className="text-xs font-bold">Camera Turned Off</p>
+          <div className="text-center text-white/75 space-y-1.5 p-4">
+            <VideoOff className="w-8 h-8 mx-auto text-rose-400" />
+            <p className="text-xs font-medium">Camera turned off</p>
           </div>
         )}
 
         {/* YOU Badge + Mic/Camera Badges */}
-        <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 flex items-center justify-between gap-1 pointer-events-none">
-          <span className="bg-[#12211A]/90 backdrop-blur-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-lg sm:rounded-xl text-[9px] sm:text-[10px] font-black text-[#F5D90A] border border-[#F5D90A]/30 tracking-wider uppercase">
-            YOU
+        <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none">
+          <span className="bg-[#0B2E22]/85 backdrop-blur-xs px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#C6F432]">
+            You
           </span>
-          <div className="flex items-center space-x-1 sm:space-x-2">
-            <span className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-xl text-[9px] sm:text-[10px] font-extrabold border flex items-center space-x-1 ${isMicMuted ? 'bg-rose-900/90 text-rose-200 border-rose-500' : 'bg-emerald-900/90 text-emerald-200 border-emerald-500'}`}>
-              {isMicMuted ? <MicOff className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-rose-400" /> : <Mic className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400" />}
-              <span>{isMicMuted ? 'Muted' : 'Mic On'}</span>
+          <div className="flex items-center space-x-1.5">
+            <span className={`px-2.5 py-1 rounded-full text-[11px] font-medium flex items-center space-x-1 ${isMicMuted ? 'bg-rose-900/90 text-rose-100' : 'bg-[#0B2E22]/85 text-white'}`}>
+              {isMicMuted ? <MicOff className="w-3 h-3 text-rose-300" /> : <Mic className="w-3 h-3 text-[#C6F432]" />}
+              <span>{isMicMuted ? 'Muted' : 'Mic on'}</span>
             </span>
-            <span className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-xl text-[9px] sm:text-[10px] font-extrabold border flex items-center space-x-1 ${isCameraOff ? 'bg-rose-900/90 text-rose-200 border-rose-500' : 'bg-emerald-900/90 text-emerald-200 border-emerald-500'}`}>
-              {isCameraOff ? <VideoOff className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-rose-400" /> : <Video className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-emerald-400" />}
-              <span>{isCameraOff ? 'Cam Off' : 'Cam On'}</span>
+            <span className={`px-2.5 py-1 rounded-full text-[11px] font-medium flex items-center space-x-1 ${isCameraOff ? 'bg-rose-900/90 text-rose-100' : 'bg-[#0B2E22]/85 text-white'}`}>
+              {isCameraOff ? <VideoOff className="w-3 h-3 text-rose-300" /> : <Video className="w-3 h-3 text-[#C6F432]" />}
+              <span>{isCameraOff ? 'Cam off' : 'Cam on'}</span>
             </span>
           </div>
         </div>
 
         {/* Mic level waveform while listening */}
         {interviewState === STATES.LISTENING && !isMicMuted && (
-          <div className="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 bg-[#12211A]/85 backdrop-blur-sm px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border border-[#E7B92E]/40 flex items-center justify-between shadow-lg animate-fadeIn">
-            <div className="flex items-center space-x-1.5 text-[9px] sm:text-[10px] font-black uppercase text-[#E7B92E] tracking-wider">
-              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <div className="absolute top-2.5 left-2.5 right-2.5 bg-[#0B2E22]/85 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center justify-between animate-fadeIn">
+            <div className="flex items-center space-x-1.5 text-[11px] font-semibold text-[#C6F432]">
+              <span className="w-2 h-2 rounded-full bg-[#C6F432] animate-ping"></span>
               <span>Listening...</span>
             </div>
-            <div className="flex items-center space-x-1 h-3 sm:h-4">
+            <div className="flex items-center space-x-1 h-4">
               {[0.3, 0.6, 0.9, 1.0, 0.7, 0.5, 0.8, 1.0, 0.6, 0.4].map((mult, idx) => (
                 <div
                   key={idx}
-                  className={`w-0.5 sm:w-1 rounded-full transition-all duration-75 ${micLevel > 12 ? 'bg-[#E7B92E]' : 'bg-emerald-400/50'}`}
+                  className={`w-1 rounded-full transition-all duration-75 ${micLevel > 12 ? 'bg-[#C6F432]' : 'bg-white/40'}`}
                   style={{ height: `${Math.max(3, Math.round((micLevel / 100) * 16 * mult))}px` }}
                 />
               ))}
@@ -65,24 +65,24 @@ export default function CandidatePreview({
       </div>
 
       {/* CLEAN QUESTION CARD */}
-      <div className="flex-1 bg-[#FBF9F3] border-3 border-[#12211A] rounded-2xl sm:rounded-3xl p-4 sm:p-6 editorial-shadow flex flex-col justify-between space-y-3 sm:space-y-4">
-        <div className="space-y-2 sm:space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-[#C05C33]">
-              QUESTION {currentQuestionNumber} OF {totalQuestions}
+      <div className="flex-1 bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_8px_24px_rgba(11,46,34,0.04)] flex flex-col justify-between space-y-4">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#0B2E22]/60">
+              Question {currentQuestionNumber} of {totalQuestions}
             </span>
-            <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg sm:rounded-xl bg-[#DCEEDF] border border-[#12211A] text-[9px] sm:text-[10px] font-black text-[#12211A]">
+            <span className="px-3 py-0.5 rounded-full bg-[#A9B8FF]/40 text-xs font-semibold text-[#0B2E22]">
               {currentQuestionCategory || 'General'}
             </span>
           </div>
 
-          <h4 className="font-serif-headline text-base sm:text-xl font-bold text-[#12211A] leading-snug">
+          <h4 className="font-serif-headline text-xl sm:text-2xl font-normal text-[#0B2E22] leading-snug">
             {currentQuestionText || 'Loading question...'}
           </h4>
         </div>
 
-        <div className="pt-2.5 sm:pt-3 border-t-2 border-[#E4DDC9] flex items-center justify-between text-[11px] sm:text-xs text-[#12211A]/70 font-semibold italic">
-          <span>Take your time and explain your reasoning.</span>
+        <div className="pt-3 border-t border-[#0B2E22]/10 flex items-center justify-between text-xs text-[#0B2E22]/60">
+          <span>Take your time and explain your reasoning clearly.</span>
         </div>
       </div>
 

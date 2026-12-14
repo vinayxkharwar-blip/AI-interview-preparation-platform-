@@ -26,9 +26,9 @@ const Profile = lazy(() => import('./pages/Profile'));
 
 function RouteFallback() {
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center text-[#0F1E1B]">
-      <Loader2 className="w-8 h-8 animate-spin text-[#C1440E] mb-2" />
-      <span className="text-xs font-bold text-[#0F1E1B]/70">Loading view...</span>
+    <div className="min-h-[60vh] flex flex-col items-center justify-center text-[#0B2E22]">
+      <Loader2 className="w-8 h-8 animate-spin text-[#0B2E22] mb-2" />
+      <span className="text-xs font-medium text-[#0B2E22]/70">Loading view...</span>
     </div>
   );
 }
@@ -38,7 +38,7 @@ function MainLayout() {
   const isLandingPage = location.pathname === '/';
 
   return (
-    <div className="min-h-screen bg-[#E6E4DC] text-[#0F1E1B] selection:bg-[#F5D90A] selection:text-[#0F1E1B] flex flex-col font-sans-body">
+    <div className="min-h-screen bg-[#FAFAF7] text-[#0B2E22] selection:bg-[#C6F432] selection:text-[#0B2E22] flex flex-col font-sans-body">
       {!isLandingPage && <Navbar />}
       
       <main className="flex-1">

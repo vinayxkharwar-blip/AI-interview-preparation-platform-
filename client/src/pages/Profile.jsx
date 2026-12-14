@@ -144,8 +144,13 @@ export default function Profile() {
   // Notification Toast
   const [toastMessage, setToastMessage] = useState({ type: '', text: '' });
   const [savingSection, setSavingSection] = useState('');
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [personalInfo.avatar]);
 
   // Sync state when user context updates
   useEffect(() => {
@@ -537,16 +542,16 @@ export default function Profile() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F6ED] py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FAFAF7] py-6 sm:py-8 px-4 sm:px-6 lg:px-8 text-[#0B2E22]">
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* ================= TOAST NOTIFICATION ================= */}
         {toastMessage.text && (
           <div
-            className={`fixed bottom-6 right-6 z-50 p-4 rounded-2xl border-2 shadow-xl flex items-center space-x-3 text-xs font-bold animate-fadeIn ${
+            className={`fixed bottom-6 right-6 z-50 p-4 rounded-2xl border shadow-xl flex items-center space-x-3 text-xs font-medium animate-fadeIn ${
               toastMessage.type === 'error'
-                ? 'bg-rose-50 border-rose-600 text-rose-950'
-                : 'bg-emerald-50 border-emerald-600 text-emerald-950'
+                ? 'bg-rose-50 border-rose-200 text-rose-950'
+                : 'bg-white border-[#0B2E22]/15 text-[#0B2E22]'
             }`}
           >
             {toastMessage.type === 'error' ? (
@@ -559,42 +564,42 @@ export default function Profile() {
         )}
 
         {/* ================= TOP BREADCRUMB / HEADER ================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FDFBF3] p-4 sm:p-5 rounded-2xl border-2 border-[#10221D] editorial-shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0B2E22] text-white p-6 sm:p-7 rounded-[24px]">
           <div>
-            <div className="flex items-center space-x-2 text-xs text-[#10221D]/60 font-semibold mb-1">
-              <span className="hover:text-[#10221D] cursor-pointer" onClick={() => navigate('/dashboard')}>
+            <div className="flex items-center space-x-2 text-xs text-white/65 font-medium mb-1.5">
+              <span className="hover:text-white cursor-pointer" onClick={() => navigate('/dashboard')}>
                 Dashboard
               </span>
               <span>/</span>
-              <span className="text-[#F47721] font-bold">Candidate Profile</span>
+              <span className="text-[#C6F432]">Candidate profile</span>
             </div>
-            <h1 className="font-serif-headline text-2xl sm:text-3xl font-black text-[#10221D]">
-              Candidate Profile & Career Settings
+            <h1 className="font-serif-headline text-3xl sm:text-4xl font-normal text-white leading-tight">
+              Candidate profile & settings
             </h1>
           </div>
 
-          <div className="flex items-center space-x-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => navigate('/resumes')}
-              className="px-3.5 py-1.5 bg-[#FAF8F0] hover:bg-[#F5F2E6] text-[#10221D] rounded-xl text-xs font-bold border border-[#10221D]/30 transition-colors flex items-center space-x-1.5 cursor-pointer"
+              className="min-h-[42px] px-4 py-2 bg-white/10 hover:bg-white/15 text-white rounded-full text-xs font-medium border border-white/15 transition-colors flex items-center space-x-1.5 cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-[#F47721]" />
+              <FileText className="w-3.5 h-3.5 text-[#C6F432]" />
               <span>Resume Studio</span>
             </button>
             <button
               type="button"
               onClick={() => navigate('/career-hub')}
-              className="px-3.5 py-1.5 bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] rounded-xl text-xs font-bold border border-[#10221D] transition-colors flex items-center space-x-1.5 shadow-xs cursor-pointer"
+              className="min-h-[42px] px-4 py-2 bg-[#C6F432] hover:brightness-95 text-[#0B2E22] rounded-full text-xs font-semibold transition-all flex items-center space-x-1.5 cursor-pointer"
             >
-              <Briefcase className="w-3.5 h-3.5 text-[#FFC400]" />
+              <Briefcase className="w-3.5 h-3.5 text-[#0B2E22]" />
               <span>Career Hub</span>
             </button>
           </div>
         </div>
 
         {/* ================= MOBILE / TABLET HORIZONTAL TABS ================= */}
-        <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6">
+        <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:-mx-6 sm:px-6">
           {sidebarItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
@@ -603,13 +608,13 @@ export default function Profile() {
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectTab(item.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all border-2 whitespace-nowrap shrink-0 min-h-[44px] touch-manipulation cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-medium transition-colors border whitespace-nowrap shrink-0 min-h-[44px] cursor-pointer ${
                   isActive
-                    ? 'bg-[#10221D] text-[#FAF8F0] border-[#10221D] shadow-xs'
-                    : 'bg-[#FDFBF3] text-[#10221D]/80 border-[#10221D]/15 hover:border-[#10221D]/40'
+                    ? 'bg-[#0B2E22] text-white border-[#0B2E22]'
+                    : 'bg-white text-[#0B2E22]/75 border-[#0B2E22]/12 hover:border-[#0B2E22]/30'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#FFC400]' : 'text-[#10221D]/60'}`} />
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#C6F432]' : 'text-[#0B2E22]/60'}`} />
                 <span>{item.label}</span>
               </button>
             );
@@ -620,10 +625,10 @@ export default function Profile() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
           {/* ----------------- COLUMN 1: LEFT SIDEBAR (col-span-3) ----------------- */}
-          <aside className="lg:col-span-3 space-y-4">
-            <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-3 sm:p-4 editorial-shadow-sm space-y-1">
-              <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-[#10221D]/50 border-b border-[#10221D]/10 mb-1">
-                Profile Navigation
+          <aside className="lg:col-span-3 space-y-5">
+            <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-3.5 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-1">
+              <div className="px-3 py-2 text-xs font-semibold text-[#0B2E22]/55 border-b border-[#0B2E22]/10 mb-1.5">
+                Profile settings
               </div>
 
               {sidebarItems.map((item) => {
@@ -634,51 +639,51 @@ export default function Profile() {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all border-2 text-left cursor-pointer ${
+                    className={`w-full min-h-[40px] flex items-center justify-between px-3.5 py-2 rounded-full text-xs font-medium transition-colors text-left cursor-pointer ${
                       isActive
-                        ? 'bg-[#10221D] text-[#FAF8F0] border-[#10221D] shadow-xs'
-                        : 'border-transparent text-[#10221D]/80 hover:bg-[#F5F2E6] hover:text-[#10221D]'
+                        ? 'bg-[#0B2E22] text-white'
+                        : 'text-[#0B2E22]/75 hover:bg-[#FAFAF7] hover:text-[#0B2E22]'
                     }`}
                   >
                     <div className="flex items-center space-x-2.5">
-                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#FFC400]' : 'text-[#10221D]/70'}`} />
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#C6F432]' : 'text-[#0B2E22]/55'}`} />
                       <span>{item.label}</span>
                     </div>
-                    {isActive && <ChevronRight className="w-3.5 h-3.5 text-[#FFC400]" />}
+                    {isActive && <ChevronRight className="w-3.5 h-3.5 text-[#C6F432]" />}
                   </button>
                 );
               })}
             </div>
 
-            {/* Support Card at Bottom */}
-            <div className="bg-[#FAF8F0] border-2 border-[#10221D] rounded-2xl p-4 editorial-shadow-sm space-y-2">
-              <div className="flex items-center space-x-2 text-xs font-black text-[#F47721] uppercase tracking-wider">
-                <HelpCircle className="w-4 h-4" />
-                <span>Candidate Support</span>
+            {/* Support Card */}
+            <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-2.5">
+              <div className="flex items-center space-x-2 text-xs font-semibold text-[#0B2E22]">
+                <HelpCircle className="w-4 h-4 text-[#0B2E22]" />
+                <span>Candidate support</span>
               </div>
-              <p className="text-[11px] text-[#10221D]/70 font-medium leading-relaxed">
-                Have questions about interview readiness or career match algorithms?
+              <p className="text-xs text-[#0B2E22]/65 leading-relaxed">
+                Have questions about readiness scores or matched opportunities?
               </p>
               <a
                 href="mailto:support@preppilot.ai?subject=PrepPilot%20Candidate%20Support"
-                className="w-full inline-flex items-center justify-center space-x-1.5 px-3 py-2 rounded-xl bg-[#10221D] text-[#FAF8F0] hover:bg-[#1A332E] text-xs font-bold border border-[#10221D] transition-colors"
+                className="w-full min-h-[40px] inline-flex items-center justify-center space-x-1.5 px-4 py-2 rounded-full bg-[#FAFAF7] hover:bg-[#0B2E22] hover:text-white text-[#0B2E22] text-xs font-semibold border border-[#0B2E22]/15 transition-colors"
               >
-                <span>Contact Support</span>
-                <ExternalLink className="w-3 h-3 text-[#FFC400]" />
+                <span>Contact support</span>
+                <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </aside>
 
           {/* ----------------- COLUMN 2: MAIN WORKSPACE (col-span-6) ----------------- */}
-          <main className="lg:col-span-6 space-y-6">
+          <main className="lg:col-span-6 space-y-5">
 
             {/* Current Section Title Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
               <div>
-                <h2 className="text-xl sm:text-2xl font-black font-serif-headline text-[#10221D]">
+                <h2 className="text-2xl sm:text-3xl font-normal font-serif-headline text-[#0B2E22]">
                   {sidebarItems.find((s) => s.id === activeSection)?.label || 'Candidate Profile'}
                 </h2>
-                <p className="text-xs text-[#10221D]/70 font-medium">
+                <p className="text-xs text-[#0B2E22]/65">
                   {sidebarItems.find((s) => s.id === activeSection)?.desc || 'Manage your account settings and preferences.'}
                 </p>
               </div>
@@ -686,17 +691,17 @@ export default function Profile() {
                 <button
                   type="button"
                   onClick={() => handleSelectTab('all')}
-                  className="text-xs font-bold text-[#F47721] hover:underline self-start sm:self-auto cursor-pointer"
+                  className="text-xs font-semibold text-[#0B2E22] underline decoration-[#C6F432] decoration-2 underline-offset-4 self-start sm:self-auto cursor-pointer"
                 >
-                  View All Settings →
+                  View all settings →
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleSelectTab('overview')}
-                  className="text-xs font-bold text-[#F47721] hover:underline self-start sm:self-auto cursor-pointer"
+                  className="text-xs font-semibold text-[#0B2E22] underline decoration-[#C6F432] decoration-2 underline-offset-4 self-start sm:self-auto cursor-pointer"
                 >
-                  ← Back to Tab View
+                  ← Back to tabs
                 </button>
               )}
             </div>
@@ -705,14 +710,19 @@ export default function Profile() {
             {(activeSection === 'overview' || activeSection === 'all') && (
               <>
                 {/* 1. PROFILE OVERVIEW CARD */}
-                <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-5 animate-fadeIn">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#10221D]/10">
+                <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-5 animate-fadeIn">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#0B2E22]/10">
                 <div className="flex items-start space-x-4">
                   {/* Avatar with Upload Trigger */}
                   <div className="relative group shrink-0">
-                    <div className="w-20 h-20 rounded-2xl bg-[#10221D] text-[#FFC400] border-2 border-[#10221D] flex items-center justify-center text-2xl font-black overflow-hidden shadow-xs">
-                      {personalInfo.avatar ? (
-                        <img src={personalInfo.avatar} alt={personalInfo.name} className="w-full h-full object-cover" />
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0B2E22] text-[#C6F432] flex items-center justify-center text-2xl font-semibold overflow-hidden">
+                      {personalInfo.avatar && !avatarFailed ? (
+                        <img
+                          src={personalInfo.avatar}
+                          alt={personalInfo.name}
+                          onError={() => setAvatarFailed(true)}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
                         <span>{personalInfo.name ? personalInfo.name.charAt(0).toUpperCase() : 'U'}</span>
                       )}
@@ -720,7 +730,7 @@ export default function Profile() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="absolute -bottom-1.5 -right-1.5 p-1.5 rounded-lg bg-[#FFC400] text-[#10221D] border border-[#10221D] hover:bg-[#e0b000] shadow-sm cursor-pointer transition-transform hover:scale-110"
+                      className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-[#C6F432] text-[#0B2E22] border-2 border-white shadow-sm cursor-pointer transition-transform hover:scale-110"
                       title="Upload profile photo"
                     >
                       <Camera className="w-3.5 h-3.5" />
@@ -735,180 +745,189 @@ export default function Profile() {
                   </div>
 
                   {/* Name, Email, Headline */}
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-serif-headline text-xl sm:text-2xl font-black text-[#10221D]">
+                      <h2 className="text-lg sm:text-xl font-semibold text-[#0B2E22]">
                         {personalInfo.name || 'Candidate'}
                       </h2>
-                      <span className="bg-[#FFC400] text-[#10221D] border border-[#10221D]/20 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">
+                      <span className="bg-[#C6F432] text-[#0B2E22] px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
                         {careerPrefs.targetRole ? careerPrefs.targetRole.split(' ')[0] : 'Candidate'}
                       </span>
+                      {personalInfo.avatar && (
+                        <button
+                          type="button"
+                          onClick={handleRemovePhoto}
+                          className="text-[11px] text-[#0B2E22]/55 hover:text-rose-700 underline cursor-pointer"
+                        >
+                          Remove photo
+                        </button>
+                      )}
                     </div>
 
-                    <p className="text-xs text-[#10221D]/70 font-semibold flex items-center space-x-1">
-                      <Mail className="w-3 h-3 text-[#F47721]" />
+                    <p className="text-xs text-[#0B2E22]/70 flex flex-wrap items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-[#0B2E22]/60 shrink-0" />
                       <span>{personalInfo.email}</span>
-                      <span className="text-emerald-700 font-bold ml-1">• Verified</span>
+                      <span className="text-emerald-700 font-semibold">· Verified</span>
                     </p>
 
-                    <p className="text-xs font-bold text-[#10221D] pt-0.5">
-                      {personalInfo.headline || `${careerPrefs.targetRole} • Open to Opportunities`}
+                    <p className="text-xs font-medium text-[#0B2E22] pt-0.5">
+                      {personalInfo.headline || `${careerPrefs.targetRole} · Open to opportunities`}
                     </p>
 
-                    <div className="flex flex-wrap gap-3 text-[11px] text-[#10221D]/60 pt-1">
-                      {personalInfo.location && (
-                        <span className="flex items-center space-x-1">
-                          <MapPin className="w-3 h-3" />
-                          <span>{personalInfo.location}</span>
-                        </span>
-                      )}
-                      {education.degree && (
-                        <span className="flex items-center space-x-1">
-                          <GraduationCap className="w-3 h-3" />
-                          <span>{education.degree}</span>
-                        </span>
-                      )}
-                    </div>
+                    {(personalInfo.location || education.degree) && (
+                      <div className="flex flex-wrap gap-3 text-xs text-[#0B2E22]/60 pt-1">
+                        {personalInfo.location && (
+                          <span className="flex items-center space-x-1">
+                            <MapPin className="w-3 h-3" />
+                            <span>{personalInfo.location}</span>
+                          </span>
+                        )}
+                        {education.degree && (
+                          <span className="flex items-center space-x-1">
+                            <GraduationCap className="w-3 h-3" />
+                            <span>{education.degree}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setIsEditingPersonal(!isEditingPersonal)}
-                  className="px-3 py-1.5 rounded-xl border border-[#10221D]/30 bg-[#FAF8F0] hover:bg-[#F5F2E6] text-xs font-bold text-[#10221D] flex items-center space-x-1 self-start cursor-pointer shrink-0"
+                  className="min-h-[38px] px-4 py-1.5 rounded-full border border-[#0B2E22]/15 bg-[#FAFAF7] hover:bg-[#F1F4EF] text-xs font-medium text-[#0B2E22] flex items-center space-x-1.5 self-start cursor-pointer shrink-0 transition-colors"
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-[#F47721]" />
-                  <span>{isEditingPersonal ? 'Close Edit' : 'Edit Profile'}</span>
+                  <Edit3 className="w-3.5 h-3.5 text-[#0B2E22]" />
+                  <span>{isEditingPersonal ? 'Close edit' : 'Edit profile'}</span>
                 </button>
               </div>
 
               {/* Bio / Career Statement */}
-              <div className="space-y-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#10221D]/60">
-                  Career Statement
+              <div className="space-y-1.5">
+                <span className="text-xs font-medium text-[#0B2E22]/60">
+                  Career summary
                 </span>
-                <p className="text-xs text-[#10221D]/80 leading-relaxed font-medium bg-[#FAF8F0] p-3 rounded-xl border border-[#10221D]/15">
+                <p className="text-xs sm:text-sm text-[#0B2E22]/80 leading-relaxed bg-[#FAFAF7] p-4 rounded-2xl">
                   {personalInfo.bio ||
-                    `Motivated ${careerPrefs.targetRole} preparing for technical interviews and top placement rounds. Focused on scalable engineering practices, system performance, and continuous career growth.`}
+                    `Preparing as a ${careerPrefs.targetRole} for technical interviews and placement rounds, focusing on clean system design and problem solving.`}
                 </p>
               </div>
             </div>
 
             {/* 2. PERSONAL INFORMATION FORM */}
-            <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#10221D]/10">
+            <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#0B2E22]/10">
                 <div className="flex items-center space-x-2">
-                  <User className="w-4 h-4 text-[#F47721]" />
-                  <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                    Personal Information
+                  <User className="w-4 h-4 text-[#0B2E22]" />
+                  <h3 className="text-base font-semibold text-[#0B2E22]">
+                    Personal information
                   </h3>
                 </div>
                 {!isEditingPersonal ? (
                   <button
                     type="button"
                     onClick={() => setIsEditingPersonal(true)}
-                    className="text-xs font-bold text-[#F47721] hover:underline"
+                    className="text-xs font-semibold text-[#0B2E22] underline decoration-[#C6F432] decoration-2 underline-offset-4 cursor-pointer"
                   >
-                    Edit Details →
+                    Edit details →
                   </button>
                 ) : (
-                  <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
-                    Editing Mode
+                  <span className="text-xs font-semibold text-[#0B2E22] bg-[#F7E45A] px-2.5 py-0.5 rounded-full">
+                    Editing
                   </span>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-medium">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Full Name</label>
+                  <label className="block text-xs font-medium text-[#0B2E22]/60 mb-1">Full name</label>
                   {isEditingPersonal ? (
                     <input
                       type="text"
                       value={personalInfo.name}
                       onChange={(e) => setPersonalInfo({ ...personalInfo, name: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D] focus:outline-hidden focus:border-[#10221D]"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#0B2E22]/15 bg-[#FAFAF7] focus:bg-white font-medium text-[#0B2E22] focus:outline-none focus:border-[#0B2E22]"
                     />
                   ) : (
-                    <p className="font-bold text-[#10221D] py-1">{personalInfo.name || 'Not provided'}</p>
+                    <p className="font-semibold text-[#0B2E22] py-1 text-sm">{personalInfo.name || 'Not provided'}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Email Address</label>
-                  <p className="font-bold text-[#10221D] py-1 text-[#10221D]/80">
+                  <label className="block text-xs font-medium text-[#0B2E22]/60 mb-1">Email address</label>
+                  <p className="font-semibold text-[#0B2E22] py-1 text-sm">
                     {personalInfo.email}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Phone Number (Optional)</label>
+                  <label className="block text-xs font-medium text-[#0B2E22]/60 mb-1">Phone number</label>
                   {isEditingPersonal ? (
                     <input
                       type="tel"
                       placeholder="+1 (555) 000-0000"
                       value={personalInfo.phone}
                       onChange={(e) => setPersonalInfo({ ...personalInfo, phone: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D] focus:outline-hidden focus:border-[#10221D]"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#0B2E22]/15 bg-[#FAFAF7] focus:bg-white font-medium text-[#0B2E22] focus:outline-none focus:border-[#0B2E22]"
                     />
                   ) : (
-                    <p className="font-bold text-[#10221D] py-1">{personalInfo.phone || 'Not provided'}</p>
+                    <p className="font-medium text-[#0B2E22]/80 py-1 text-sm">{personalInfo.phone || 'Not provided'}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Location</label>
+                  <label className="block text-xs font-medium text-[#0B2E22]/60 mb-1">Location</label>
                   {isEditingPersonal ? (
                     <input
                       type="text"
                       placeholder="e.g. Bengaluru, India or Remote"
                       value={personalInfo.location}
                       onChange={(e) => setPersonalInfo({ ...personalInfo, location: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D] focus:outline-hidden focus:border-[#10221D]"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#0B2E22]/15 bg-[#FAFAF7] focus:bg-white font-medium text-[#0B2E22] focus:outline-none focus:border-[#0B2E22]"
                     />
                   ) : (
-                    <p className="font-bold text-[#10221D] py-1">{personalInfo.location || 'Not provided'}</p>
+                    <p className="font-medium text-[#0B2E22]/80 py-1 text-sm">{personalInfo.location || 'Not provided'}</p>
                   )}
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Profile Headline</label>
+                  <label className="block text-xs font-medium text-[#0B2E22]/60 mb-1">Profile headline</label>
                   {isEditingPersonal ? (
                     <input
                       type="text"
                       placeholder="e.g. Senior Backend Engineer | Distributed Systems"
                       value={personalInfo.headline}
                       onChange={(e) => setPersonalInfo({ ...personalInfo, headline: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D] focus:outline-hidden focus:border-[#10221D]"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#0B2E22]/15 bg-[#FAFAF7] focus:bg-white font-medium text-[#0B2E22] focus:outline-none focus:border-[#0B2E22]"
                       maxLength={140}
                     />
                   ) : (
-                    <p className="font-bold text-[#10221D] py-1">{personalInfo.headline || 'Not provided'}</p>
+                    <p className="font-medium text-[#0B2E22]/80 py-1 text-sm">{personalInfo.headline || 'Not provided'}</p>
                   )}
                 </div>
 
-                <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Career Statement / Bio</label>
-                  {isEditingPersonal ? (
+                {isEditingPersonal && (
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-medium text-[#0B2E22]/60 mb-1">Career summary</label>
                     <textarea
                       rows={3}
                       placeholder="Write a brief professional summary..."
                       value={personalInfo.bio}
                       onChange={(e) => setPersonalInfo({ ...personalInfo, bio: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-medium text-[#10221D] focus:outline-hidden focus:border-[#10221D]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#0B2E22]/15 bg-[#FAFAF7] focus:bg-white font-medium text-[#0B2E22] focus:outline-none focus:border-[#0B2E22]"
                       maxLength={600}
                     />
-                  ) : (
-                    <p className="font-medium text-[#10221D]/80 py-1 text-xs">{personalInfo.bio || 'Not provided'}</p>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               {isEditingPersonal && (
-                <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#10221D]/10">
+                <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#0B2E22]/10">
                   <button
                     type="button"
                     onClick={() => setIsEditingPersonal(false)}
-                    className="px-3.5 py-1.5 rounded-xl border border-[#10221D]/20 text-xs font-bold text-[#10221D] hover:bg-[#FAF8F0]"
+                    className="min-h-[40px] px-4 py-1.5 rounded-full border border-[#0B2E22]/15 text-xs font-medium text-[#0B2E22] hover:bg-[#FAFAF7] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -916,10 +935,10 @@ export default function Profile() {
                     type="button"
                     onClick={handleSavePersonalInfo}
                     disabled={savingSection === 'personal'}
-                    className="px-4 py-1.5 rounded-xl bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center space-x-1"
+                    className="min-h-[40px] px-5 py-1.5 rounded-full bg-[#C6F432] hover:brightness-95 text-[#0B2E22] text-xs font-semibold transition-all disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
                   >
-                    <Save className="w-3.5 h-3.5 text-[#FFC400]" />
-                    <span>{savingSection === 'personal' ? 'Saving...' : 'Save Changes'}</span>
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{savingSection === 'personal' ? 'Saving...' : 'Save changes'}</span>
                   </button>
                 </div>
               )}
@@ -929,19 +948,19 @@ export default function Profile() {
 
         {/* ================= SECTION: CAREER PREFERENCES ================= */}
         {(activeSection === 'preferences' || activeSection === 'all') && (
-          <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-4 animate-fadeIn">
-              <div className="flex items-center justify-between pb-3 border-b border-[#10221D]/10">
+          <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-4 animate-fadeIn">
+              <div className="flex items-center justify-between pb-3 border-b border-[#0B2E22]/10">
                 <div className="flex items-center space-x-2">
-                  <Briefcase className="w-4 h-4 text-[#F47721]" />
-                  <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                    Career Preferences & Target Role
+                  <Briefcase className="w-4 h-4 text-[#0B2E22]" />
+                  <h3 className="text-base font-semibold text-[#0B2E22]">
+                    Career preferences & target role
                   </h3>
                 </div>
                 {!isEditingPreferences ? (
                   <button
                     type="button"
                     onClick={() => setIsEditingPreferences(true)}
-                    className="text-xs font-bold text-[#F47721] hover:underline"
+                    className="text-xs font-bold text-[#0B2E22] hover:underline"
                   >
                     Configure Preferences →
                   </button>
@@ -955,7 +974,7 @@ export default function Profile() {
               <div className="space-y-4">
                 {/* Target Role Selector */}
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">
+                  <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1">
                     Target Engineering Role
                   </label>
                   {isEditingPreferences ? (
@@ -965,8 +984,8 @@ export default function Profile() {
                       onApply={(val) => handleSavePreferences(val)}
                     />
                   ) : (
-                    <div className="p-3 bg-[#FAF8F0] rounded-xl border border-[#10221D]/15 flex items-center justify-between">
-                      <span className="font-black text-[#10221D] text-sm">{careerPrefs.targetRole}</span>
+                    <div className="p-3 bg-[#FAFAF7] rounded-xl border border-[#0B2E22]/15 flex items-center justify-between">
+                      <span className="font-black text-[#0B2E22] text-sm">{careerPrefs.targetRole}</span>
                       <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
                         Active Preference
                       </span>
@@ -976,14 +995,14 @@ export default function Profile() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">
+                    <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1">
                       Experience Level
                     </label>
                     {isEditingPreferences ? (
                       <select
                         value={careerPrefs.experienceLevel}
                         onChange={(e) => setCareerPrefs({ ...careerPrefs, experienceLevel: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/30 bg-white font-bold text-[#0B2E22]"
                       >
                         {EXPERIENCE_LEVELS.map((lvl) => (
                           <option key={lvl} value={lvl}>
@@ -992,19 +1011,19 @@ export default function Profile() {
                         ))}
                       </select>
                     ) : (
-                      <p className="font-bold text-[#10221D] py-1">{careerPrefs.experienceLevel}</p>
+                      <p className="font-bold text-[#0B2E22] py-1">{careerPrefs.experienceLevel}</p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">
+                    <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1">
                       Work Mode Preference
                     </label>
                     {isEditingPreferences ? (
                       <select
                         value={careerPrefs.workMode}
                         onChange={(e) => setCareerPrefs({ ...careerPrefs, workMode: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/30 bg-white font-bold text-[#0B2E22]"
                       >
                         {WORK_MODES.map((mode) => (
                           <option key={mode} value={mode}>
@@ -1013,14 +1032,14 @@ export default function Profile() {
                         ))}
                       </select>
                     ) : (
-                      <p className="font-bold text-[#10221D] py-1">{careerPrefs.workMode}</p>
+                      <p className="font-bold text-[#0B2E22] py-1">{careerPrefs.workMode}</p>
                     )}
                   </div>
                 </div>
 
                 {/* Target Industries */}
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1.5">
+                  <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1.5">
                     Target Industries ({careerPrefs.preferredIndustries.length} Selected)
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -1034,8 +1053,8 @@ export default function Profile() {
                           disabled={!isEditingPreferences}
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border ${
                             isSelected
-                              ? 'bg-[#10221D] text-[#FAF8F0] border-[#10221D]'
-                              : 'bg-white text-[#10221D]/70 border-[#10221D]/20 hover:border-[#10221D]'
+                              ? 'bg-[#0B2E22] text-white border-[#0B2E22]'
+                              : 'bg-white text-[#0B2E22]/70 border-[#0B2E22]/20 hover:border-[#0B2E22]'
                           } ${!isEditingPreferences ? 'cursor-default' : 'cursor-pointer'}`}
                         >
                           {isSelected && '✓ '}
@@ -1048,11 +1067,11 @@ export default function Profile() {
               </div>
 
               {isEditingPreferences && (
-                <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#10221D]/10">
+                <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#0B2E22]/10">
                   <button
                     type="button"
                     onClick={() => setIsEditingPreferences(false)}
-                    className="px-3.5 py-1.5 rounded-xl border border-[#10221D]/20 text-xs font-bold text-[#10221D] hover:bg-[#FAF8F0]"
+                    className="px-3.5 py-1.5 rounded-xl border border-[#0B2E22]/20 text-xs font-bold text-[#0B2E22] hover:bg-[#FAFAF7]"
                   >
                     Cancel
                   </button>
@@ -1060,9 +1079,9 @@ export default function Profile() {
                     type="button"
                     onClick={() => handleSavePreferences()}
                     disabled={savingSection === 'preferences'}
-                    className="px-4 py-1.5 rounded-xl bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center space-x-1"
+                    className="px-4 py-1.5 rounded-xl bg-[#0B2E22] hover:bg-[#0B2E22] text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center space-x-1"
                   >
-                    <Save className="w-3.5 h-3.5 text-[#FFC400]" />
+                    <Save className="w-3.5 h-3.5 text-[#C6F432]" />
                     <span>{savingSection === 'preferences' ? 'Saving...' : 'Save Preferences'}</span>
                   </button>
                 </div>
@@ -1074,19 +1093,19 @@ export default function Profile() {
           {(activeSection === 'education' || activeSection === 'all') && (
             <>
               {/* 4. EDUCATION DETAILS */}
-              <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-4 animate-fadeIn">
-              <div className="flex items-center justify-between pb-3 border-b border-[#10221D]/10">
+              <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-4 animate-fadeIn">
+              <div className="flex items-center justify-between pb-3 border-b border-[#0B2E22]/10">
                 <div className="flex items-center space-x-2">
-                  <GraduationCap className="w-4 h-4 text-[#F47721]" />
-                  <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                    Education & Credentials
+                  <GraduationCap className="w-4 h-4 text-[#0B2E22]" />
+                  <h3 className="text-base font-semibold text-[#0B2E22]">
+                    Education & credentials
                   </h3>
                 </div>
                 {!isEditingEducation ? (
                   <button
                     type="button"
                     onClick={() => setIsEditingEducation(true)}
-                    className="text-xs font-bold text-[#F47721] hover:underline"
+                    className="text-xs font-bold text-[#0B2E22] hover:underline"
                   >
                     Edit Education →
                   </button>
@@ -1099,72 +1118,72 @@ export default function Profile() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-medium">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Degree</label>
+                  <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1">Degree</label>
                   {isEditingEducation ? (
                     <input
                       type="text"
                       placeholder="e.g. B.Tech Computer Science"
                       value={education.degree}
                       onChange={(e) => setEducation({ ...education, degree: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/30 bg-white font-bold text-[#0B2E22]"
                     />
                   ) : (
-                    <p className="font-bold text-[#10221D] py-1">{education.degree || 'Not provided'}</p>
+                    <p className="font-bold text-[#0B2E22] py-1">{education.degree || 'Not provided'}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">College / University</label>
+                  <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1">College / University</label>
                   {isEditingEducation ? (
                     <input
                       type="text"
                       placeholder="e.g. National Institute of Technology"
                       value={education.college}
                       onChange={(e) => setEducation({ ...education, college: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/30 bg-white font-bold text-[#0B2E22]"
                     />
                   ) : (
-                    <p className="font-bold text-[#10221D] py-1">{education.college || 'Not provided'}</p>
+                    <p className="font-bold text-[#0B2E22] py-1">{education.college || 'Not provided'}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Specialization / Major</label>
+                  <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1">Specialization / Major</label>
                   {isEditingEducation ? (
                     <input
                       type="text"
                       placeholder="e.g. AI & Cloud Architecture"
                       value={education.specialization}
                       onChange={(e) => setEducation({ ...education, specialization: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/30 bg-white font-bold text-[#0B2E22]"
                     />
                   ) : (
-                    <p className="font-bold text-[#10221D] py-1">{education.specialization || 'Not provided'}</p>
+                    <p className="font-bold text-[#0B2E22] py-1">{education.specialization || 'Not provided'}</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">Graduation Year</label>
+                  <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1">Graduation Year</label>
                   {isEditingEducation ? (
                     <input
                       type="text"
                       placeholder="e.g. 2025"
                       value={education.graduationYear}
                       onChange={(e) => setEducation({ ...education, graduationYear: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-[#10221D]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/30 bg-white font-bold text-[#0B2E22]"
                     />
                   ) : (
-                    <p className="font-bold text-[#10221D] py-1">{education.graduationYear || 'Not provided'}</p>
+                    <p className="font-bold text-[#0B2E22] py-1">{education.graduationYear || 'Not provided'}</p>
                   )}
                 </div>
               </div>
 
               {isEditingEducation && (
-                <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#10221D]/10">
+                <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[#0B2E22]/10">
                   <button
                     type="button"
                     onClick={() => setIsEditingEducation(false)}
-                    className="px-3.5 py-1.5 rounded-xl border border-[#10221D]/20 text-xs font-bold text-[#10221D] hover:bg-[#FAF8F0]"
+                    className="px-3.5 py-1.5 rounded-xl border border-[#0B2E22]/20 text-xs font-bold text-[#0B2E22] hover:bg-[#FAFAF7]"
                   >
                     Cancel
                   </button>
@@ -1172,9 +1191,9 @@ export default function Profile() {
                     type="button"
                     onClick={handleSaveEducation}
                     disabled={savingSection === 'education'}
-                    className="px-4 py-1.5 rounded-xl bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center space-x-1"
+                    className="px-4 py-1.5 rounded-xl bg-[#0B2E22] hover:bg-[#0B2E22] text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center space-x-1"
                   >
-                    <Save className="w-3.5 h-3.5 text-[#FFC400]" />
+                    <Save className="w-3.5 h-3.5 text-[#C6F432]" />
                     <span>{savingSection === 'education' ? 'Saving...' : 'Save Education'}</span>
                   </button>
                 </div>
@@ -1182,19 +1201,19 @@ export default function Profile() {
             </div>
 
             {/* 5. SKILLS & TECHNOLOGIES */}
-            <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#10221D]/10">
+            <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#0B2E22]/10">
                 <div className="flex items-center space-x-2">
-                  <Sparkles className="w-4 h-4 text-[#F47721]" />
-                  <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                    Indexed Skills & Competencies ({skills.length})
+                  <Sparkles className="w-4 h-4 text-[#0B2E22]" />
+                  <h3 className="text-base font-semibold text-[#0B2E22]">
+                    Indexed skills ({skills.length})
                   </h3>
                 </div>
                 {activeResume?.parsedData?.skills?.length > 0 && (
                   <button
                     type="button"
                     onClick={handleImportResumeSkills}
-                    className="text-xs font-bold text-[#F47721] hover:underline flex items-center space-x-1"
+                    className="text-xs font-bold text-[#0B2E22] hover:underline flex items-center space-x-1"
                   >
                     <span>Import from Resume</span>
                     <ArrowRight className="w-3 h-3" />
@@ -1210,11 +1229,11 @@ export default function Profile() {
                   value={newSkillInput}
                   onChange={(e) => setNewSkillInput(e.target.value)}
                   maxLength={50}
-                  className="flex-1 px-3 py-2 rounded-xl border border-[#10221D]/30 bg-white font-bold text-xs text-[#10221D] focus:outline-hidden focus:border-[#10221D]"
+                  className="flex-1 px-3 py-2 rounded-xl border border-[#0B2E22]/30 bg-white font-bold text-xs text-[#0B2E22] focus:outline-hidden focus:border-[#0B2E22]"
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2 bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer"
+                  className="px-3.5 py-2 bg-[#0B2E22] hover:bg-[#0B2E22] text-white rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer"
                 >
                   + Add Skill
                 </button>
@@ -1226,13 +1245,13 @@ export default function Profile() {
                   skills.map((skill, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-[#FAF8F0] border border-[#10221D]/25 text-xs font-bold text-[#10221D] shadow-2xs"
+                      className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-[#FAFAF7] border border-[#0B2E22]/25 text-xs font-bold text-[#0B2E22] shadow-2xs"
                     >
                       <span>{skill}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveSkill(skill)}
-                        className="text-[#10221D]/50 hover:text-rose-600 transition-colors cursor-pointer"
+                        className="text-[#0B2E22]/50 hover:text-rose-600 transition-colors cursor-pointer"
                         title="Remove skill"
                       >
                         <X className="w-3 h-3" />
@@ -1240,7 +1259,7 @@ export default function Profile() {
                     </span>
                   ))
                 ) : (
-                  <p className="text-xs text-[#10221D]/60 italic py-2">
+                  <p className="text-xs text-[#0B2E22]/60 italic py-2">
                     No skills indexed in profile yet. Add skills above or import from your resume.
                   </p>
                 )}
@@ -1251,15 +1270,15 @@ export default function Profile() {
 
         {/* ================= SECTION: RESUME & DOCUMENTS ================= */}
         {(activeSection === 'resume' || activeSection === 'all') && (
-          <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-5 animate-fadeIn">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#10221D]/10">
-              <div className="flex items-center space-x-2">
-                <FileText className="w-5 h-5 text-[#F47721]" />
+          <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-5 animate-fadeIn">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#0B2E22]/10">
+              <div className="flex items-center space-x-2.5">
+                <FileText className="w-5 h-5 text-[#0B2E22]" />
                 <div>
-                  <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                    Resume & Document Intelligence
+                  <h3 className="text-base font-semibold text-[#0B2E22]">
+                    Resume & documents
                   </h3>
-                  <p className="text-xs text-[#10221D]/60 font-medium">
+                  <p className="text-xs text-[#0B2E22]/60 font-medium">
                     Manage parsed resumes, verify ATS compatibility, and synchronize technical skills.
                   </p>
                 </div>
@@ -1267,32 +1286,32 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={() => navigate('/resumes')}
-                className="px-3.5 py-1.5 bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] rounded-xl text-xs font-bold transition-all shadow-xs flex items-center space-x-1.5 shrink-0 cursor-pointer"
+                className="px-3.5 py-1.5 bg-[#0B2E22] hover:bg-[#0B2E22] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center space-x-1.5 shrink-0 cursor-pointer"
               >
                 <span>Open Resume Studio</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#FFC400]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#C6F432]" />
               </button>
             </div>
 
             {loadingResumes ? (
-              <div className="py-8 text-center text-xs text-[#10221D]/60 flex items-center justify-center space-x-2">
-                <RefreshCw className="w-4 h-4 animate-spin text-[#F47721]" />
+              <div className="py-8 text-center text-xs text-[#0B2E22]/60 flex items-center justify-center space-x-2">
+                <RefreshCw className="w-4 h-4 animate-spin text-[#0B2E22]" />
                 <span>Loading your resume documents...</span>
               </div>
             ) : activeResume ? (
               <div className="space-y-4">
                 {/* Active Document Card */}
-                <div className="p-4 bg-[#FAF8F0] rounded-2xl border border-[#10221D]/20 space-y-3">
+                <div className="p-4 bg-[#FAFAF7] rounded-2xl border border-[#0B2E22]/20 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center space-x-2 min-w-0">
-                      <div className="p-2 rounded-xl bg-[#10221D] text-[#FFC400] shrink-0">
+                      <div className="p-2 rounded-xl bg-[#0B2E22] text-[#C6F432] shrink-0">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-bold text-xs sm:text-sm text-[#10221D] truncate" title={activeResume.fileName}>
+                        <p className="font-bold text-xs sm:text-sm text-[#0B2E22] truncate" title={activeResume.fileName}>
                           {activeResume.fileName}
                         </p>
-                        <p className="text-[11px] text-[#10221D]/60">
+                        <p className="text-[11px] text-[#0B2E22]/60">
                           Active Primary Document • Uploaded {new Date(activeResume.createdAt || Date.now()).toLocaleDateString()}
                         </p>
                       </div>
@@ -1303,27 +1322,27 @@ export default function Profile() {
                   </div>
 
                   {/* ATS Compatibility & Role Detection Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#10221D]/10">
-                    <div className="p-3 bg-white rounded-xl border border-[#10221D]/10 text-center sm:text-left">
-                      <span className="text-[10px] font-black uppercase text-[#10221D]/60 block mb-0.5">ATS Score</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#0B2E22]/10">
+                    <div className="p-3 bg-white rounded-xl border border-[#0B2E22]/10 text-center sm:text-left">
+                      <span className="text-[10px] font-black uppercase text-[#0B2E22]/60 block mb-0.5">ATS Score</span>
                       <div className="flex items-baseline justify-center sm:justify-start space-x-1">
-                        <span className="text-xl font-serif-headline font-black text-[#10221D]">
+                        <span className="text-xl font-serif-headline font-black text-[#0B2E22]">
                           {activeResume.parsedData?.atsScore || 85}
                         </span>
-                        <span className="text-xs text-[#10221D]/50 font-bold">/100</span>
+                        <span className="text-xs text-[#0B2E22]/50 font-bold">/100</span>
                       </div>
                     </div>
 
-                    <div className="p-3 bg-white rounded-xl border border-[#10221D]/10 text-center sm:text-left">
-                      <span className="text-[10px] font-black uppercase text-[#10221D]/60 block mb-0.5">Resume Inferred Role</span>
-                      <p className="text-xs font-bold text-[#10221D] truncate">
+                    <div className="p-3 bg-white rounded-xl border border-[#0B2E22]/10 text-center sm:text-left">
+                      <span className="text-[10px] font-black uppercase text-[#0B2E22]/60 block mb-0.5">Resume Inferred Role</span>
+                      <p className="text-xs font-bold text-[#0B2E22] truncate">
                         {activeResume.parsedData?.targetRole || 'Software Engineer'}
                       </p>
                     </div>
 
-                    <div className="p-3 bg-white rounded-xl border border-[#10221D]/10 text-center sm:text-left">
-                      <span className="text-[10px] font-black uppercase text-[#10221D]/60 block mb-0.5">Extracted Skills</span>
-                      <p className="text-xs font-bold text-[#10221D]">
+                    <div className="p-3 bg-white rounded-xl border border-[#0B2E22]/10 text-center sm:text-left">
+                      <span className="text-[10px] font-black uppercase text-[#0B2E22]/60 block mb-0.5">Extracted Skills</span>
+                      <p className="text-xs font-bold text-[#0B2E22]">
                         {activeResume.parsedData?.skills?.length || skills.length} Keywords
                       </p>
                     </div>
@@ -1332,13 +1351,13 @@ export default function Profile() {
                   {/* Skills Import Shortcut */}
                   {activeResume.parsedData?.skills?.length > 0 && (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
-                      <span className="text-[#10221D]/70 font-medium">
+                      <span className="text-[#0B2E22]/70 font-medium">
                         Resume contains {activeResume.parsedData.skills.length} technical skills.
                       </span>
                       <button
                         type="button"
                         onClick={handleImportResumeSkills}
-                        className="font-bold text-[#F47721] hover:underline flex items-center space-x-1"
+                        className="font-bold text-[#0B2E22] hover:underline flex items-center space-x-1"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Sync with Profile Skills</span>
@@ -1351,35 +1370,35 @@ export default function Profile() {
                   <button
                     type="button"
                     onClick={() => navigate('/resumes')}
-                    className="px-4 py-2 rounded-xl bg-[#FAF8F0] hover:bg-[#F5F2E6] border border-[#10221D]/30 text-xs font-bold text-[#10221D] transition-colors"
+                    className="px-4 py-2 rounded-xl bg-[#FAFAF7] hover:bg-[#FAFAF7] border border-[#0B2E22]/30 text-xs font-bold text-[#0B2E22] transition-colors"
                   >
                     View All Documents ({resumes.length})
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/resumes')}
-                    className="px-4 py-2 rounded-xl bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] text-xs font-bold transition-all shadow-xs flex items-center space-x-1.5"
+                    className="px-4 py-2 rounded-xl bg-[#0B2E22] hover:bg-[#0B2E22] text-white text-xs font-bold transition-all shadow-xs flex items-center space-x-1.5"
                   >
                     <span>Upload New Resume</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#FFC400]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#C6F432]" />
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="p-6 bg-[#FAF8F0] rounded-2xl border border-[#10221D]/15 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#10221D]/5 flex items-center justify-center mx-auto text-[#10221D]/50">
+              <div className="p-6 bg-[#FAFAF7] rounded-2xl border border-[#0B2E22]/15 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#0B2E22]/5 flex items-center justify-center mx-auto text-[#0B2E22]/50">
                   <FileText className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-serif-headline text-base font-bold text-[#10221D]">No Resume Attached</h4>
-                  <p className="text-xs text-[#10221D]/60 max-w-md mx-auto">
+                  <h4 className="font-serif-headline text-base font-bold text-[#0B2E22]">No Resume Attached</h4>
+                  <p className="text-xs text-[#0B2E22]/60 max-w-md mx-auto">
                     Upload your resume to automatically calibrate AI mock interview loops, benchmark ATS compatibility, and extract your verified skills.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate('/resumes')}
-                  className="px-4 py-2 bg-[#FFC400] text-[#10221D] hover:bg-[#e0b000] rounded-xl text-xs font-black border border-[#10221D] shadow-xs cursor-pointer inline-flex items-center space-x-1.5"
+                  className="px-4 py-2 bg-[#C6F432] text-[#0B2E22] hover:bg-[#e0b000] rounded-xl text-xs font-black border border-[#0B2E22] shadow-xs cursor-pointer inline-flex items-center space-x-1.5"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Upload Resume in Studio</span>
@@ -1391,12 +1410,12 @@ export default function Profile() {
 
         {/* ================= SECTION: ACCOUNT SETTINGS ================= */}
         {(activeSection === 'settings' || activeSection === 'all') && (
-          <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-5 animate-fadeIn">
-            <div className="flex items-center justify-between pb-3 border-b border-[#10221D]/10">
+          <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-5 animate-fadeIn">
+            <div className="flex items-center justify-between pb-3 border-b border-[#0B2E22]/10">
               <div className="flex items-center space-x-2">
-                <Lock className="w-4 h-4 text-[#F47721]" />
-                <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                  Account Security & Credentials
+                <Lock className="w-4 h-4 text-[#0B2E22]" />
+                <h3 className="text-base font-semibold text-[#0B2E22]">
+                  Account security
                 </h3>
               </div>
               <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
@@ -1405,8 +1424,8 @@ export default function Profile() {
             </div>
 
             {/* Change Password Form */}
-            <form onSubmit={handleChangePassword} className="space-y-3 bg-[#FAF8F0] p-4 rounded-xl border border-[#10221D]/15">
-              <h4 className="text-xs font-black uppercase tracking-wider text-[#10221D]">
+            <form onSubmit={handleChangePassword} className="space-y-3 bg-[#FAFAF7] p-4 rounded-xl border border-[#0B2E22]/15">
+              <h4 className="text-xs font-black uppercase tracking-wider text-[#0B2E22]">
                 Change Account Password
               </h4>
 
@@ -1429,33 +1448,33 @@ export default function Profile() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-[#10221D]/70 mb-1">Current Password</label>
+                  <label className="block text-[10px] font-bold uppercase text-[#0B2E22]/70 mb-1">Current Password</label>
                   <input
                     type="password"
                     placeholder="••••••••"
                     value={passwordForm.currentPassword}
                     onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-[#10221D]/30 bg-white text-xs font-bold text-[#10221D]"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[#0B2E22]/30 bg-white text-xs font-bold text-[#0B2E22]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-[#10221D]/70 mb-1">New Password (6+ chars)</label>
+                  <label className="block text-[10px] font-bold uppercase text-[#0B2E22]/70 mb-1">New Password (6+ chars)</label>
                   <input
                     type="password"
                     placeholder="••••••••"
                     value={passwordForm.newPassword}
                     onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-[#10221D]/30 bg-white text-xs font-bold text-[#10221D]"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[#0B2E22]/30 bg-white text-xs font-bold text-[#0B2E22]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold uppercase text-[#10221D]/70 mb-1">Confirm New Password</label>
+                  <label className="block text-[10px] font-bold uppercase text-[#0B2E22]/70 mb-1">Confirm New Password</label>
                   <input
                     type="password"
                     placeholder="••••••••"
                     value={passwordForm.confirmPassword}
                     onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-[#10221D]/30 bg-white text-xs font-bold text-[#10221D]"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[#0B2E22]/30 bg-white text-xs font-bold text-[#0B2E22]"
                   />
                 </div>
               </div>
@@ -1464,7 +1483,7 @@ export default function Profile() {
                 <button
                   type="submit"
                   disabled={savingPassword}
-                  className="px-4 py-1.5 bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-1.5 bg-[#0B2E22] hover:bg-[#0B2E22] text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {savingPassword ? 'Updating...' : 'Update Password'}
                 </button>
@@ -1493,20 +1512,20 @@ export default function Profile() {
 
         {/* ================= SECTION: NOTIFICATIONS ================= */}
         {(activeSection === 'notifications' || activeSection === 'all') && (
-          <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-4 animate-fadeIn">
-            <div className="flex items-center justify-between pb-3 border-b border-[#10221D]/10">
+          <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-4 animate-fadeIn">
+            <div className="flex items-center justify-between pb-3 border-b border-[#0B2E22]/10">
               <div className="flex items-center space-x-2">
-                <Bell className="w-4 h-4 text-[#F47721]" />
-                <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                  Notification & Communication Alerts
+                <Bell className="w-4 h-4 text-[#0B2E22]" />
+                <h3 className="text-base font-semibold text-[#0B2E22]">
+                  Notification alerts
                 </h3>
               </div>
-              <span className="text-xs font-bold text-[#10221D]/60">
+              <span className="text-xs font-bold text-[#0B2E22]/60">
                 Auto-saved
               </span>
             </div>
 
-            <p className="text-xs text-[#10221D]/70 font-medium">
+            <p className="text-xs text-[#0B2E22]/70 font-medium">
               Control which email alerts and in-app updates you receive regarding mock interviews, streak milestones, and career opportunities.
             </p>
 
@@ -1530,11 +1549,11 @@ export default function Profile() {
               ].map((notif) => (
                 <div
                   key={notif.key}
-                  className="p-3.5 bg-[#FAF8F0] rounded-xl border border-[#10221D]/15 flex items-center justify-between gap-3 text-xs"
+                  className="p-3.5 bg-[#FAFAF7] rounded-xl border border-[#0B2E22]/15 flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="space-y-0.5">
-                    <p className="font-bold text-[#10221D]">{notif.label}</p>
-                    <p className="text-[11px] text-[#10221D]/60 font-medium">{notif.desc}</p>
+                    <p className="font-bold text-[#0B2E22]">{notif.label}</p>
+                    <p className="text-[11px] text-[#0B2E22]/60 font-medium">{notif.desc}</p>
                   </div>
                   <button
                     type="button"
@@ -1553,24 +1572,24 @@ export default function Profile() {
 
         {/* ================= SECTION: SUBSCRIPTION ================= */}
         {(activeSection === 'subscription' || activeSection === 'all') && (
-          <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-5 animate-fadeIn">
-            <div className="flex items-center justify-between pb-3 border-b border-[#10221D]/10">
+          <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-5 animate-fadeIn">
+            <div className="flex items-center justify-between pb-3 border-b border-[#0B2E22]/10">
               <div className="flex items-center space-x-2">
-                <CreditCard className="w-4 h-4 text-[#F47721]" />
-                <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                  PrepPilot Membership & Platform Tier
+                <CreditCard className="w-4 h-4 text-[#0B2E22]" />
+                <h3 className="text-base font-semibold text-[#0B2E22]">
+                  PrepPilot membership
                 </h3>
               </div>
-              <span className="bg-[#FFC400] text-[#10221D] border border-[#10221D]/30 px-2.5 py-0.5 rounded-lg text-xs font-black uppercase">
-                Active Tier
+              <span className="bg-[#C6F432] text-[#0B2E22] px-3 py-0.5 rounded-full text-xs font-semibold">
+                Active
               </span>
             </div>
 
-            <div className="p-4 bg-[#FAF8F0] rounded-2xl border border-[#10221D]/20 space-y-3">
+            <div className="p-4 bg-[#FAFAF7] rounded-2xl space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 className="font-serif-headline text-xl font-black text-[#10221D]">PrepPilot Pro Plan</h4>
-                  <p className="text-xs text-[#10221D]/70 font-medium">Complete candidate interview acceleration suite</p>
+                  <h4 className="text-lg font-semibold text-[#0B2E22]">PrepPilot Pro</h4>
+                  <p className="text-xs text-[#0B2E22]/70 font-medium">Complete candidate interview acceleration suite</p>
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
@@ -1579,7 +1598,7 @@ export default function Profile() {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#10221D]/10 space-y-2 text-xs font-medium text-[#10221D]/80">
+              <div className="pt-2 border-t border-[#0B2E22]/10 space-y-2 text-xs font-medium text-[#0B2E22]/80">
                 <div className="flex items-center space-x-2">
                   <Check className="w-4 h-4 text-emerald-700 shrink-0" />
                   <span>Unlimited AI Mock Interviews with Real-time Speech Transcription</span>
@@ -1603,12 +1622,12 @@ export default function Profile() {
 
         {/* ================= SECTION: PRIVACY & SECURITY ================= */}
         {(activeSection === 'privacy' || activeSection === 'all') && (
-          <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 sm:p-6 editorial-shadow-sm space-y-5 animate-fadeIn">
-            <div className="flex items-center justify-between pb-3 border-b border-[#10221D]/10">
+          <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-5 animate-fadeIn">
+            <div className="flex items-center justify-between pb-3 border-b border-[#0B2E22]/10">
               <div className="flex items-center space-x-2">
-                <Shield className="w-4 h-4 text-[#F47721]" />
-                <h3 className="font-serif-headline text-lg font-black text-[#10221D]">
-                  Privacy, Audio Security & Governance
+                <Shield className="w-4 h-4 text-[#0B2E22]" />
+                <h3 className="text-base font-semibold text-[#0B2E22]">
+                  Privacy & audio security
                 </h3>
               </div>
               <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300">
@@ -1617,22 +1636,22 @@ export default function Profile() {
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 bg-[#FAF8F0] rounded-xl border border-[#10221D]/15 space-y-1">
-                <div className="flex items-center space-x-2 text-[#10221D] font-bold">
+              <div className="p-3.5 bg-[#FAFAF7] rounded-xl border border-[#0B2E22]/15 space-y-1">
+                <div className="flex items-center space-x-2 text-[#0B2E22] font-bold">
                   <ShieldCheck className="w-4 h-4 text-emerald-700" />
                   <span>Audio & Speech Processing Confidentiality</span>
                 </div>
-                <p className="text-[#10221D]/70 font-medium leading-relaxed pl-6">
+                <p className="text-[#0B2E22]/70 font-medium leading-relaxed pl-6">
                   Vocal answers and camera feeds during mock interviews are processed transiently in memory for evaluation. Your audio is never used to train public machine learning models.
                 </p>
               </div>
 
-              <div className="p-3.5 bg-[#FAF8F0] rounded-xl border border-[#10221D]/15 space-y-1">
-                <div className="flex items-center space-x-2 text-[#10221D] font-bold">
-                  <FileText className="w-4 h-4 text-[#F47721]" />
+              <div className="p-3.5 bg-[#FAFAF7] rounded-xl border border-[#0B2E22]/15 space-y-1">
+                <div className="flex items-center space-x-2 text-[#0B2E22] font-bold">
+                  <FileText className="w-4 h-4 text-[#0B2E22]" />
                   <span>Resume Data Isolation</span>
                 </div>
-                <p className="text-[#10221D]/70 font-medium leading-relaxed pl-6">
+                <p className="text-[#0B2E22]/70 font-medium leading-relaxed pl-6">
                   Uploaded PDF/DOCX files remain private to your account and are analyzed strictly for interview customization and skill matching.
                 </p>
               </div>
@@ -1643,38 +1662,36 @@ export default function Profile() {
       </main>
 
       {/* ----------------- COLUMN 3: RIGHT SIDEBAR (col-span-3) ----------------- */}
-      <aside className="lg:col-span-3 space-y-6 lg:sticky lg:top-6 self-start">
+      <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-20 self-start">
 
             {/* 1. PROFILE COMPLETION CARD */}
-            <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 editorial-shadow-sm space-y-4">
+            <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <Zap className="w-4 h-4 text-[#F47721]" />
-                  <h3 className="font-serif-headline text-base font-black text-[#10221D]">
-                    Profile Completion
+                  <Zap className="w-4 h-4 text-[#0B2E22]" />
+                  <h3 className="text-base font-semibold text-[#0B2E22]">
+                    Profile completion
                   </h3>
                 </div>
-                <span className="text-xs font-black text-[#10221D] bg-[#FFC400] px-2 py-0.5 rounded-lg border border-[#10221D]">
+                <span className="text-xs font-semibold text-[#0B2E22] bg-[#C6F432] px-2.5 py-0.5 rounded-full">
                   {completionPercentage}%
                 </span>
               </div>
 
-              {/* Progress Bar */}
-              <div className="w-full h-3 bg-[#FAF8F0] rounded-full border border-[#10221D]/20 overflow-hidden p-0.5">
+              <div className="w-full h-2 bg-[#E8EDE9] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#10221D] rounded-full transition-all duration-700"
+                  className="h-full bg-[#0B2E22] rounded-full transition-all duration-700"
                   style={{ width: `${completionPercentage}%` }}
                 />
               </div>
 
-              {/* Checklist */}
-              <div className="space-y-2 pt-1 text-xs font-medium">
+              <div className="space-y-2 pt-1 text-xs">
                 {completionItems.map((item, idx) => (
                   <div key={idx} className="flex items-start space-x-2">
-                    <span className={item.completed ? 'text-emerald-700 font-bold' : 'text-[#10221D]/30'}>
+                    <span className={item.completed ? 'text-emerald-700 font-bold' : 'text-[#0B2E22]/30'}>
                       {item.completed ? '✓' : '○'}
                     </span>
-                    <span className={item.completed ? 'text-[#10221D] font-bold' : 'text-[#10221D]/60'}>
+                    <span className={item.completed ? 'text-[#0B2E22] font-medium' : 'text-[#0B2E22]/60'}>
                       {item.label}
                     </span>
                   </div>
@@ -1683,100 +1700,96 @@ export default function Profile() {
             </div>
 
             {/* 2. RESUME & DOCUMENTS CARD */}
-            <div className="bg-[#FDFBF3] border-2 border-[#10221D] rounded-2xl p-5 editorial-shadow-sm space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[#10221D]/10">
+            <div className="bg-white border border-[#0B2E22]/12 rounded-[20px] p-5 shadow-[0_6px_20px_rgba(11,46,34,0.04)] space-y-4">
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#0B2E22]/10">
                 <div className="flex items-center space-x-2">
-                  <FileText className="w-4 h-4 text-[#F47721]" />
-                  <h3 className="font-serif-headline text-base font-black text-[#10221D]">
-                    Active Resume
+                  <FileText className="w-4 h-4 text-[#0B2E22]" />
+                  <h3 className="text-base font-semibold text-[#0B2E22]">
+                    Active resume
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate('/resumes')}
-                  className="text-xs font-bold text-[#F47721] hover:underline"
+                  className="text-xs font-semibold text-[#0B2E22] underline decoration-[#C6F432] decoration-2 underline-offset-4 cursor-pointer"
                 >
                   Manage →
                 </button>
               </div>
 
               {loadingResumes ? (
-                <div className="py-6 text-center text-xs text-[#10221D]/60">Loading resume info...</div>
+                <div className="py-6 text-center text-xs text-[#0B2E22]/60">Loading resume info...</div>
               ) : activeResume ? (
                 <div className="space-y-3">
-                  <div className="p-3 bg-[#FAF8F0] rounded-xl border border-[#10221D]/15 space-y-2">
+                  <div className="p-3.5 bg-[#FAFAF7] rounded-2xl space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase text-[#F47721]">Document</span>
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">
-                        Active Profile
+                      <span className="text-xs font-medium text-[#0B2E22]/60">Document</span>
+                      <span className="text-[11px] font-semibold text-[#0B2E22] bg-[#C6F432]/40 px-2.5 py-0.5 rounded-full">
+                        Active
                       </span>
                     </div>
-                    <p className="font-bold text-xs text-[#10221D] truncate" title={activeResume.fileName}>
+                    <p className="font-semibold text-xs text-[#0B2E22] truncate" title={activeResume.fileName}>
                       {activeResume.fileName}
                     </p>
-                    <div className="flex items-center justify-between text-[11px] text-[#10221D]/60 pt-1 border-t border-[#10221D]/10">
-                      <span>ATS Compatibility:</span>
-                      <strong className="text-[#10221D] font-black">
+                    <div className="flex items-center justify-between text-xs text-[#0B2E22]/65 pt-1.5 border-t border-[#0B2E22]/10">
+                      <span>ATS score</span>
+                      <strong className="text-[#0B2E22]">
                         {activeResume.parsedData?.atsScore || 85}/100
                       </strong>
                     </div>
                   </div>
 
-                  {/* Detected Role notice */}
-                  <div className="p-3 bg-[#FAF8F0] rounded-xl border border-[#10221D]/15 text-[11px] space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[#10221D]/60">
-                      Resume Inferred Role:
+                  <div className="p-3.5 bg-[#FAFAF7] rounded-2xl text-xs space-y-1">
+                    <span className="text-xs font-medium text-[#0B2E22]/60">
+                      Detected role
                     </span>
-                    <p className="font-bold text-[#10221D]">
+                    <p className="font-semibold text-[#0B2E22]">
                       {activeResume.parsedData?.targetRole || 'Not detected'}
-                    </p>
-                    <p className="text-[10px] text-[#10221D]/60 font-medium">
-                      Kept separate from your customized career goal.
                     </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => navigate('/resumes')}
-                    className="w-full py-2 bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center space-x-1 cursor-pointer"
+                    className="w-full min-h-[42px] py-2 bg-[#0B2E22] hover:bg-black text-white rounded-full text-xs font-semibold transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
                   >
                     <span>Open Resume Studio</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#FFC400]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#C6F432]" />
                   </button>
                 </div>
               ) : (
-                <div className="p-4 bg-[#FAF8F0] rounded-xl border border-[#10221D]/15 text-center space-y-2">
-                  <FileText className="w-6 h-6 text-[#10221D]/40 mx-auto" />
-                  <p className="text-xs font-bold text-[#10221D]">No Resume Uploaded</p>
-                  <p className="text-[11px] text-[#10221D]/60">
-                    Upload your resume to calculate your ATS score and unlock automatic skill suggestions.
+                <div className="p-4 bg-[#FAFAF7] rounded-2xl text-center space-y-2">
+                  <FileText className="w-6 h-6 text-[#0B2E22]/40 mx-auto" />
+                  <p className="text-xs font-semibold text-[#0B2E22]">No resume uploaded</p>
+                  <p className="text-xs text-[#0B2E22]/60">
+                    Upload your resume to calculate your ATS score and extract skills.
                   </p>
                   <button
                     type="button"
                     onClick={() => navigate('/resumes')}
-                    className="px-3 py-1.5 bg-[#FFC400] text-[#10221D] rounded-xl text-xs font-black border border-[#10221D] cursor-pointer"
+                    className="px-4 py-2 bg-[#C6F432] text-[#0B2E22] rounded-full text-xs font-semibold cursor-pointer"
                   >
-                    Upload Resume
+                    Upload resume
                   </button>
                 </div>
               )}
             </div>
 
             {/* 3. SUBSCRIPTION & MEMBERSHIP */}
-            <div className="bg-[#FAF8F0] border-2 border-[#10221D] rounded-2xl p-5 editorial-shadow-sm space-y-3">
-              <div className="flex items-center space-x-2 text-xs font-black uppercase tracking-wider text-[#10221D]">
-                <CreditCard className="w-4 h-4 text-[#F47721]" />
-                <span>PrepPilot Membership</span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-[#10221D]/15 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-black text-sm text-[#10221D]">PrepPilot Pro</span>
-                  <span className="bg-[#FFC400] text-[#10221D] px-2 py-0.5 rounded text-[10px] font-black uppercase">
-                    Active
-                  </span>
+            <div className="bg-[#0B2E22] text-white rounded-[20px] p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2 text-xs font-medium text-white/75">
+                  <CreditCard className="w-4 h-4 text-[#C6F432]" />
+                  <span>Plan</span>
                 </div>
-                <p className="text-[11px] text-[#10221D]/70 font-medium">
-                  Unlimited AI mock interview sessions, ATS resume parsing, and campus placement drives.
+                <span className="bg-[#C6F432] text-[#0B2E22] px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
+                  Active
+                </span>
+              </div>
+              <div>
+                <span className="font-semibold text-base text-white block">PrepPilot Pro</span>
+                <p className="text-xs text-white/70 mt-1 leading-relaxed">
+                  Unlimited AI mock interviews, ATS resume scoring, and campus placement drives.
                 </p>
               </div>
             </div>
@@ -1790,7 +1803,7 @@ export default function Profile() {
       {/* ================= MODAL: DELETE ACCOUNT CONFIRMATION ================= */}
       {deleteModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-[#FDFBF3] border-3 border-rose-700 rounded-3xl p-6 sm:p-7 max-w-md w-full space-y-4 shadow-2xl">
+          <div className="bg-white border-3 border-rose-700 rounded-3xl p-6 sm:p-7 max-w-md w-full space-y-4 shadow-2xl">
             <div className="flex items-center space-x-3 text-rose-800">
               <div className="p-2 rounded-xl bg-rose-100 text-rose-700">
                 <AlertCircle className="w-6 h-6" />
@@ -1800,7 +1813,7 @@ export default function Profile() {
               </h3>
             </div>
 
-            <p className="text-xs text-[#10221D]/80 font-medium leading-relaxed">
+            <p className="text-xs text-[#0B2E22]/80 font-medium leading-relaxed">
               Are you sure you want to permanently delete your PrepPilot account? All resume records, application milestones, and mock interview transcripts will be deleted.
             </p>
 
@@ -1812,7 +1825,7 @@ export default function Profile() {
             )}
 
             <div>
-              <label className="block text-[11px] font-bold text-[#10221D]/70 mb-1">
+              <label className="block text-[11px] font-bold text-[#0B2E22]/70 mb-1">
                 Enter your password to confirm
               </label>
               <input
@@ -1820,11 +1833,11 @@ export default function Profile() {
                 placeholder="Your current password"
                 value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-rose-300 bg-white text-xs font-bold text-[#10221D] focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-rose-300 bg-white text-xs font-bold text-[#0B2E22] focus:outline-hidden"
               />
             </div>
 
-            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[#10221D]/10">
+            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[#0B2E22]/10">
               <button
                 type="button"
                 onClick={() => {
@@ -1832,7 +1845,7 @@ export default function Profile() {
                   setDeleteError('');
                   setDeletePassword('');
                 }}
-                className="px-4 py-2 rounded-xl border border-[#10221D]/20 text-xs font-bold text-[#10221D] hover:bg-[#FAF8F0]"
+                className="px-4 py-2 rounded-xl border border-[#0B2E22]/20 text-xs font-bold text-[#0B2E22] hover:bg-[#FAFAF7]"
               >
                 Cancel
               </button>

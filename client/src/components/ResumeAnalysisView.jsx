@@ -14,10 +14,10 @@ import {
 export default function ResumeAnalysisView({ resume }) {
   if (!resume || !resume.parsedData) {
     return (
-      <div className="bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-8 text-center space-y-3">
-        <FileText className="w-10 h-10 text-[#0F1E1B]/40 mx-auto" />
-        <h3 className="text-base font-bold font-serif-headline text-[#0F1E1B]">No Uploaded Resume Analyzed</h3>
-        <p className="text-xs text-[#0F1E1B]/70 max-w-md mx-auto">
+      <div className="bg-white border border-[#0B2E22]/15 rounded-2xl p-8 text-center space-y-3">
+        <FileText className="w-10 h-10 text-[#0B2E22]/40 mx-auto" />
+        <h3 className="text-base font-bold font-serif-headline text-[#0B2E22]">No Uploaded Resume Analyzed</h3>
+        <p className="text-xs text-[#0B2E22]/70 max-w-md mx-auto">
           Upload your resume in PDF/DOCX format under <strong>My Resumes</strong> to generate instant ATS score breakdown, strengths, and targeted skill recommendations.
         </p>
       </div>
@@ -53,49 +53,49 @@ export default function ResumeAnalysisView({ resume }) {
     <div className="space-y-6">
       
       {/* ATS Score & Overview Banner */}
-      <div className="bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
+      <div className="bg-white border border-[#0B2E22]/15 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
         
         <div className="space-y-2 text-center md:text-left w-full md:w-auto">
-          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-[#F5D90A] text-[#0F1E1B] border border-[#0F1E1B] text-xs font-black max-w-full truncate">
+          <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-[#C6F432] text-[#0B2E22] border border-[#0B2E22] text-xs font-black max-w-full truncate">
             <Target className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">Target Role: {displayRole}</span>
           </div>
-          <h2 className="text-lg sm:text-2xl font-black font-serif-headline text-[#0F1E1B] leading-snug">
+          <h2 className="text-lg sm:text-2xl font-black font-serif-headline text-[#0B2E22] leading-snug">
             ATS Resume Optimization Analysis
           </h2>
-          <p className="text-xs text-[#0F1E1B]/80 max-w-xl leading-relaxed">
+          <p className="text-xs text-[#0B2E22]/80 max-w-xl leading-relaxed">
             {summary || 'Analyzed resume profile highlighting ATS keyword compatibility, experience density, and skill alignment.'}
           </p>
 
           {atsBreakdown && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-[10px] font-bold">
-              <div className="bg-[#F5F2E6] border border-[#0F1E1B]/15 px-2 py-1 rounded-lg">
-                <span className="text-[#0F1E1B]/60 block font-medium">Keywords</span>
-                <span className="text-[#0F1E1B] font-black">{atsBreakdown.keywordDepth ?? 18}/25</span>
+              <div className="bg-[#FAFAF7] border border-[#0B2E22]/15 px-2 py-1 rounded-lg">
+                <span className="text-[#0B2E22]/60 block font-medium">Keywords</span>
+                <span className="text-[#0B2E22] font-black">{atsBreakdown.keywordDepth ?? 18}/25</span>
               </div>
-              <div className="bg-[#F5F2E6] border border-[#0F1E1B]/15 px-2 py-1 rounded-lg">
-                <span className="text-[#0F1E1B]/60 block font-medium">Impact & Metrics</span>
-                <span className="text-[#0F1E1B] font-black">{atsBreakdown.quantifiableImpact ?? 16}/25</span>
+              <div className="bg-[#FAFAF7] border border-[#0B2E22]/15 px-2 py-1 rounded-lg">
+                <span className="text-[#0B2E22]/60 block font-medium">Impact & Metrics</span>
+                <span className="text-[#0B2E22] font-black">{atsBreakdown.quantifiableImpact ?? 16}/25</span>
               </div>
-              <div className="bg-[#F5F2E6] border border-[#0F1E1B]/15 px-2 py-1 rounded-lg">
-                <span className="text-[#0F1E1B]/60 block font-medium">Structure</span>
-                <span className="text-[#0F1E1B] font-black">{atsBreakdown.formattingStructure ?? 18}/25</span>
+              <div className="bg-[#FAFAF7] border border-[#0B2E22]/15 px-2 py-1 rounded-lg">
+                <span className="text-[#0B2E22]/60 block font-medium">Structure</span>
+                <span className="text-[#0B2E22] font-black">{atsBreakdown.formattingStructure ?? 18}/25</span>
               </div>
-              <div className="bg-[#F5F2E6] border border-[#0F1E1B]/15 px-2 py-1 rounded-lg">
-                <span className="text-[#0F1E1B]/60 block font-medium">Role Fit</span>
-                <span className="text-[#0F1E1B] font-black">{atsBreakdown.roleAlignment ?? 18}/25</span>
+              <div className="bg-[#FAFAF7] border border-[#0B2E22]/15 px-2 py-1 rounded-lg">
+                <span className="text-[#0B2E22]/60 block font-medium">Role Fit</span>
+                <span className="text-[#0B2E22] font-black">{atsBreakdown.roleAlignment ?? 18}/25</span>
               </div>
             </div>
           )}
         </div>
 
         {/* ATS Score Gauge Badge */}
-        <div className="bg-[#F5F2E6] border-2 border-[#0F1E1B] rounded-2xl p-4 sm:p-5 text-center w-full md:w-auto min-w-[150px] shadow-xs shrink-0">
-          <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#C1440E]">
+        <div className="bg-[#FAFAF7] border border-[#0B2E22]/15 rounded-2xl p-4 sm:p-5 text-center w-full md:w-auto min-w-[150px] shadow-xs shrink-0">
+          <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#0B2E22]">
             ATS Score
           </span>
-          <div className="text-3xl sm:text-4xl font-black font-serif-headline text-[#0F1E1B] my-1">
-            {atsScore}<span className="text-base text-[#0F1E1B]/60 font-bold">/100</span>
+          <div className="text-3xl sm:text-4xl font-black font-serif-headline text-[#0B2E22] my-1">
+            {atsScore}<span className="text-base text-[#0B2E22]/60 font-bold">/100</span>
           </div>
           <span className="text-[9px] sm:text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 border border-emerald-500/30 inline-block">
             {atsScore >= 80 ? 'Excellent Match' : atsScore >= 65 ? 'Good Quality' : 'Needs Optimization'}
@@ -108,7 +108,7 @@ export default function ResumeAnalysisView({ resume }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         
         {/* Resume Strengths */}
-        <div className="bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-5 space-y-3">
+        <div className="bg-white border border-[#0B2E22]/15 rounded-2xl p-5 space-y-3">
           <div className="flex items-center space-x-2 text-emerald-800">
             <CheckCircle2 className="w-5 h-5 text-emerald-700" />
             <h3 className="text-base font-bold font-serif-headline">Key Strengths</h3>
@@ -122,7 +122,7 @@ export default function ResumeAnalysisView({ resume }) {
                   'Solid education credentials matching industry benchmarks.',
                 ]
             ).map((str, idx) => (
-              <li key={idx} className="flex items-start space-x-2 text-xs font-bold text-[#0F1E1B]">
+              <li key={idx} className="flex items-start space-x-2 text-xs font-bold text-[#0B2E22]">
                 <span className="text-emerald-700 font-bold">✓</span>
                 <span>{str}</span>
               </li>
@@ -131,9 +131,9 @@ export default function ResumeAnalysisView({ resume }) {
         </div>
 
         {/* Resume Weaknesses & Recommendations */}
-        <div className="bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-5 space-y-3">
-          <div className="flex items-center space-x-2 text-[#C1440E]">
-            <AlertTriangle className="w-5 h-5 text-[#C1440E]" />
+        <div className="bg-white border border-[#0B2E22]/15 rounded-2xl p-5 space-y-3">
+          <div className="flex items-center space-x-2 text-[#0B2E22]">
+            <AlertTriangle className="w-5 h-5 text-[#0B2E22]" />
             <h3 className="text-base font-bold font-serif-headline">Areas for ATS Improvement</h3>
           </div>
           <ul className="space-y-2">
@@ -145,8 +145,8 @@ export default function ResumeAnalysisView({ resume }) {
                   'Ensure standard section headers for ATS parser readability.',
                 ]
             ).map((wk, idx) => (
-              <li key={idx} className="flex items-start space-x-2 text-xs font-bold text-[#0F1E1B]">
-                <span className="text-[#C1440E] font-bold">•</span>
+              <li key={idx} className="flex items-start space-x-2 text-xs font-bold text-[#0B2E22]">
+                <span className="text-[#0B2E22] font-bold">•</span>
                 <span>{wk}</span>
               </li>
             ))}
@@ -159,16 +159,16 @@ export default function ResumeAnalysisView({ resume }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         
         {/* Extracted Skills */}
-        <div className="bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-5 space-y-3">
+        <div className="bg-white border border-[#0B2E22]/15 rounded-2xl p-5 space-y-3">
           <div className="flex items-center space-x-2">
-            <Sparkles className="w-5 h-5 text-[#F5D90A]" />
-            <h3 className="text-base font-bold font-serif-headline text-[#0F1E1B]">
+            <Sparkles className="w-5 h-5 text-[#C6F432]" />
+            <h3 className="text-base font-bold font-serif-headline text-[#0B2E22]">
               Extracted Skills ({skills.length})
             </h3>
           </div>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {skills.map((sk, i) => (
-              <span key={i} className="px-2.5 py-1 rounded-xl bg-[#F5F2E6] border border-[#0F1E1B]/20 text-xs font-bold text-[#0F1E1B]">
+              <span key={i} className="px-2.5 py-1 rounded-xl bg-[#FAFAF7] border border-[#0B2E22]/20 text-xs font-bold text-[#0B2E22]">
                 {sk}
               </span>
             ))}
@@ -176,26 +176,26 @@ export default function ResumeAnalysisView({ resume }) {
         </div>
 
         {/* Work Experience Summary */}
-        <div className="bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-5 space-y-3">
+        <div className="bg-white border border-[#0B2E22]/15 rounded-2xl p-5 space-y-3">
           <div className="flex items-center space-x-2">
-            <Briefcase className="w-5 h-5 text-[#0F1E1B]" />
-            <h3 className="text-base font-bold font-serif-headline text-[#0F1E1B]">
+            <Briefcase className="w-5 h-5 text-[#0B2E22]" />
+            <h3 className="text-base font-bold font-serif-headline text-[#0B2E22]">
               Work Experience
             </h3>
           </div>
           <div className="space-y-3 pt-1">
             {experience.length > 0 ? (
               experience.map((exp, idx) => (
-                <div key={idx} className="border-l-2 border-[#C1440E] pl-3 py-0.5 space-y-1">
+                <div key={idx} className="border-l-2 border-[#0B2E22] pl-3 py-0.5 space-y-1">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-black text-[#0F1E1B]">{exp.title || 'Software Engineer'}</h4>
-                    <span className="text-[10px] font-bold text-[#0F1E1B]/60">{exp.duration || '2022 - Present'}</span>
+                    <h4 className="text-xs font-black text-[#0B2E22]">{exp.title || 'Software Engineer'}</h4>
+                    <span className="text-[10px] font-bold text-[#0B2E22]/60">{exp.duration || '2022 - Present'}</span>
                   </div>
-                  <p className="text-[11px] font-bold text-[#C1440E]">{exp.company || 'Tech Company'}</p>
+                  <p className="text-[11px] font-bold text-[#0B2E22]">{exp.company || 'Tech Company'}</p>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-[#0F1E1B]/70 italic">No structured work experience parsed.</p>
+              <p className="text-xs text-[#0B2E22]/70 italic">No structured work experience parsed.</p>
             )}
           </div>
         </div>

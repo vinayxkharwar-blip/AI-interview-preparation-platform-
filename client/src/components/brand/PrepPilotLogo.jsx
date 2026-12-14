@@ -3,23 +3,16 @@ import PrepPilotIcon from './PrepPilotIcon';
 
 /**
  * PrepPilotLogo Component
- * Horizontal logo combining the P-shaped rocket symbol + bold wordmark + optional tagline.
- * 
- * Palette:
- * - Deep Forest Green: #10221D
- * - Golden Yellow: #FFC400
- * - Warm Orange: #F47721
- * - Cream: #FAF8F0
+ * Editorial PrepPilot wordmark + lime/forest icon mark.
  */
 export default function PrepPilotLogo({
-  variant = 'light', // 'light' (on cream/white), 'dark' (on forest-green/dark), 'icon-only'
-  size = 'sm', // 'sm' (navbar), 'md' (cards), 'lg' (hero/footer), 'xl'
+  variant = 'light', // 'light' (on light bg), 'dark' (on forest-green bg), 'icon-only'
+  size = 'sm', // 'sm' | 'md' | 'lg' | 'xl'
   showTagline = false,
   iconVariant,
   className = '',
   starPulse = false,
 }) {
-  // Sizing maps
   const iconSizeMap = {
     sm: 34,
     md: 42,
@@ -28,23 +21,21 @@ export default function PrepPilotLogo({
   };
 
   const textClassMap = {
-    sm: 'text-lg xs:text-xl sm:text-2xl',
+    sm: 'text-[22px] sm:text-[26px]',
     md: 'text-2xl sm:text-3xl',
     lg: 'text-3xl sm:text-4xl',
     xl: 'text-4xl sm:text-5xl',
   };
 
   const taglineClassMap = {
-    sm: 'text-[9px] tracking-wider',
-    md: 'text-[11px] tracking-widest',
-    lg: 'text-xs tracking-widest',
-    xl: 'text-sm tracking-widest',
+    sm: 'text-[10px]',
+    md: 'text-[11px]',
+    lg: 'text-xs',
+    xl: 'text-sm',
   };
 
   const iconPx = iconSizeMap[size] || 34;
   const isDarkBg = variant === 'dark';
-
-  // Resolved icon style
   const resolvedIconVariant = iconVariant || (isDarkBg ? 'badge-cream' : 'badge');
 
   if (variant === 'icon-only') {
@@ -58,12 +49,11 @@ export default function PrepPilotLogo({
     );
   }
 
-  const prepPilotTextColor = isDarkBg ? 'text-[#FAF8F0]' : 'text-[#10221D]';
-  const tagTextColor = isDarkBg ? 'text-[#FAF8F0]/70' : 'text-[#10221D]/70';
+  const prepPilotTextColor = isDarkBg ? 'text-white' : 'text-[#0B2E22]';
+  const accentTextColor = isDarkBg ? 'text-[#C6F432]' : 'text-[#0B2E22]/55';
 
   return (
-    <div className={`inline-flex items-center space-x-2.5 sm:space-x-3 select-none ${className}`}>
-      {/* P-Shaped Rocket Icon */}
+    <div className={`inline-flex items-center space-x-2.5 select-none ${className}`}>
       <PrepPilotIcon
         size={iconPx}
         variant={resolvedIconVariant}
@@ -71,16 +61,21 @@ export default function PrepPilotLogo({
         className="group-hover:scale-105 transition-transform shrink-0"
       />
 
-      {/* Typography Wordmark */}
-      <div className="flex flex-col leading-tight">
-        <div className={`font-serif-headline font-black tracking-tight ${textClassMap[size] || 'text-2xl'} flex items-center`}>
+      <div className="flex flex-col leading-none">
+        <div
+          className={`font-serif-headline font-normal tracking-tight ${textClassMap[size] || 'text-2xl'} flex items-baseline`}
+        >
           <span className={prepPilotTextColor}>PrepPilot</span>
-          <span className="text-[#F47721] ml-1">AI</span>
+          <span className={`${accentTextColor} text-[0.65em] font-sans font-semibold ml-1`}>AI</span>
         </div>
 
         {showTagline && (
-          <span className={`font-sans font-bold uppercase ${taglineClassMap[size]} text-[#FFC400] mt-0.5`}>
-            Prepare. Practice. Get Hired.
+          <span
+            className={`font-sans font-medium ${taglineClassMap[size]} ${
+              isDarkBg ? 'text-[#C6F432]' : 'text-[#0B2E22]/65'
+            } mt-1`}
+          >
+            Practice. Get feedback. Get hired.
           </span>
         )}
       </div>

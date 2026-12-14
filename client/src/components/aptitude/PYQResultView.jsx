@@ -36,25 +36,25 @@ export const PYQResultView = ({
   const negativePenalty = (result.totalIncorrect * (result.negativeMarking || 0)).toFixed(2);
 
   return (
-    <div className="bg-[#FDFBF3] rounded-3xl border-2 border-[#0F1E1B] editorial-shadow-lg p-6 sm:p-10 max-w-5xl mx-auto my-6 animate-fadeIn">
+    <div className="bg-white rounded-3xl border border-[#0B2E22]/15 editorial-shadow-lg p-6 sm:p-10 max-w-5xl mx-auto my-6 animate-fadeIn">
       {/* Top Banner */}
-      <div className="flex flex-wrap items-center justify-between border-b-2 border-[#0F1E1B]/15 pb-6 gap-4">
+      <div className="flex flex-wrap items-center justify-between border-b-2 border-[#0B2E22]/15 pb-6 gap-4">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="bg-[#0F1E1B] text-[#FDFBF3] px-2.5 py-0.5 rounded-md text-xs font-black uppercase tracking-wider">
+            <span className="bg-[#0B2E22] text-white px-2.5 py-0.5 rounded-md text-xs font-black uppercase tracking-wider">
               {result.company || 'Placement Test'}
             </span>
             {result.examYear && (
-              <span className="bg-[#F5D90A] text-[#0F1E1B] px-2 py-0.5 rounded text-[10px] font-black">
+              <span className="bg-[#C6F432] text-[#0B2E22] px-2 py-0.5 rounded text-[10px] font-black">
                 {result.examYear} Paper
               </span>
             )}
-            <span className="text-xs font-bold text-[#0F1E1B]/60">Verified PYQ Assessment Report</span>
+            <span className="text-xs font-bold text-[#0B2E22]/60">Verified PYQ Assessment Report</span>
           </div>
-          <h2 className="font-serif-headline text-3xl font-black text-[#0F1E1B] mt-1.5">
+          <h2 className="font-serif-headline text-3xl font-black text-[#0B2E22] mt-1.5">
             {result.examName || `${result.company} Placement Assessment`} Scorecard
           </h2>
-          <p className="text-xs sm:text-sm text-[#0F1E1B]/70 mt-0.5">
+          <p className="text-xs sm:text-sm text-[#0B2E22]/70 mt-0.5">
             {result.topic} • {result.difficulty} Level • Negative Marking: -{result.negativeMarking} per error
           </p>
         </div>
@@ -62,14 +62,14 @@ export const PYQResultView = ({
         <div className="flex items-center space-x-2.5">
           <button
             onClick={onRetake}
-            className="flex items-center space-x-1.5 bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] px-4 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all"
+            className="flex items-center space-x-1.5 bg-white hover:bg-[#FAFAF7] text-[#0B2E22] px-4 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#C1440E]" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#0B2E22]" />
             <span>Retake Test</span>
           </button>
           <button
             onClick={onBackToSelector}
-            className="bg-[#0F1E1B] text-[#FDFBF3] hover:bg-[#1A332E] px-4 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all"
+            className="bg-[#0B2E22] text-white hover:bg-[#0B2E22] px-4 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all"
           >
             Back to Companies
           </button>
@@ -82,7 +82,7 @@ export const PYQResultView = ({
                   onBackToSelector();
                 }
               }}
-              className="bg-[#F47721] hover:bg-[#e06714] text-white px-4 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm flex items-center space-x-1.5 transition-all"
+              className="bg-[#0B2E22] hover:bg-[#0B2E22] text-white px-4 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm flex items-center space-x-1.5 transition-all"
             >
               <span>Round 2 Unlocked →</span>
             </button>
@@ -92,7 +92,7 @@ export const PYQResultView = ({
 
       {/* Main Score & Cutoff Banner */}
       <div
-        className={`my-8 p-6 sm:p-8 rounded-3xl border-2 border-[#0F1E1B] editorial-shadow flex flex-col md:flex-row items-center justify-between gap-6 ${
+        className={`my-8 p-6 sm:p-8 rounded-3xl border border-[#0B2E22]/15 editorial-shadow flex flex-col md:flex-row items-center justify-between gap-6 ${
           result.passed
             ? 'bg-emerald-50 text-emerald-950'
             : 'bg-rose-50 text-rose-950'
@@ -126,12 +126,12 @@ export const PYQResultView = ({
         </div>
 
         {/* Score Tile */}
-        <div className="bg-[#FDFBF3] text-[#0F1E1B] p-5 rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-sm text-center shrink-0 min-w-[170px]">
-          <div className="text-4xl sm:text-5xl font-black font-serif-headline text-[#C1440E]">
+        <div className="bg-white text-[#0B2E22] p-5 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm text-center shrink-0 min-w-[170px]">
+          <div className="text-4xl sm:text-5xl font-black font-serif-headline text-[#0B2E22]">
             {result.rawScore}
-            <span className="text-xl text-[#0F1E1B]/60 font-sans">/{result.maxScore}</span>
+            <span className="text-xl text-[#0B2E22]/60 font-sans">/{result.maxScore}</span>
           </div>
-          <div className="text-xs font-black uppercase tracking-wider text-[#0F1E1B]/80 mt-1">
+          <div className="text-xs font-black uppercase tracking-wider text-[#0B2E22]/80 mt-1">
             Accuracy: {result.percentage}%
           </div>
         </div>
@@ -139,17 +139,17 @@ export const PYQResultView = ({
 
       {/* Primary KPI Metrics Tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
-        <div className="bg-white p-4 rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-sm">
+        <div className="bg-white p-4 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm">
           <div className="text-[10px] font-black uppercase text-emerald-800">Correct Answers</div>
-          <div className="text-2xl sm:text-3xl font-black font-serif-headline text-[#0F1E1B] mt-1">
-            {result.totalCorrect} <span className="text-xs font-normal text-[#0F1E1B]/60">/ {result.totalQuestions}</span>
+          <div className="text-2xl sm:text-3xl font-black font-serif-headline text-[#0B2E22] mt-1">
+            {result.totalCorrect} <span className="text-xs font-normal text-[#0B2E22]/60">/ {result.totalQuestions}</span>
           </div>
           <span className="text-[10px] font-bold text-emerald-700">+{result.totalCorrect} Marks</span>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-sm">
+        <div className="bg-white p-4 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm">
           <div className="text-[10px] font-black uppercase text-rose-800">Incorrect Answers</div>
-          <div className="text-2xl sm:text-3xl font-black font-serif-headline text-[#0F1E1B] mt-1">
+          <div className="text-2xl sm:text-3xl font-black font-serif-headline text-[#0B2E22] mt-1">
             {result.totalIncorrect}
           </div>
           <span className="text-[10px] font-bold text-rose-700">
@@ -157,29 +157,29 @@ export const PYQResultView = ({
           </span>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-sm">
+        <div className="bg-white p-4 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm">
           <div className="text-[10px] font-black uppercase text-neutral-600">Unanswered</div>
-          <div className="text-2xl sm:text-3xl font-black font-serif-headline text-[#0F1E1B] mt-1">
+          <div className="text-2xl sm:text-3xl font-black font-serif-headline text-[#0B2E22] mt-1">
             {result.totalUnanswered}
           </div>
           <span className="text-[10px] font-bold text-neutral-500">0 Marks deducted</span>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-sm">
-          <div className="text-[10px] font-black uppercase text-[#C1440E]">Time Spent</div>
-          <div className="text-2xl sm:text-3xl font-black font-serif-headline text-[#0F1E1B] mt-1">
+        <div className="bg-white p-4 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm">
+          <div className="text-[10px] font-black uppercase text-[#0B2E22]">Time Spent</div>
+          <div className="text-2xl sm:text-3xl font-black font-serif-headline text-[#0B2E22] mt-1">
             {Math.floor(result.timeSpentSeconds / 60)}m {result.timeSpentSeconds % 60}s
           </div>
-          <span className="text-[10px] font-bold text-[#0F1E1B]/60">Pacing Speed</span>
+          <span className="text-[10px] font-bold text-[#0B2E22]/60">Pacing Speed</span>
         </div>
       </div>
 
       {/* Topic-Wise Breakdown & Weak Topics */}
       <div className="my-8 grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Topic performance meters */}
-        <div className="bg-[#F5F2E6] p-6 rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-sm space-y-4">
-          <h4 className="font-serif-headline text-lg font-black text-[#0F1E1B] flex items-center space-x-2">
-            <TrendingUp className="w-4 h-4 text-[#C1440E]" />
+        <div className="bg-[#FAFAF7] p-6 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm space-y-4">
+          <h4 className="font-serif-headline text-lg font-black text-[#0B2E22] flex items-center space-x-2">
+            <TrendingUp className="w-4 h-4 text-[#0B2E22]" />
             <span>Topic-Wise Accuracy Breakdown</span>
           </h4>
 
@@ -187,12 +187,12 @@ export const PYQResultView = ({
             {result.topicBreakdown?.map((tb, idx) => (
               <div key={idx} className="space-y-1">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#0F1E1B]">{tb.topic}</span>
+                  <span className="text-[#0B2E22]">{tb.topic}</span>
                   <span className={tb.accuracy >= 60 ? 'text-emerald-800' : 'text-rose-800'}>
                     {tb.correct}/{tb.total} ({tb.accuracy}%)
                   </span>
                 </div>
-                <div className="w-full bg-[#0F1E1B]/10 rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-[#0B2E22]/10 rounded-full h-2 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       tb.accuracy >= 60 ? 'bg-emerald-600' : 'bg-rose-600'
@@ -206,9 +206,9 @@ export const PYQResultView = ({
         </div>
 
         {/* Actionable Recommendations & Weak Topics */}
-        <div className="bg-[#F5F2E6] p-6 rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-sm space-y-3">
-          <h4 className="font-serif-headline text-lg font-black text-[#0F1E1B] flex items-center space-x-2">
-            <Brain className="w-4 h-4 text-[#C1440E]" />
+        <div className="bg-[#FAFAF7] p-6 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm space-y-3">
+          <h4 className="font-serif-headline text-lg font-black text-[#0B2E22] flex items-center space-x-2">
+            <Brain className="w-4 h-4 text-[#0B2E22]" />
             <span>Personalized Practice Action Items</span>
           </h4>
 
@@ -218,7 +218,7 @@ export const PYQResultView = ({
             </div>
           )}
 
-          <ul className="space-y-2 text-xs text-[#0F1E1B]/80 list-disc list-inside leading-relaxed">
+          <ul className="space-y-2 text-xs text-[#0B2E22]/80 list-disc list-inside leading-relaxed">
             {result.recommendations?.map((rec, idx) => (
               <li key={idx}>{rec}</li>
             ))}
@@ -228,9 +228,9 @@ export const PYQResultView = ({
 
       {/* Detailed Solutions & Step-by-Step Explanations */}
       <div className="my-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#0F1E1B]/15 pb-4">
-          <h4 className="font-serif-headline text-2xl font-black text-[#0F1E1B] flex items-center space-x-2">
-            <BookOpen className="w-5 h-5 text-[#C1440E]" />
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#0B2E22]/15 pb-4">
+          <h4 className="font-serif-headline text-2xl font-black text-[#0B2E22] flex items-center space-x-2">
+            <BookOpen className="w-5 h-5 text-[#0B2E22]" />
             <span>Question Solutions & Step-by-Step Explanations</span>
           </h4>
 
@@ -242,8 +242,8 @@ export const PYQResultView = ({
                 onClick={() => setFilterSection(f)}
                 className={`px-3 py-1 rounded-lg capitalize border transition-all ${
                   filterSection === f
-                    ? 'bg-[#0F1E1B] text-[#FDFBF3] border-[#0F1E1B]'
-                    : 'bg-white text-[#0F1E1B]/70 border-neutral-300 hover:border-[#0F1E1B]'
+                    ? 'bg-[#0B2E22] text-white border-[#0B2E22]'
+                    : 'bg-white text-[#0B2E22]/70 border-neutral-300 hover:border-[#0B2E22]'
                 }`}
               >
                 {f}
@@ -271,14 +271,14 @@ export const PYQResultView = ({
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex items-center space-x-2">
-                    <span className="w-6 h-6 rounded-md bg-[#0F1E1B] text-[#FDFBF3] text-xs font-bold flex items-center justify-center">
+                    <span className="w-6 h-6 rounded-md bg-[#0B2E22] text-white text-xs font-bold flex items-center justify-center">
                       Q{idx + 1}
                     </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#F5D90A]/40 text-[#0F1E1B]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#C6F432]/40 text-[#0B2E22]">
                       {q.topic}
                     </span>
                     {q.subtopic && (
-                      <span className="text-[11px] font-semibold text-[#0F1E1B]/60">
+                      <span className="text-[11px] font-semibold text-[#0B2E22]/60">
                         • {q.subtopic}
                       </span>
                     )}
@@ -313,7 +313,7 @@ export const PYQResultView = ({
                 </div>
 
                 {/* Question */}
-                <p className="font-bold text-sm sm:text-base text-[#0F1E1B] leading-relaxed my-3">
+                <p className="font-bold text-sm sm:text-base text-[#0B2E22] leading-relaxed my-3">
                   {q.questionText}
                 </p>
 
@@ -331,7 +331,7 @@ export const PYQResultView = ({
                             ? 'bg-emerald-100 border-emerald-600 text-emerald-950 font-bold'
                             : isUserChoice && !isOptionCorrect
                             ? 'bg-rose-100 border-rose-500 text-rose-950 line-through font-bold'
-                            : 'bg-white border-neutral-200 text-[#0F1E1B]/70'
+                            : 'bg-white border-neutral-200 text-[#0B2E22]/70'
                         }`}
                       >
                         <span>{opt}</span>
@@ -352,8 +352,8 @@ export const PYQResultView = ({
 
                 {/* Step-by-Step Mathematical / Logical Explanation */}
                 {q.explanation && (
-                  <div className="mt-3 p-3.5 rounded-xl bg-[#FDFBF3] border border-[#0F1E1B]/15 text-xs text-[#0F1E1B] space-y-1">
-                    <span className="font-black text-[#C1440E] uppercase text-[11px] block">
+                  <div className="mt-3 p-3.5 rounded-xl bg-white border border-[#0B2E22]/15 text-xs text-[#0B2E22] space-y-1">
+                    <span className="font-black text-[#0B2E22] uppercase text-[11px] block">
                       Detailed Mathematical / Logical Solution:
                     </span>
                     <p className="leading-relaxed">{q.explanation}</p>
@@ -362,14 +362,14 @@ export const PYQResultView = ({
 
                 {/* Source Attribution */}
                 {q.sourceTitle && (
-                  <div className="mt-2 text-[10px] font-bold text-[#0F1E1B]/50 flex items-center space-x-1.5">
+                  <div className="mt-2 text-[10px] font-bold text-[#0B2E22]/50 flex items-center space-x-1.5">
                     <span>Source: {q.sourceTitle}</span>
                     {q.sourceUrl && (
                       <a
                         href={q.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#C1440E] hover:underline flex items-center space-x-0.5"
+                        className="text-[#0B2E22] hover:underline flex items-center space-x-0.5"
                       >
                         <span>[Reference Link]</span>
                         <ExternalLink className="w-2.5 h-2.5" />

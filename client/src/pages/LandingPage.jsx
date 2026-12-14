@@ -1,714 +1,1551 @@
-import React, { useState } from 'react';
+// Breakpoints used in this file:
+// - Mobile: < 640px (default base styles, edge-to-edge white, single-column/snap layouts)
+// - Tablet: 640px - 1024px (sm: >= 640px, md: >= 768px; 2-col grids, padded frame)
+// - Desktop: > 1024px (lg: >= 1024px; 3-card hero showcase, 4-col grid, desktop nav)
+
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Sparkles,
-  Mic,
-  FileText,
-  Award,
-  TrendingUp,
-  Play,
-  CheckCircle2,
+  ArrowLeft,
   ArrowRight,
-  Plus,
-  Minus,
-  Star,
-  Zap,
+  BarChart3,
+  CalendarClock,
   Check,
-  Globe,
-  Twitter,
+  ChevronDown,
+  FileText,
   Github,
   Linkedin,
+  Lock,
   Mail,
+  Menu,
+  MessageSquareText,
+  Mic,
+  Search,
+  Sparkles,
+  Twitter,
+  Video,
   X,
-  Volume2,
-  Users,
-  Briefcase
 } from 'lucide-react';
-import PrepPilotLogo from '../components/brand/PrepPilotLogo';
+
+const NAV_LINKS = [
+  { label: 'Home', href: '#home' },
+  { label: 'How It Works', href: '#how-it-works' },
+  { label: 'Features', href: '#features' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Resources', href: '#resources' },
+];
+
+const HERO_ROLES = [
+  'Frontend Developer',
+  'Data Analyst',
+  'Product Manager',
+  'Sales',
+  'HR Round',
+  'System Design',
+];
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    number: 'Step 01',
+    title: 'Choose Your Role',
+    description:
+      'Pick your target role, experience level, or upload your resume to tailor every prompt.',
+  },
+  {
+    number: 'Step 02',
+    title: 'Practice with AI Interviewer',
+    description:
+      'Speak naturally into your mic through realistic behavioral, technical, and follow-up rounds.',
+  },
+  {
+    number: 'Step 03',
+    title: 'Get Detailed Feedback',
+    description:
+      'See instant scores on answer structure, clarity, pacing, filler words, and missing points.',
+  },
+  {
+    number: 'Step 04',
+    title: 'Interview with Confidence',
+    description:
+      'Track steady progress over time and walk into real hiring conversations calm and prepared.',
+  },
+];
+
+const FEATURES_LIST = [
+  {
+    id: 'evaluation',
+    title: 'AI Answer Evaluation',
+    subtitle: 'Instant STAR-method and key-point scoring after every response.',
+    badge: '92% Readiness Score',
+    metricLabel: 'Answer Structure',
+    metricValue: 92,
+    secondaryLabel: 'Clarity & Conciseness',
+    secondaryValue: 88,
+    summary: 'Strong Situation and Result framing. Tighten your timeline by ~15 seconds.',
+    tags: ['View Feedback', 'Retry Answer', 'Save Note'],
+  },
+  {
+    id: 'speech',
+    title: 'Speech & Tone Analysis',
+    subtitle: 'Track speaking pace, pauses, filler words, and vocal confidence.',
+    badge: '138 WPM Steady Pace',
+    metricLabel: 'Vocal Clarity',
+    metricValue: 94,
+    secondaryLabel: 'Low Filler Rate',
+    secondaryValue: 91,
+    summary: 'Confident, measured delivery with zero rushed transitions on key examples.',
+    tags: ['Play Clip', 'Transcript', 'Pace Graph'],
+  },
+  {
+    id: 'scheduling',
+    title: 'Mock Interview Scheduling',
+    subtitle: 'Plan daily 15-minute warmups or full multi-round simulations.',
+    badge: '4 Sessions This Week',
+    metricLabel: 'Streak Consistency',
+    metricValue: 86,
+    secondaryLabel: 'Round Readiness',
+    secondaryValue: 90,
+    summary: 'Next scheduled session: System Design Deep Dive tomorrow at 9:00 AM.',
+    tags: ['Reschedule', 'Add Reminder', 'Start Now'],
+  },
+  {
+    id: 'analytics',
+    title: 'Progress Analytics',
+    subtitle: 'Compare readiness across technical, behavioral, and system design rounds.',
+    badge: '+18% Month Over Month',
+    metricLabel: 'Behavioral Mastery',
+    metricValue: 89,
+    secondaryLabel: 'Technical Accuracy',
+    secondaryValue: 84,
+    summary: 'Your follow-up handling improved steadily across the last five mock sessions.',
+    tags: ['Skill Breakdown', 'Export PDF', 'Compare'],
+  },
+  {
+    id: 'resume',
+    title: 'Resume-Based Questions',
+    subtitle: 'Generate tailored questions directly from your projects and metrics.',
+    badge: '96% Role Alignment',
+    metricLabel: 'Project Depth',
+    metricValue: 95,
+    secondaryLabel: 'Impact Framing',
+    secondaryValue: 87,
+    summary: 'Practiced 6 custom deep-dive prompts built from your latest product launch.',
+    tags: ['Update Resume', 'Practice Prompt', 'Keywords'],
+  },
+];
+
+const WHY_CHOOSE_ITEMS = [
+  {
+    title: 'Realistic Interview Simulations',
+    description:
+      'Practice live voice rounds with contextual follow-ups that mirror real panel conversations.',
+    icon: Video,
+    circleBg: '#A9B8FF',
+  },
+  {
+    title: 'Instant AI Feedback',
+    description:
+      'Get actionable notes on structure, technical depth, and tone seconds after you finish speaking.',
+    icon: MessageSquareText,
+    circleBg: '#C9A7F5',
+  },
+  {
+    title: 'Personalized Question Bank',
+    description:
+      'Targeted technical, behavioral, and resume-driven prompts tailored to your role.',
+    icon: FileText,
+    circleBg: '#F7E45A',
+  },
+  {
+    title: 'Private and Secure Practice',
+    description:
+      'Rehearse tough answers without judgment in a private workspace built around your goals.',
+    icon: Lock,
+    circleBg: '#C6F432',
+  },
+];
+
+const STATS_ITEMS = [
+  {
+    value: '98%',
+    pillBg: '#A9B8FF',
+    label: 'Feel More Confident',
+    description:
+      'Candidates report calmer delivery and clearer structure after three mock sessions.',
+  },
+  {
+    value: '50,000+',
+    pillBg: '#F7E45A',
+    label: 'Mock Interviews',
+    description:
+      'Realistic spoken rounds completed across software, product, data, and business roles.',
+  },
+  {
+    value: '4.8/5',
+    pillBg: '#C9A7F5',
+    label: 'User Rating',
+    description:
+      'Rated highly for specific, practical feedback that translates directly to real interviews.',
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      'Seeing exactly where I rambled changed how I answered behavioral prompts. By my final round, my stories felt sharp and natural.',
+    name: 'Ananya Verma',
+    role: 'Frontend Engineer',
+    company: 'Atlassian',
+    avatar:
+      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=240&q=80',
+  },
+  {
+    quote:
+      'The follow-up questions based on my resume caught weak spots I had overlooked for months. Ten minutes a day made a huge difference.',
+    name: 'Marcus Chen',
+    role: 'Product Manager',
+    company: 'Stripe',
+    avatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=240&q=80',
+  },
+  {
+    quote:
+      'Unlike static flashcards, speaking out loud with pacing feedback helped me drop filler words before my data analyst panel.',
+    name: 'Priya Nair',
+    role: 'Senior Data Analyst',
+    company: 'Razorpay',
+    avatar:
+      'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=240&q=80',
+  },
+];
+
+const PRICING_PLANS = [
+  {
+    name: 'Free Starter',
+    price: '$0',
+    period: 'to start',
+    description: 'Try voice mock interviews and instant feedback before upgrading.',
+    points: ['3 full AI voice mock interviews', 'STAR & clarity breakdown', 'Live transcript & pacing'],
+    cta: 'Start Free Mock Interview',
+    to: '/register',
+    featured: false,
+  },
+  {
+    name: 'PrepPilot Pro',
+    price: '$19',
+    period: '/month',
+    description: 'Unlimited practice across resume deep-dives, technical, and HR rounds.',
+    points: [
+      'Unlimited role & resume mock rounds',
+      'Speech tone, filler word & trend analytics',
+      'Targeted drills for weak areas',
+    ],
+    cta: 'Start Practicing Today',
+    to: '/register',
+    featured: true,
+  },
+];
+
+const RESOURCE_GUIDES = [
+  {
+    tag: 'Behavioral Guide',
+    title: 'Structuring 90-second STAR stories without sounding rehearsed',
+    readTime: '4 min read',
+  },
+  {
+    tag: 'Technical Prep',
+    title: 'How to narrate trade-offs aloud during system design rounds',
+    readTime: '6 min read',
+  },
+  {
+    tag: 'Voice & Tone',
+    title: 'Cutting filler words by pausing deliberately after tough questions',
+    readTime: '3 min read',
+  },
+];
+
+const FOOTER_GROUPS = [
+  {
+    heading: 'Product',
+    links: [
+      { label: 'How It Works', href: '#how-it-works' },
+      { label: 'Features', href: '#features' },
+      { label: 'Pricing', href: '#pricing' },
+      { label: 'Mock Sessions', to: '/new-session' },
+    ],
+  },
+  {
+    heading: 'Company',
+    links: [
+      { label: 'About PrepPilot', href: '#home' },
+      { label: 'Candidate Stories', href: '#testimonials' },
+      { label: 'Contact', href: '#footer' },
+    ],
+  },
+  {
+    heading: 'Resources',
+    links: [
+      { label: 'Interview Guides', href: '#resources' },
+      { label: 'Resume Studio', to: '/resumes' },
+      { label: 'Progress Tracker', to: '/analytics' },
+    ],
+  },
+  {
+    heading: 'Legal',
+    links: [
+      { label: 'Privacy Policy', href: '#footer' },
+      { label: 'Terms of Service', href: '#footer' },
+      { label: 'Security', href: '#why-preppilot' },
+    ],
+  },
+];
 
 export default function LandingPage() {
   const navigate = useNavigate();
-  const [expandedFaq, setExpandedFaq] = useState(0);
-  const [showVideoModal, setShowVideoModal] = useState(false);
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchRole, setSearchRole] = useState('');
+  const [selectedRoleChip, setSelectedRoleChip] = useState('Frontend Developer');
+  const [heroOrder, setHeroOrder] = useState(0); // 0 = default center search card
+  const [mobileHeroIndex, setMobileHeroIndex] = useState(1);
+  const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [activeFeatureId, setActiveFeatureId] = useState('evaluation');
 
-  const toggleFaq = (index) => {
-    setExpandedFaq(expandedFaq === index ? null : index);
-  };
+  const mobileHeroRef = useRef(null);
 
-  const handleNewsletterSubmit = (e) => {
-    e.preventDefault();
-    if (newsletterEmail.trim()) {
-      setNewsletterSubmitted(true);
-      setTimeout(() => setNewsletterSubmitted(false), 4000);
-      setNewsletterEmail('');
+  // Sticky navbar subtle border after scroll
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
+  // Center the main hero card on mobile first paint without scrolling page
+  useEffect(() => {
+    const el = mobileHeroRef.current;
+    if (!el || window.innerWidth >= 1024) return;
+    const cards = el.children;
+    if (cards && cards[1]) {
+      const targetLeft = cards[1].offsetLeft - (el.clientWidth - cards[1].clientWidth) / 2;
+      el.scrollTo({ left: Math.max(0, targetLeft), behavior: 'auto' });
     }
+  }, []);
+
+  // Scroll-triggered fade-up animation respecting prefers-reduced-motion
+  useEffect(() => {
+    const nodes = document.querySelectorAll('[data-reveal]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      nodes.forEach((n) => n.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+    );
+
+    nodes.forEach((n) => observer.observe(n));
+    return () => observer.disconnect();
+  }, []);
+
+  const activeFeature =
+    FEATURES_LIST.find((f) => f.id === activeFeatureId) || FEATURES_LIST[0];
+
+  const handleHeroSearchSubmit = (e) => {
+    e.preventDefault();
+    const role = (searchRole || selectedRoleChip || '').trim();
+    navigate(role ? `/register?role=${encodeURIComponent(role)}` : '/register');
   };
 
-  const faqData = [
-    {
-      question: 'How realistic are the AI-generated technical & behavioral questions?',
-      answer:
-        'Our AI models generate role-specific questions benchmarked against real interview loops at top technology companies (FAANG, Unicorn startups). Questions adapt dynamically based on your uploaded resume details, target role, and selected difficulty level.',
-    },
-    {
-      question: 'Can I practice with real voice recording instead of typing?',
-      answer:
-        'Yes! PrepPilot AI features real-time speech-to-text recording powered by OpenAI Whisper AI. You speak directly into your microphone, simulating a live video interview. Our AI analyzes speech pacing, tone, and filler words.',
-    },
-    {
-      question: 'What kind of feedback do I receive after a mock interview session?',
-      answer:
-        'After completing a session, you get a comprehensive score report broken down by core competencies: STAR method compliance, technical key points covered, strengths, areas for improvement, and a personalized step-by-step study plan.',
-    },
-    {
-      question: 'Is my resume data kept private and confidential?',
-      answer:
-        '100% confidential. Your uploaded resume and interview audio recordings are encrypted in transit and at rest. We never sell your data or use your private resume for public model training.',
-    },
-    {
-      question: 'Do you support custom job descriptions for recruiters and companies?',
-      answer:
-        'Yes! Recruiters and hiring managers can upload custom Job Descriptions to generate tailored automated candidate screeners and standardized scoring rubrics.',
-    },
-  ];
+  const handleMobileHeroScroll = () => {
+    const el = mobileHeroRef.current;
+    if (!el) return;
+    const center = el.scrollLeft + el.clientWidth / 2;
+    let closest = 0;
+    let minDistance = Infinity;
+    Array.from(el.children).forEach((child, idx) => {
+      const childCenter = child.offsetLeft + child.clientWidth / 2;
+      const dist = Math.abs(childCenter - center);
+      if (dist < minDistance) {
+        minDistance = dist;
+        closest = idx;
+      }
+    });
+    setMobileHeroIndex(closest);
+  };
 
-  return (
-    <div className="bg-[#E6E4DC] min-h-screen p-3 sm:p-5 lg:p-8 font-sans-body selection:bg-[#F5D90A] selection:text-[#0F1E1B]">
-      {/* Outer Rounded Container */}
-      <div className="max-w-[1500px] mx-auto bg-[#FDFBF3] text-[#0F1E1B] rounded-3xl sm:rounded-[2.5rem] border-2 border-[#0F1E1B] editorial-shadow-lg overflow-hidden relative">
-        
-        {/* ================= 1. NAVBAR ================= */}
-        <header className="px-3 sm:px-6 lg:px-10 py-3 sm:py-5 border-b border-[#0F1E1B]/10 flex items-center justify-between relative z-20 bg-[#FDFBF3]/90 backdrop-blur-md sticky top-0 gap-2">
-          {/* Logo Left */}
-          <Link to="/" className="flex items-center group shrink-0" aria-label="PrepPilot AI Home">
-            <PrepPilotLogo variant="light" size="sm" />
-          </Link>
+  const scrollToMobileHeroCard = (idx) => {
+    const el = mobileHeroRef.current;
+    if (!el || !el.children[idx]) return;
+    const card = el.children[idx];
+    const left = card.offsetLeft - (el.clientWidth - card.clientWidth) / 2;
+    el.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    setMobileHeroIndex(idx);
+  };
 
-          {/* Centered Nav Links */}
-          <nav className="hidden md:flex items-center space-x-8 text-sm font-semibold text-[#0F1E1B]/80">
-            <a href="#features" className="hover:text-[#0F1E1B] hover:underline decoration-[#F5D90A] decoration-2 underline-offset-4 transition-colors">
-              Features
-            </a>
-            <a href="#businesses" className="hover:text-[#0F1E1B] hover:underline decoration-[#F5D90A] decoration-2 underline-offset-4 transition-colors">
-              For Businesses
-            </a>
-            <a href="#recruiters" className="hover:text-[#0F1E1B] hover:underline decoration-[#F5D90A] decoration-2 underline-offset-4 transition-colors">
-              For Recruiters
-            </a>
-            <a href="#faq" className="hover:text-[#0F1E1B] hover:underline decoration-[#F5D90A] decoration-2 underline-offset-4 transition-colors">
-              FAQ
-            </a>
-          </nav>
+  const cycleDesktopHero = (dir) => {
+    setHeroOrder((prev) => (prev + dir + 3) % 3);
+  };
 
-          {/* Buttons Right */}
-          <div className="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
-            <Link
-              to="/login"
-              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#0F1E1B] text-[#0F1E1B] hover:bg-[#0F1E1B] hover:text-[#FDFBF3] transition-all whitespace-nowrap"
-            >
-              Log In
-            </Link>
-            <Link
-              to="/register"
-              className="px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0F1E1B] text-[#FDFBF3] hover:bg-[#1A332E] hover:scale-105 transition-all editorial-shadow-sm flex items-center space-x-1 sm:space-x-1.5 whitespace-nowrap"
-            >
-              <span>Try Free</span>
-              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F5D90A]" />
-            </Link>
-          </div>
-        </header>
-
-        {/* ================= 2. HERO SECTION ================= */}
-        <section className="relative px-6 sm:px-12 pt-12 pb-16 lg:pt-20 lg:pb-24 overflow-hidden">
-          
-          {/* Floating Doodle Notes - Left */}
-          <div className="hidden lg:block absolute left-6 top-24 transform -rotate-6 z-10 hover:rotate-0 transition-transform duration-300 pointer-events-auto">
-            <div className="bg-[#FEF08A] border-2 border-[#0F1E1B] p-3.5 rounded-2xl editorial-shadow w-52">
-              <div className="flex items-center space-x-2 text-xs font-bold text-[#0F1E1B] mb-1">
-                <Check className="w-4 h-4 text-emerald-700 stroke-[3]" />
-                <span>98.4% STAR Accuracy</span>
-              </div>
-              <p className="text-[11px] text-[#0F1E1B]/80 font-medium">Evaluates Situation, Task, Action & Result automatically.</p>
+  // Three hero card renderers (shared between desktop 3-card stage and mobile scroll-snap)
+  const renderScoreCard = (extraClass = '') => (
+    <div
+      className={`relative overflow-hidden rounded-[20px] border border-[#0B2E22]/15 bg-[#112A22] min-h-[340px] sm:min-h-[390px] flex items-end p-4 sm:p-5 ${extraClass}`}
+    >
+      <img
+        src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=900&q=80"
+        alt="Candidate practicing spoken interview answers on a laptop"
+        className="absolute inset-0 h-full w-full object-cover opacity-85"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0B2E22]/75 via-[#0B2E22]/20 to-transparent" />
+      <div className="relative z-10 w-full rounded-[16px] bg-white p-4 sm:p-5 shadow-md border border-[#0B2E22]/10">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-medium text-[#0B2E22]/65">Live Evaluation</span>
+          <span className="inline-flex items-center rounded-full bg-[#C6F432] px-2.5 py-0.5 text-xs font-semibold text-[#0B2E22]">
+            Strong Answer
+          </span>
+        </div>
+        <div className="space-y-3.5">
+          <div>
+            <div className="flex items-center justify-between text-sm font-medium text-[#0B2E22] mb-1.5">
+              <span>Clarity</span>
+              <span>90%</span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-[#E8EDE9] overflow-hidden">
+              <div className="h-full w-[90%] rounded-full bg-[#0B2E22]" />
             </div>
           </div>
-
-          <div className="hidden lg:block absolute left-10 top-72 transform rotate-6 z-10 hover:rotate-0 transition-transform duration-300 pointer-events-auto">
-            <div className="bg-[#DCFCE7] border-2 border-[#0F1E1B] p-3.5 rounded-2xl editorial-shadow w-48">
-              <div className="flex items-center space-x-2 text-xs font-bold text-[#0F1E1B] mb-1">
-                <Mic className="w-4 h-4 text-indigo-700" />
-                <span>OpenAI Voice STT</span>
-              </div>
-              <p className="text-[11px] text-[#0F1E1B]/80 font-medium">Real-time speech-to-text transcript & tone feedback.</p>
+          <div>
+            <div className="flex items-center justify-between text-sm font-medium text-[#0B2E22] mb-1.5">
+              <span>Confidence</span>
+              <span>80%</span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-[#E8EDE9] overflow-hidden">
+              <div className="h-full w-[80%] rounded-full bg-[#0B2E22]" />
             </div>
           </div>
-
-          {/* Floating Doodle Notes - Right */}
-          <div className="hidden lg:block absolute right-8 top-20 transform rotate-3 z-10 hover:rotate-0 transition-transform duration-300 pointer-events-auto">
-            <div className="bg-[#FCE7F3] border-2 border-[#0F1E1B] p-3.5 rounded-2xl editorial-shadow w-52">
-              <div className="flex items-center space-x-2 text-xs font-bold text-[#0F1E1B] mb-1">
-                <FileText className="w-4 h-4 text-rose-700" />
-                <span>Resume Match Score</span>
-              </div>
-              <p className="text-[11px] text-[#0F1E1B]/80 font-medium">Parses PDF/DOCX skills & generates targeted drills.</p>
+          <div>
+            <div className="flex items-center justify-between text-sm font-medium text-[#0B2E22] mb-1.5">
+              <span>STAR Structure</span>
+              <span>86%</span>
             </div>
-          </div>
-
-          <div className="hidden lg:block absolute right-12 top-68 transform -rotate-6 z-10 hover:rotate-0 transition-transform duration-300 pointer-events-auto">
-            <div className="bg-[#F3E8FF] border-2 border-[#0F1E1B] p-3.5 rounded-2xl editorial-shadow w-52">
-              <div className="flex items-center space-x-2 text-xs font-bold text-[#0F1E1B] mb-1">
-                <Zap className="w-4 h-4 text-amber-600" />
-                <span>15,000+ Mock Loops</span>
-              </div>
-              <p className="text-[11px] text-[#0F1E1B]/80 font-medium">Practiced by engineers at Stripe, Google & Meta.</p>
-            </div>
-          </div>
-
-          <div className="max-w-4xl mx-auto text-center relative z-10">
-            {/* Top Pill Badge */}
-            <div className="inline-flex items-center space-x-2 bg-[#F5F2E6] border-2 border-[#0F1E1B] px-4 py-1.5 rounded-full text-xs font-bold text-[#0F1E1B] mb-8 shadow-sm">
-              <Sparkles className="w-4 h-4 text-[#C1440E]" />
-              <span>AI-POWERED INTERVIEW INTELLIGENCE</span>
-              <span className="bg-[#F5D90A] text-[#0F1E1B] text-[10px] px-2 py-0.5 rounded-full font-black uppercase">v2.4 Live</span>
-            </div>
-
-            {/* 2-Line Large Serif Headline with Yellow Highlight */}
-            <h1 className="font-serif-headline text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#0F1E1B] leading-[1.12] mb-6">
-              Master Technical & HR Interviews with{' '}
-              <span className="yellow-highlight px-3 py-0.5 rounded-lg border-2 border-[#0F1E1B] shadow-sm">
-                AI Real-Time Feedback
-              </span>
-            </h1>
-
-            {/* Subtext */}
-            <p className="text-base sm:text-xl text-[#0F1E1B]/80 font-medium max-w-2xl mx-auto leading-relaxed mb-10">
-              Upload your resume, speak naturally into your microphone, and get instant STAR-method scoring, technical key point checks, and actionable growth roadmaps.
-            </p>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
-              <Link
-                to="/register"
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold bg-[#0F1E1B] text-[#FDFBF3] hover:bg-[#1A332E] hover:scale-105 transition-all editorial-shadow flex items-center justify-center space-x-3 group"
-              >
-                <span>Start Free Mock Interview</span>
-                <ArrowRight className="w-5 h-5 text-[#F5D90A] group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <button
-                onClick={() => setShowVideoModal(true)}
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold border-2 border-[#0F1E1B] text-[#0F1E1B] hover:bg-[#0F1E1B]/5 transition-all flex items-center justify-center space-x-2"
-              >
-                <Play className="w-5 h-5 fill-[#0F1E1B] text-[#0F1E1B]" />
-                <span>Watch 2-Min Demo</span>
-              </button>
-            </div>
-
-            {/* Trusted By Logo Strip */}
-            <div className="pt-8 border-t border-[#0F1E1B]/10">
-              <p className="text-xs font-bold tracking-widest text-[#0F1E1B]/60 uppercase mb-6">
-                Trusted by ambitious candidates at leading tech teams
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-12 opacity-80 grayscale hover:grayscale-0 transition-all">
-                <span className="font-serif-headline font-bold text-xl sm:text-2xl text-[#0F1E1B] tracking-tight">Stripe</span>
-                <span className="font-sans-body font-black text-lg sm:text-xl text-[#0F1E1B] tracking-wider">GOOGLE</span>
-                <span className="font-sans-body font-extrabold text-lg sm:text-xl text-[#0F1E1B] italic">linear</span>
-                <span className="font-serif-headline font-semibold text-lg sm:text-xl text-[#0F1E1B]">Notion</span>
-                <span className="font-sans-body font-black text-lg sm:text-xl text-[#0F1E1B] tracking-widest">▲ Vercel</span>
-                <span className="font-serif-headline font-bold text-lg sm:text-xl text-[#0F1E1B]">Meta</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 3. HERO MEDIA SHOWCASE ================= */}
-        <section className="px-6 sm:px-12 pb-16">
-          <div className="max-w-5xl mx-auto relative group">
-            {/* Colored Border Frame */}
-            <div className="bg-[#0F1E1B] p-3 sm:p-4 rounded-3xl sm:rounded-[2.5rem] editorial-shadow-lg relative overflow-hidden">
-              {/* Showcase Screen Container */}
-              <div className="bg-[#090D16] rounded-2xl sm:rounded-3xl p-4 sm:p-8 text-slate-100 relative overflow-hidden border border-slate-800">
-                {/* Header Row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-4 mb-6 gap-2">
-                  <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-rose-500 shrink-0"></div>
-                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-500 shrink-0"></div>
-                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500 shrink-0"></div>
-                    <span className="text-[11px] sm:text-xs font-mono text-slate-400 ml-1 sm:ml-2 truncate max-w-[200px] sm:max-w-none">PrepPilot Session #482 • Full Stack Engineer</span>
-                  </div>
-                  <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/30 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold text-emerald-400 self-start sm:self-auto shrink-0">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span>AI Evaluator Active</span>
-                  </div>
-                </div>
-
-                {/* Main Session Content Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Question Card */}
-                  <div className="md:col-span-2 bg-slate-900/90 rounded-2xl p-5 border border-slate-800 space-y-4">
-                    <div className="flex items-center justify-between text-xs text-indigo-400 font-semibold uppercase tracking-wider">
-                      <span>Question 2 of 5 • Technical Architecture</span>
-                      <span className="bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded-full">Mid-Senior</span>
-                    </div>
-                    <h3 className="text-lg sm:text-xl font-bold text-white leading-snug">
-                      "Explain how memory management and event-loop blocking differ in Node.js vs multi-threaded environments."
-                    </h3>
-
-                    {/* Audio Waveform & Speech-to-Text Live Transcript */}
-                    <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80 space-y-3">
-                      <div className="flex items-center justify-between text-xs text-slate-400">
-                        <div className="flex items-center space-x-2">
-                          <Mic className="w-4 h-4 text-emerald-400 animate-pulse" />
-                          <span className="text-emerald-300 font-medium">Candidate Voice Response (Recording...)</span>
-                        </div>
-                        <span className="font-mono text-slate-300">01:42 / 03:00</span>
-                      </div>
-
-                      {/* Simulated Audio Bars */}
-                      <div className="flex items-center space-x-1 h-8 px-2 bg-slate-900 rounded-lg overflow-hidden">
-                        {[40, 70, 30, 90, 60, 100, 45, 80, 65, 30, 85, 95, 40, 60, 75, 90, 50, 80, 45, 90, 70, 35, 60].map((h, i) => (
-                          <div
-                            key={i}
-                            className="flex-1 bg-gradient-to-t from-indigo-500 to-emerald-400 rounded-full transition-all duration-300"
-                            style={{ height: `${h}%` }}
-                          ></div>
-                        ))}
-                      </div>
-
-                      <p className="text-xs text-slate-300 italic bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/60">
-                        "In Node.js, the event loop operates on a single thread using v8 engine heap memory. When asynchronous operations execute, non-blocking callbacks are delegated to the libuv thread pool..."
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* AI Live Feedback Panel */}
-                  <div className="bg-slate-900/90 rounded-2xl p-5 border border-slate-800 space-y-4 flex flex-col justify-between">
-                    <div>
-                      <div className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">Live AI Analysis</div>
-                      <div className="space-y-3">
-                        <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                          <div className="text-xs text-slate-400 mb-1">Overall Match Score</div>
-                          <div className="text-2xl font-bold text-emerald-400">88%</div>
-                        </div>
-
-                        <div className="space-y-1.5 text-xs">
-                          <div className="flex justify-between text-slate-300">
-                            <span>STAR Method Alignment</span>
-                            <span className="text-emerald-400 font-bold">92%</span>
-                          </div>
-                          <div className="flex justify-between text-slate-300">
-                            <span>Technical Depth</span>
-                            <span className="text-indigo-400 font-bold">85%</span>
-                          </div>
-                          <div className="flex justify-between text-slate-300">
-                            <span>Speech Clarity & Pacing</span>
-                            <span className="text-emerald-400 font-bold">90%</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="bg-indigo-950/40 p-3 rounded-xl border border-indigo-800/40 text-xs text-indigo-200">
-                      💡 <strong>Tip:</strong> Mention V8 garbage collection generational cycles to boost your score to 95%.
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Play Overlay Button */}
-              <div className="absolute inset-0 bg-[#0F1E1B]/30 backdrop-blur-[2px] flex items-center justify-center group-hover:bg-[#0F1E1B]/20 transition-all">
-                <button
-                  onClick={() => setShowVideoModal(true)}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#F5D90A] text-[#0F1E1B] border-4 border-[#0F1E1B] flex items-center justify-center shadow-2xl hover:scale-110 transition-transform group-hover:rotate-6"
-                >
-                  <Play className="w-8 h-8 sm:w-10 sm:h-10 fill-[#0F1E1B] ml-1" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 4. FEATURE SECTION ON BURNT-ORANGE BACKGROUND ================= */}
-        <section id="features" className="px-6 sm:px-12 my-12">
-          <div className="bg-[#C1440E] text-[#FDFBF3] rounded-3xl sm:rounded-[2.5rem] p-8 sm:p-14 border-4 border-[#0F1E1B] editorial-shadow-lg relative overflow-hidden">
-            
-            {/* Background Texture Accents */}
-            <div className="absolute -right-16 -top-16 w-64 h-64 bg-[#F5D90A]/10 rounded-full blur-3xl pointer-events-none"></div>
-
-            {/* Section Header */}
-            <div className="max-w-3xl mb-12">
-              <span className="inline-block bg-[#FDFBF3] text-[#C1440E] px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-4 shadow-sm">
-                Engineered For Job Candidates & Recruiters
-              </span>
-              <h2 className="font-serif-headline text-3xl sm:text-5xl font-bold leading-tight mb-4 text-[#FDFBF3]">
-                Turn Interview Anxiety into Confident Job Offers.
-              </h2>
-              <p className="text-base sm:text-lg text-[#FDFBF3]/90 font-medium leading-relaxed">
-                Everything you need to practice, refine, and perfect your responses before stepping into high-stakes interviews.
-              </p>
-            </div>
-
-            {/* 2x2 Grid of Sticky-Note-Style Cards (Rotated Pastels) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
-              
-              {/* Sticky Note 1 - Pink */}
-              <div className="bg-[#FCE7F3] text-[#0F1E1B] p-8 rounded-2xl border-3 border-[#0F1E1B] editorial-shadow transform -rotate-1 hover:rotate-0 hover:-translate-y-1 transition-all duration-300 space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-[#0F1E1B] text-[#FCE7F3] flex items-center justify-center font-bold text-xl shadow-md">
-                  <FileText className="w-6 h-6 text-[#F5D90A]" />
-                </div>
-                <h3 className="font-serif-headline text-2xl font-bold text-[#0F1E1B]">
-                  Smart Resume Parsing
-                </h3>
-                <p className="text-sm sm:text-base text-[#0F1E1B]/80 font-medium leading-relaxed">
-                  Upload any PDF or DOCX resume. Our parser automatically extracts your tech stack, key projects, and generates custom interview questions matched to your exact seniority level.
-                </p>
-                <div className="pt-2 flex items-center space-x-2 text-xs font-bold text-[#C1440E]">
-                  <span>Supports PDF, DOCX, DOC</span>
-                  <span>•</span>
-                  <span>Instant Skill Extraction</span>
-                </div>
-              </div>
-
-              {/* Sticky Note 2 - Lavender */}
-              <div className="bg-[#F3E8FF] text-[#0F1E1B] p-8 rounded-2xl border-3 border-[#0F1E1B] editorial-shadow transform rotate-2 hover:rotate-0 hover:-translate-y-1 transition-all duration-300 space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-[#0F1E1B] text-[#F3E8FF] flex items-center justify-center font-bold text-xl shadow-md">
-                  <Mic className="w-6 h-6 text-[#F5D90A]" />
-                </div>
-                <h3 className="font-serif-headline text-2xl font-bold text-[#0F1E1B]">
-                  Real-Time Speech & Tone Feedback
-                </h3>
-                <p className="text-sm sm:text-base text-[#0F1E1B]/80 font-medium leading-relaxed">
-                  Speak naturally into your microphone. OpenAI Whisper transcribes your voice in real time, detecting filler words, speech velocity, confidence indicators, and overall response clarity.
-                </p>
-                <div className="pt-2 flex items-center space-x-2 text-xs font-bold text-[#C1440E]">
-                  <span>OpenAI STT Engine</span>
-                  <span>•</span>
-                  <span>Filler Word Counter</span>
-                </div>
-              </div>
-
-              {/* Sticky Note 3 - Mint */}
-              <div className="bg-[#DCFCE7] text-[#0F1E1B] p-8 rounded-2xl border-3 border-[#0F1E1B] editorial-shadow transform -rotate-2 hover:rotate-0 hover:-translate-y-1 transition-all duration-300 space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-[#0F1E1B] text-[#DCFCE7] flex items-center justify-center font-bold text-xl shadow-md">
-                  <Award className="w-6 h-6 text-[#F5D90A]" />
-                </div>
-                <h3 className="font-serif-headline text-2xl font-bold text-[#0F1E1B]">
-                  Behavioral & STAR Method Scoring
-                </h3>
-                <p className="text-sm sm:text-base text-[#0F1E1B]/80 font-medium leading-relaxed">
-                  Get instant feedback on your Situation, Task, Action, and Result coverage. Identify missing technical key points and structural gaps before real interviewers notice them.
-                </p>
-                <div className="pt-2 flex items-center space-x-2 text-xs font-bold text-[#C1440E]">
-                  <span>STAR Compliance Report</span>
-                  <span>•</span>
-                  <span>Key Points Check</span>
-                </div>
-              </div>
-
-              {/* Sticky Note 4 - Yellow */}
-              <div className="bg-[#FEF9C3] text-[#0F1E1B] p-8 rounded-2xl border-3 border-[#0F1E1B] editorial-shadow transform rotate-1 hover:rotate-0 hover:-translate-y-1 transition-all duration-300 space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-[#0F1E1B] text-[#FEF9C3] flex items-center justify-center font-bold text-xl shadow-md">
-                  <TrendingUp className="w-6 h-6 text-[#C1440E]" />
-                </div>
-                <h3 className="font-serif-headline text-2xl font-bold text-[#0F1E1B]">
-                  Custom Growth Roadmaps
-                </h3>
-                <p className="text-sm sm:text-base text-[#0F1E1B]/80 font-medium leading-relaxed">
-                  Receive tailored study guides, weak-spot drills, and key topic recommendations to systematically raise your performance score session after session.
-                </p>
-                <div className="pt-2 flex items-center space-x-2 text-xs font-bold text-[#C1440E]">
-                  <span>Personalized Action Plan</span>
-                  <span>•</span>
-                  <span>Analytics Tracking</span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 5. FAQ SECTION ================= */}
-        <section id="faq" className="px-6 sm:px-12 py-16">
-          <div className="max-w-4xl mx-auto">
-            {/* Section Heading */}
-            <div className="text-center mb-12">
-              <span className="inline-block bg-[#F5D90A] text-[#0F1E1B] px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 border border-[#0F1E1B]">
-                Got Questions?
-              </span>
-              <h2 className="font-serif-headline text-3xl sm:text-5xl font-bold text-[#0F1E1B] mb-4">
-                Frequently Asked Questions
-              </h2>
-              <p className="text-base sm:text-lg text-[#0F1E1B]/75 font-medium max-w-xl mx-auto">
-                Everything you need to know about how our AI interview preparation platform works.
-              </p>
-            </div>
-
-            {/* Accordion List */}
-            <div className="space-y-4">
-              {faqData.map((faq, index) => {
-                const isExpanded = expandedFaq === index;
-                return (
-                  <div
-                    key={index}
-                    onClick={() => toggleFaq(index)}
-                    className={`border-2 border-[#0F1E1B] rounded-2xl transition-all duration-200 cursor-pointer overflow-hidden ${
-                      isExpanded
-                        ? 'bg-[#F3E8FF] editorial-shadow p-6'
-                        : 'bg-[#F5F2E6] hover:bg-[#EFEAD8] p-5'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-serif-headline text-lg sm:text-xl font-bold text-[#0F1E1B] pr-4">
-                        {faq.question}
-                      </h3>
-                      <div
-                        className={`w-8 h-8 rounded-full border-2 border-[#0F1E1B] flex items-center justify-center shrink-0 transition-transform ${
-                          isExpanded ? 'bg-[#0F1E1B] text-[#F5D90A] rotate-180' : 'bg-[#FDFBF3] text-[#0F1E1B]'
-                        }`}
-                      >
-                        {isExpanded ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                      </div>
-                    </div>
-
-                    {isExpanded && (
-                      <div className="mt-4 pt-4 border-t border-[#0F1E1B]/15 text-sm sm:text-base text-[#0F1E1B]/85 font-medium leading-relaxed animate-fadeIn">
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 6. BOTTOM CTA BANNER ================= */}
-        <section className="px-6 sm:px-12 my-12">
-          <div className="bg-[#F5D90A] border-4 border-[#0F1E1B] rounded-3xl sm:rounded-[2.5rem] p-8 sm:p-14 text-[#0F1E1B] editorial-shadow-lg relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
-            
-            {/* Left Column Text & Buttons */}
-            <div className="max-w-2xl space-y-6 relative z-10 text-center lg:text-left">
-              <h2 className="font-serif-headline text-3xl sm:text-5xl font-bold text-[#0F1E1B] leading-tight">
-                Ready to land your dream job offer with confidence?
-              </h2>
-              <p className="text-base sm:text-lg text-[#0F1E1B]/85 font-medium leading-relaxed">
-                Join over 15,000 engineers, product managers, and professionals who practice mock interviews with PrepPilot AI.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-                <Link
-                  to="/register"
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold bg-[#0F1E1B] text-[#FDFBF3] hover:bg-[#1A332E] hover:scale-105 transition-all editorial-shadow flex items-center justify-center space-x-2"
-                >
-                  <span>Start Practice Session Free</span>
-                  <ArrowRight className="w-5 h-5 text-[#F5D90A]" />
-                </Link>
-                <Link
-                  to="/login"
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold border-2 border-[#0F1E1B] text-[#0F1E1B] hover:bg-[#0F1E1B]/10 transition-all flex items-center justify-center"
-                >
-                  Schedule Recruiter Demo
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Column Line-Art / Badge Illustration */}
-            <div className="relative shrink-0">
-              <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-full border-4 border-[#0F1E1B] bg-[#FDFBF3] p-6 flex flex-col items-center justify-center text-center editorial-shadow transform rotate-3 hover:rotate-0 transition-transform">
-                <Star className="w-10 h-10 text-[#C1440E] fill-[#C1440E] mb-2" />
-                <span className="font-serif-headline text-2xl font-black text-[#0F1E1B]">100% FREE</span>
-                <span className="text-xs font-bold text-[#0F1E1B]/80 uppercase tracking-wider mt-1">No Credit Card Needed</span>
-                <span className="text-[10px] text-emerald-700 font-extrabold mt-2 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
-                  Instant Setup
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 7. FOOTER ================= */}
-        <footer className="bg-[#0F1E1B] text-[#FDFBF3] pt-16 pb-0 relative overflow-hidden">
-          <div className="max-w-7xl mx-auto px-6 sm:px-12">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-              
-              {/* Col 1: Logo & Newsletter */}
-              <div className="md:col-span-2 space-y-6">
-                <div className="flex items-center">
-                  <PrepPilotLogo variant="dark" size="md" showTagline={true} />
-                </div>
-                <p className="text-sm text-[#FDFBF3]/75 font-medium max-w-md leading-relaxed">
-                  The warm, editorial AI interview preparation platform designed to turn interview anxiety into confident, offer-winning performances.
-                </p>
-
-                {/* Newsletter Form */}
-                <form onSubmit={handleNewsletterSubmit} className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#F5D90A]">
-                    Get Weekly Interview Drills & Tips
-                  </label>
-                  <div className="flex items-center max-w-md">
-                    <input
-                      type="email"
-                      value={newsletterEmail}
-                      onChange={(e) => setNewsletterEmail(e.target.value)}
-                      placeholder="Enter your email..."
-                      className="w-full px-4 py-3 rounded-l-xl text-sm bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-[#F5D90A]"
-                      required
-                    />
-                    <button
-                      type="submit"
-                      className="px-5 py-3 rounded-r-xl bg-[#F5D90A] text-[#0F1E1B] font-bold text-sm hover:bg-[#e0c608] transition-colors shrink-0"
-                    >
-                      Subscribe
-                    </button>
-                  </div>
-                  {newsletterSubmitted && (
-                    <p className="text-xs text-emerald-400 font-bold flex items-center space-x-1 mt-1">
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Thank you for subscribing! Check your inbox soon.</span>
-                    </p>
-                  )}
-                </form>
-              </div>
-
-              {/* Col 2: Quick Links */}
-              <div className="space-y-4">
-                <h4 className="font-serif-headline text-lg font-bold text-[#F5D90A]">Platform</h4>
-                <ul className="space-y-2.5 text-sm font-medium text-[#FDFBF3]/80">
-                  <li><Link to="/register" className="hover:text-[#F5D90A] transition-colors">Mock Interview Loops</Link></li>
-                  <li><Link to="/resumes" className="hover:text-[#F5D90A] transition-colors">Resume AI Parser</Link></li>
-                  <li><Link to="/analytics" className="hover:text-[#F5D90A] transition-colors">Performance Analytics</Link></li>
-                  <li><Link to="/login" className="hover:text-[#F5D90A] transition-colors">Candidate Dashboard</Link></li>
-                </ul>
-              </div>
-
-              {/* Col 3: Company */}
-              <div className="space-y-4">
-                <h4 className="font-serif-headline text-lg font-bold text-[#F5D90A]">Company & Social</h4>
-                <ul className="space-y-2.5 text-sm font-medium text-[#FDFBF3]/80">
-                  <li><a href="#features" className="hover:text-[#F5D90A] transition-colors">Features</a></li>
-                  <li><a href="#faq" className="hover:text-[#F5D90A] transition-colors">FAQ & Support</a></li>
-                  <li><a href="#businesses" className="hover:text-[#F5D90A] transition-colors">For Businesses</a></li>
-                </ul>
-
-                {/* Social Icons */}
-                <div className="flex items-center space-x-3 pt-4">
-                  <a href="https://twitter.com" target="_blank" rel="noreferrer" className="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#F5D90A] hover:text-[#0F1E1B] flex items-center justify-center transition-colors">
-                    <Twitter className="w-4 h-4" />
-                  </a>
-                  <a href="https://github.com" target="_blank" rel="noreferrer" className="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#F5D90A] hover:text-[#0F1E1B] flex items-center justify-center transition-colors">
-                    <Github className="w-4 h-4" />
-                  </a>
-                  <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="w-9 h-9 rounded-lg bg-white/10 hover:bg-[#F5D90A] hover:text-[#0F1E1B] flex items-center justify-center transition-colors">
-                    <Linkedin className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Copyright Row */}
-            <div className="border-t border-white/10 py-6 flex flex-col sm:flex-row items-center justify-between text-xs text-[#FDFBF3]/60">
-              <p>© 2026 PrepPilot AI Inc. All rights reserved.</p>
-              <div className="flex space-x-6 mt-4 sm:mt-0">
-                <a href="#privacy" className="hover:text-[#F5D90A]">Privacy Policy</a>
-                <a href="#terms" className="hover:text-[#F5D90A]">Terms of Service</a>
-                <a href="#security" className="hover:text-[#F5D90A]">Security</a>
-              </div>
-            </div>
-          </div>
-
-          {/* Huge Oversized Brand Wordmark Cut off at bottom for dramatic visual impact */}
-          <div className="overflow-hidden leading-none pt-4 select-none pointer-events-none opacity-90">
-            <h1 className="font-serif-headline font-black text-[13.5vw] text-[#FDFBF3]/20 tracking-tighter text-center whitespace-nowrap uppercase transform translate-y-1/3">
-              PREPPILOT AI
-            </h1>
-          </div>
-        </footer>
-
-      </div>
-
-      {/* ================= VIDEO / INTERACTIVE PREVIEW MODAL ================= */}
-      {showVideoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1E1B]/80 backdrop-blur-md p-3 sm:p-4 animate-fadeIn overflow-y-auto">
-          <div className="bg-[#FDFBF3] text-[#0F1E1B] border-4 border-[#0F1E1B] rounded-3xl p-5 sm:p-8 max-w-2xl w-full editorial-shadow-lg relative max-h-[92vh] overflow-y-auto">
-            <button
-              onClick={() => setShowVideoModal(false)}
-              className="absolute top-4 right-4 p-2 rounded-full border-2 border-[#0F1E1B] bg-[#F5F2E6] hover:bg-[#0F1E1B] hover:text-[#FDFBF3] transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="flex items-center space-x-3 mb-4 pr-10">
-              <div className="p-2.5 bg-[#F5D90A] border-2 border-[#0F1E1B] rounded-xl text-[#0F1E1B] shrink-0">
-                <Play className="w-5 h-5 fill-[#0F1E1B]" />
-              </div>
-              <div>
-                <h3 className="font-serif-headline text-xl sm:text-2xl font-bold">Live AI Voice Interview Walkthrough</h3>
-                <p className="text-xs text-[#0F1E1B]/70 font-medium">Interactive preview of OpenAI GPT-4o & Whisper STT evaluation engine.</p>
-              </div>
-            </div>
-
-            {/* Simulated Interactive Video Screen */}
-            <div className="bg-[#090D16] rounded-2xl p-4 sm:p-6 border-2 border-[#0F1E1B] text-slate-100 space-y-4 sm:space-y-5 my-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-indigo-400 gap-1">
-                <span>Demo Session: System Design & STAR Feedback</span>
-                <span className="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold self-start sm:self-auto">Audio Sample Active</span>
-              </div>
-
-              <div className="p-3 sm:p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-3">
-                <p className="text-xs sm:text-sm font-semibold text-white">
-                  Q: "Tell me about a time you resolved a major production database bottleneck under high traffic."
-                </p>
-                <div className="flex items-center space-x-3 bg-slate-950 p-2.5 sm:p-3 rounded-lg">
-                  <button
-                    onClick={() => setIsPlayingAudio(!isPlayingAudio)}
-                    className="p-2.5 rounded-full bg-[#F5D90A] text-[#0F1E1B] font-bold hover:scale-105 transition-transform shrink-0"
-                  >
-                    <Volume2 className="w-5 h-5" />
-                  </button>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs text-slate-300 font-mono mb-1 truncate">
-                      {isPlayingAudio ? '▶ Playing Audio Sample...' : 'Click to Play AI Audio Analysis'}
-                    </div>
-                    <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                      <div
-                        className={`bg-[#F5D90A] h-full transition-all duration-500 ${
-                          isPlayingAudio ? 'w-3/4 animate-pulse' : 'w-1/4'
-                        }`}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-emerald-950/40 border border-emerald-500/30 p-3 sm:p-3.5 rounded-xl text-xs text-emerald-200 space-y-1">
-                <div className="font-bold text-emerald-400 flex items-center space-x-1">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>STAR Coverage Passed (96%)</span>
-                </div>
-                <p className="text-[11px] sm:text-xs">Action: Implemented Redis caching layer & query indexing, dropping P99 latency by 72%.</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:space-x-3 pt-2">
-              <button
-                onClick={() => setShowVideoModal(false)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] text-center"
-              >
-                Close Demo
-              </button>
-              <Link
-                to="/register"
-                onClick={() => setShowVideoModal(false)}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-[#0F1E1B] text-[#FDFBF3] hover:bg-[#1A332E] editorial-shadow text-center"
-              >
-                Start Practice Free
-              </Link>
+            <div className="h-2 w-full rounded-full bg-[#E8EDE9] overflow-hidden">
+              <div className="h-full w-[86%] rounded-full bg-[#C6F432]" />
             </div>
           </div>
         </div>
-      )}
+      </div>
+    </div>
+  );
 
+  const renderCenterPracticeCard = (extraClass = '') => (
+    <div
+      className={`relative overflow-hidden rounded-[20px] border border-[#0B2E22]/15 bg-[#1B3329] min-h-[360px] sm:min-h-[390px] flex flex-col justify-between p-4 sm:p-6 ${extraClass}`}
+    >
+      <img
+        src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
+        alt="Candidates collaborating and preparing for interviews at a bright table"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 bg-[#0B2E22]/25" />
+
+      <div className="relative z-10 rounded-[18px] bg-white/95 backdrop-blur-sm p-4 sm:p-6 shadow-lg border border-[#0B2E22]/10">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h2 className="text-lg sm:text-xl font-semibold text-[#0B2E22]">
+            Practice Interview
+          </h2>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F5F1] px-2.5 py-1 text-xs font-medium text-[#0B2E22]">
+            <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+            Voice AI
+          </span>
+        </div>
+
+        <form onSubmit={handleHeroSearchSubmit} className="relative flex items-center gap-2 mb-4">
+          <label htmlFor="hero-role-search" className="sr-only">
+            Search for any role or skill
+          </label>
+          <input
+            id="hero-role-search"
+            type="text"
+            value={searchRole}
+            onChange={(e) => setSearchRole(e.target.value)}
+            placeholder="Search for any role or skill"
+            className="w-full min-h-[44px] rounded-full border border-[#0B2E22]/15 bg-white pl-4 pr-12 text-sm text-[#0B2E22] placeholder:text-[#0B2E22]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22]"
+          />
+          <button
+            type="submit"
+            aria-label="Start practicing selected role"
+            className="absolute right-1.5 inline-flex h-9 w-9 min-h-[36px] min-w-[36px] items-center justify-center rounded-full bg-[#0B2E22] text-white transition-transform active:scale-95 lg:hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2"
+          >
+            <Search className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </form>
+
+        <div>
+          <p className="text-xs font-medium text-[#0B2E22]/70 mb-2">Popular Roles</p>
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+            {HERO_ROLES.map((role) => {
+              const isSelected = selectedRoleChip === role;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => {
+                    setSelectedRoleChip(role);
+                    setSearchRole(role);
+                  }}
+                  className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-medium transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] ${
+                    isSelected
+                      ? 'border-[#0B2E22] bg-[#0B2E22] text-white'
+                      : 'border-[#0B2E22]/15 bg-[#FAFAF7] text-[#0B2E22] lg:hover:border-[#0B2E22]/40'
+                  }`}
+                >
+                  {role}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-6 flex items-center justify-between text-xs text-white/95">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2E22]/85 px-3 py-1.5 backdrop-blur-sm">
+          <span className="h-2 w-2 rounded-full bg-[#C6F432]" aria-hidden="true" />
+          Real-time transcript & feedback
+        </span>
+      </div>
+    </div>
+  );
+
+  const renderInsightsCard = (extraClass = '') => (
+    <div
+      className={`relative overflow-hidden rounded-[20px] border border-[#0B2E22]/15 bg-[#1C2A24] min-h-[340px] sm:min-h-[390px] flex items-center p-4 sm:p-5 ${extraClass}`}
+    >
+      <img
+        src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80"
+        alt="Workspace laptop displaying interview feedback analytics"
+        className="absolute inset-0 h-full w-full object-cover opacity-80"
+      />
+      <div className="absolute inset-0 bg-[#0B2E22]/35" />
+
+      <div className="relative z-10 w-full rounded-[16px] bg-white p-4 sm:p-5 shadow-md border border-[#0B2E22]/10">
+        <p className="text-xs font-semibold text-[#0B2E22]/60 mb-3">Interview Insights</p>
+        <div className="flex items-center gap-3 pb-3.5 mb-3.5 border-b border-[#0B2E22]/10">
+          <img
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80"
+            alt="Portrait of Riya Patel"
+            className="h-10 w-10 rounded-full object-cover border border-[#0B2E22]/15"
+          />
+          <div>
+            <p className="text-sm font-semibold text-[#0B2E22]">Riya Patel</p>
+            <p className="text-xs text-[#0B2E22]/65">Product Manager</p>
+          </div>
+        </div>
+        <div className="space-y-3 text-xs">
+          <div>
+            <div className="flex justify-between font-medium text-[#0B2E22] mb-1">
+              <span>Problem Framing</span>
+              <span>91%</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#E8EDE9]">
+              <div className="h-full w-[91%] rounded-full bg-[#0B2E22]" />
+            </div>
+          </div>
+          <div>
+            <div className="flex justify-between font-medium text-[#0B2E22] mb-1">
+              <span>Metrics & Trade-offs</span>
+              <span>84%</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#E8EDE9]">
+              <div className="h-full w-[84%] rounded-full bg-[#A9B8FF]" />
+            </div>
+          </div>
+          <div>
+            <div className="flex justify-between font-medium text-[#0B2E22] mb-1">
+              <span>Pacing & Tone</span>
+              <span>95%</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#E8EDE9]">
+              <div className="h-full w-[95%] rounded-full bg-[#C6F432]" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Desktop 3-card slot assignment based on heroOrder (default 0 => [Score, Practice, Insights])
+  const heroSlides = [renderScoreCard, renderCenterPracticeCard, renderInsightsCard];
+  const leftIdx = (heroOrder + 0) % 3;
+  const centerIdx = (heroOrder + 1) % 3;
+  const rightIdx = (heroOrder + 2) % 3;
+
+  return (
+    <div
+      className="min-h-screen bg-white sm:bg-[#E3E6F5] sm:p-5 lg:p-8 text-[#0B2E22] antialiased"
+      style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif" }}
+    >
+      {/* Inline self-contained editorial typography & reduced-motion reveal rules */}
+      <style>{`
+        html {
+          scroll-behavior: smooth;
+        }
+        .pp-serif {
+          font-family: 'Instrument Serif', 'DM Serif Display', Georgia, serif;
+          letter-spacing: -0.02em;
+        }
+        .pp-no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .pp-no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        [data-reveal] {
+          opacity: 0;
+          transform: translateY(18px);
+          transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+                      transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        [data-reveal].is-visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          html {
+            scroll-behavior: auto;
+          }
+          [data-reveal] {
+            opacity: 1;
+            transform: none;
+            transition: none;
+          }
+        }
+      `}</style>
+
+      {/* Main Page Container */}
+      <div className="mx-auto max-w-[1280px] bg-white sm:rounded-[28px] sm:border sm:border-[#0B2E22]/10 sm:shadow-[0_24px_60px_rgba(11,46,34,0.08)] overflow-x-clip">
+        {/* 1. NAVBAR */}
+        <header
+          className={`sticky top-0 z-40 bg-white/95 backdrop-blur-md transition-colors ${
+            scrolled ? 'border-b border-[#0B2E22]/10' : 'border-b border-transparent'
+          }`}
+        >
+          <div className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-3.5 sm:px-8 lg:px-12">
+            {/* Brand */}
+            <a
+              href="#home"
+              className="pp-serif inline-flex min-h-[44px] items-center text-[28px] leading-none text-[#0B2E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded-lg px-1"
+            >
+              PrepPilot
+            </a>
+
+            {/* Centered Desktop Links */}
+            <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-7">
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#0B2E22]/80 transition-colors hover:text-[#0B2E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded-md px-1"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            {/* Desktop Actions */}
+            <div className="hidden lg:flex items-center gap-3">
+              <Link
+                to="/login"
+                className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-[#0B2E22] hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded-full"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-black px-5 text-sm font-medium text-white transition-transform lg:hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2"
+              >
+                Sign up
+              </Link>
+            </div>
+
+            {/* Mobile Hamburger */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#0B2E22]/15 text-[#0B2E22] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22]"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </header>
+
+        {/* Full-screen Mobile Menu Overlay */}
+        {mobileMenuOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-white px-5 py-4 lg:hidden"
+          >
+            <div>
+              <div className="flex items-center justify-between pb-4 border-b border-[#0B2E22]/10">
+                <span className="pp-serif text-[28px] leading-none text-[#0B2E22]">PrepPilot</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#0B2E22]/15 text-[#0B2E22] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22]"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <nav aria-label="Mobile links" className="mt-6 flex flex-col gap-1">
+                {NAV_LINKS.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="pp-serif flex min-h-[52px] items-center justify-between border-b border-[#0B2E22]/10 py-3 text-3xl text-[#0B2E22] active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22]"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="h-5 w-5 text-[#0B2E22]/50" aria-hidden="true" />
+                  </a>
+                ))}
+              </nav>
+            </div>
+
+            <div className="flex flex-col gap-3 pt-6 pb-4">
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-[#0B2E22]/20 text-base font-medium text-[#0B2E22] active:scale-95"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-black text-base font-medium text-white active:scale-95"
+              >
+                Sign up
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <main>
+          {/* 2. HERO SECTION */}
+          <section
+            id="home"
+            className="bg-white pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24"
+          >
+            <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 text-center">
+              <h1
+                className="pp-serif mx-auto max-w-[780px] font-normal text-[#0B2E22]"
+                style={{
+                  fontSize: 'clamp(2.5rem, 5.5vw, 4.5rem)',
+                  lineHeight: 1.05,
+                  textWrap: 'balance',
+                }}
+              >
+                Ace Your Next Interview with AI Practice
+              </h1>
+
+              <p className="mx-auto mt-4 sm:mt-5 max-w-[540px] text-sm sm:text-base leading-relaxed text-[#0B2E22]/75">
+                Practice real interview questions with an AI interviewer, get instant feedback,
+                and walk into every interview with confidence.
+              </p>
+
+              <div className="mt-7 flex justify-center">
+                <Link
+                  to="/register"
+                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-[#C6F432] px-7 py-3 text-sm sm:text-base font-semibold text-black shadow-sm transition-transform lg:hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2"
+                >
+                  Start Free Mock Interview
+                </Link>
+              </div>
+            </div>
+
+            {/* Desktop 3-Card Overlapping / Cropped Showcase */}
+            <div className="mt-10 sm:mt-12 hidden lg:block overflow-hidden">
+              <div className="mx-auto flex max-w-[1380px] items-stretch justify-center gap-5 px-2">
+                <div className="w-[24%] -ml-10 opacity-95 transition-all duration-300">
+                  {heroSlides[leftIdx]('h-full')}
+                </div>
+                <div className="w-[52%] transition-all duration-300">
+                  {heroSlides[centerIdx]('h-full shadow-[0_18px_45px_rgba(11,46,34,0.12)]')}
+                </div>
+                <div className="w-[24%] -mr-10 opacity-95 transition-all duration-300">
+                  {heroSlides[rightIdx]('h-full')}
+                </div>
+              </div>
+
+              {/* Desktop Circular Prev / Next Controls */}
+              <div className="mt-7 flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => cycleDesktopHero(-1)}
+                  aria-label="Previous preview card"
+                  className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[#1C211E] text-white transition-transform hover:-translate-y-0.5 hover:bg-black active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => cycleDesktopHero(1)}
+                  aria-label="Next preview card"
+                  className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[#1C211E] text-white transition-transform hover:-translate-y-0.5 hover:bg-black active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] focus-visible:ring-offset-2"
+                >
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile & Tablet Swipeable Scroll-Snap Carousel */}
+            <div className="mt-9 lg:hidden">
+              <div
+                ref={mobileHeroRef}
+                onScroll={handleMobileHeroScroll}
+                className="pp-no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:px-8"
+              >
+                <div className="w-[85vw] sm:w-[70vw] shrink-0 snap-center">
+                  {renderScoreCard()}
+                </div>
+                <div className="w-[85vw] sm:w-[70vw] shrink-0 snap-center">
+                  {renderCenterPracticeCard()}
+                </div>
+                <div className="w-[85vw] sm:w-[70vw] shrink-0 snap-center">
+                  {renderInsightsCard()}
+                </div>
+              </div>
+
+              {/* Mobile Dot Indicators (44px accessible hit targets) */}
+              <div className="mt-4 flex items-center justify-center gap-1">
+                {[0, 1, 2].map((idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => scrollToMobileHeroCard(idx)}
+                    aria-label={`Show preview card ${idx + 1}`}
+                    className="inline-flex h-11 w-8 min-h-[44px] items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded-full"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all ${
+                        mobileHeroIndex === idx
+                          ? 'w-6 bg-[#0B2E22]'
+                          : 'w-2 bg-[#0B2E22]/25'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 3. HOW IT WORKS (Dark Forest Green #0B2E22) */}
+          <section
+            id="how-it-works"
+            className="bg-[#0B2E22] text-white py-16 lg:py-24 px-5 sm:px-8 lg:px-12"
+          >
+            <div className="mx-auto max-w-[1100px]" data-reveal>
+              <div className="text-center max-w-[560px] mx-auto">
+                <h2
+                  className="pp-serif font-normal text-white"
+                  style={{ fontSize: 'clamp(2.1rem, 4.2vw, 3.25rem)', lineHeight: 1.08 }}
+                >
+                  Interview Prep Made Simple
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+                  From picking your target role to finishing your final review, every session
+                  follows a calm, focused four-step rhythm.
+                </p>
+              </div>
+
+              <div className="mt-10 lg:mt-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                {/* Left Photo */}
+                <div className="lg:col-span-5">
+                  <div className="overflow-hidden rounded-[20px] border border-white/15 bg-[#123D2E] aspect-[4/3] lg:aspect-[4/4.4]">
+                    <img
+                      src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=900&q=80"
+                      alt="Candidate smiling calmly before starting a mock interview session"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+
+                {/* Right Vertical Dotted Timeline */}
+                <div className="lg:col-span-7 relative pl-7 sm:pl-9">
+                  {/* Dotted Vertical Connector Line */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute left-[10px] sm:left-[12px] top-7 bottom-7 border-l-2 border-dotted border-white/25"
+                  />
+
+                  <div className="space-y-4">
+                    {HOW_IT_WORKS_STEPS.map((step, index) => {
+                      const isActive = activeStepIndex === index;
+                      return (
+                        <div key={step.number} className="relative">
+                          {/* Lime Dot Marker on Timeline */}
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-[23px] sm:-left-[29px] top-7 h-3.5 w-3.5 rounded-full border-2 border-[#0B2E22] transition-colors ${
+                              isActive ? 'bg-[#C6F432]' : 'bg-[#86B33E]'
+                            }`}
+                          />
+
+                          {/* Small Lime Blob/Star Accent on Step 01 (matching reference) */}
+                          {index === 0 && (
+                            <span
+                              aria-hidden="true"
+                              className="hidden sm:inline-flex items-center justify-center absolute -left-5 -top-3 z-10 h-11 w-11 rounded-full bg-[#C6F432] text-[#0B2E22] shadow-md -rotate-12"
+                            >
+                              <Sparkles className="h-4 w-4" />
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveStepIndex(index)}
+                            className={`w-full text-left rounded-[16px] border p-5 sm:p-6 transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] ${
+                              isActive
+                                ? 'border-[#C6F432]/60 bg-[#124B38] shadow-sm'
+                                : 'border-white/15 bg-white/[0.03] lg:hover:border-white/30 lg:hover:bg-white/[0.06]'
+                            }`}
+                          >
+                            <span
+                              className={`block text-xs font-medium ${
+                                isActive ? 'text-[#C6F432]' : 'text-white/65'
+                              }`}
+                            >
+                              {step.number}
+                            </span>
+                            <h3 className="mt-1 text-lg sm:text-xl font-medium text-white">
+                              {step.title}
+                            </h3>
+                            <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+                              {step.description}
+                            </p>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. EVERYTHING YOU NEED (White Section) */}
+          <section id="features" className="bg-white py-16 lg:py-24 px-5 sm:px-8 lg:px-12">
+            <div className="mx-auto max-w-[1100px]" data-reveal>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-8 lg:mb-10">
+                <div className="lg:col-span-6">
+                  <h2
+                    className="pp-serif font-normal text-[#0B2E22]"
+                    style={{ fontSize: 'clamp(2.1rem, 4vw, 3.25rem)', lineHeight: 1.08 }}
+                  >
+                    Everything You Need to Ace Interviews
+                  </h2>
+                  <p className="mt-3 max-w-[420px] text-sm sm:text-base leading-relaxed text-[#0B2E22]/75">
+                    Focused tools built to evaluate your thinking, refine spoken answers, and
+                    show clear proof of progress before interview day.
+                  </p>
+                </div>
+
+                {/* Desktop Floating Summary Preview Card + Floating Lime Pill */}
+                <div className="hidden lg:flex lg:col-span-6 justify-end items-center gap-4 pt-2">
+                  <div className="relative w-full max-w-[360px] rounded-[18px] border border-[#0B2E22]/12 bg-[#FAF6D8] p-4 shadow-sm">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#0B2E22] mb-2">
+                      <span>{activeFeature.metricLabel}</span>
+                      <span>{activeFeature.metricValue}%</span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-[#0B2E22]/15 mb-3">
+                      <div
+                        className="h-full rounded-full bg-[#0B2E22] transition-all duration-300"
+                        style={{ width: `${activeFeature.metricValue}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#0B2E22] mb-2">
+                      <span>{activeFeature.secondaryLabel}</span>
+                      <span>{activeFeature.secondaryValue}%</span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-[#0B2E22]/15">
+                      <div
+                        className="h-full rounded-full bg-[#0B2E22] transition-all duration-300"
+                        style={{ width: `${activeFeature.secondaryValue}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Floating Lime Pill Badge */}
+                  <div className="shrink-0 rounded-full bg-[#C6F432] px-4 py-2 text-xs font-semibold text-[#0B2E22] shadow-sm border border-[#0B2E22]/10">
+                    {activeFeature.badge}
+                  </div>
+                </div>
+              </div>
+
+              {/* Desktop Interactive Feature Rows + Floating Mini Card */}
+              <div className="hidden lg:block relative border-t border-[#0B2E22]/12">
+                {FEATURES_LIST.map((feature) => {
+                  const isActive = feature.id === activeFeatureId;
+                  return (
+                    <div
+                      key={feature.id}
+                      onMouseEnter={() => setActiveFeatureId(feature.id)}
+                      className={`relative border-b border-[#0B2E22]/12 transition-colors ${
+                        isActive ? 'bg-[#0B2E22] text-white rounded-[16px] my-1 px-6' : 'px-3'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setActiveFeatureId(feature.id)}
+                        className="flex w-full min-h-[72px] items-center justify-between py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+                      >
+                        <div>
+                          <span
+                            className={`block text-lg font-medium ${
+                              isActive ? 'text-white' : 'text-[#0B2E22]'
+                            }`}
+                          >
+                            {feature.title}
+                          </span>
+                          {isActive && (
+                            <span className="mt-1 block text-sm text-white/75">
+                              {feature.subtitle}
+                            </span>
+                          )}
+                        </div>
+                        <ArrowRight
+                          className={`h-5 w-5 transition-transform ${
+                            isActive ? 'text-[#C6F432] translate-x-0.5' : 'text-[#0B2E22]/40'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {/* Floating Mini-Card Anchored Next to Active Row */}
+                      {isActive && (
+                        <div className="hidden xl:block absolute right-6 top-6 z-20 w-[290px] rounded-[16px] border border-[#0B2E22]/15 bg-white p-4 text-[#0B2E22] shadow-xl">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-semibold text-[#0B2E22]/60">
+                              Session Snapshot
+                            </span>
+                            <span className="rounded-full bg-[#C6F432] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2E22]">
+                              Live AI
+                            </span>
+                          </div>
+                          <p className="text-xs leading-relaxed text-[#0B2E22]/85 mb-3">
+                            {feature.summary}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {feature.tags.map((tag, tagIdx) => (
+                              <span
+                                key={tag}
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                                  tagIdx === 0
+                                    ? 'bg-[#C6F432] text-[#0B2E22]'
+                                    : 'border border-[#0B2E22]/15 text-[#0B2E22]'
+                                }`}
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Mobile & Tablet Stacked Tappable Accordion (badge sits inside card) */}
+              <div className="lg:hidden space-y-2.5">
+                {FEATURES_LIST.map((feature) => {
+                  const isActive = feature.id === activeFeatureId;
+                  return (
+                    <div
+                      key={feature.id}
+                      className={`rounded-[16px] border transition-colors ${
+                        isActive
+                          ? 'border-[#0B2E22] bg-[#0B2E22] text-white'
+                          : 'border-[#0B2E22]/15 bg-[#FAFAF7] text-[#0B2E22]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isActive}
+                        onClick={() => setActiveFeatureId(feature.id)}
+                        className="flex w-full min-h-[52px] items-center justify-between gap-3 px-4 py-3.5 text-left active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432]"
+                      >
+                        <span className="text-base font-medium">{feature.title}</span>
+                        <ChevronDown
+                          className={`h-5 w-5 shrink-0 transition-transform ${
+                            isActive ? 'rotate-180 text-[#C6F432]' : 'text-[#0B2E22]/55'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {isActive && (
+                        <div className="px-4 pb-4">
+                          <p className="text-sm text-white/80 mb-3">{feature.subtitle}</p>
+                          <div className="rounded-[14px] bg-white p-4 text-[#0B2E22] border border-[#0B2E22]/10">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                              <span className="inline-flex items-center rounded-full bg-[#C6F432] px-3 py-1 text-xs font-semibold text-[#0B2E22]">
+                                {feature.badge}
+                              </span>
+                              <span className="text-xs text-[#0B2E22]/60">Instant Evaluation</span>
+                            </div>
+
+                            <div className="space-y-2.5 mb-3">
+                              <div>
+                                <div className="flex justify-between text-xs font-medium mb-1">
+                                  <span>{feature.metricLabel}</span>
+                                  <span>{feature.metricValue}%</span>
+                                </div>
+                                <div className="h-1.5 w-full rounded-full bg-[#E8EDE9]">
+                                  <div
+                                    className="h-full rounded-full bg-[#0B2E22]"
+                                    style={{ width: `${feature.metricValue}%` }}
+                                  />
+                                </div>
+                              </div>
+                              <div>
+                                <div className="flex justify-between text-xs font-medium mb-1">
+                                  <span>{feature.secondaryLabel}</span>
+                                  <span>{feature.secondaryValue}%</span>
+                                </div>
+                                <div className="h-1.5 w-full rounded-full bg-[#E8EDE9]">
+                                  <div
+                                    className="h-full rounded-full bg-[#0B2E22]"
+                                    style={{ width: `${feature.secondaryValue}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            <p className="text-xs leading-relaxed text-[#0B2E22]/80">
+                              {feature.summary}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* 5. WHY CANDIDATES CHOOSE PREPPILOT (Dark Green #0B2E22) */}
+          <section
+            id="why-preppilot"
+            className="bg-[#0B2E22] text-white py-16 lg:py-24 px-5 sm:px-8 lg:px-12"
+          >
+            <div className="mx-auto max-w-[1100px]" data-reveal>
+              <div className="text-center max-w-[540px] mx-auto">
+                <h2
+                  className="pp-serif font-normal text-white"
+                  style={{ fontSize: 'clamp(2.1rem, 4.2vw, 3.25rem)', lineHeight: 1.08 }}
+                >
+                  Why Candidates Choose PrepPilot
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+                  Focused practice, clear feedback, and measurable readiness built into one calm
+                  interview studio.
+                </p>
+                <div className="mt-6">
+                  <Link
+                    to="/register"
+                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-full bg-[#C6F432] px-6 py-2.5 text-sm font-semibold text-black transition-transform lg:hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B2E22]"
+                  >
+                    Start Practicing Today
+                  </Link>
+                </div>
+              </div>
+
+              <div className="mt-10 lg:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {WHY_CHOOSE_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <article
+                      key={item.title}
+                      className="rounded-[20px] border border-white/15 bg-white/[0.03] p-6 text-center transition-transform lg:hover:-translate-y-1 lg:hover:border-white/30"
+                    >
+                      <div
+                        className="mx-auto flex h-12 w-12 items-center justify-center rounded-full text-[#0B2E22]"
+                        style={{ backgroundColor: item.circleBg }}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <h3 className="mt-5 text-base font-medium text-white">{item.title}</h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-white/75">
+                        {item.description}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* 6. STATS SECTION (White with thin decorative arc) */}
+          <section className="relative bg-white py-16 lg:py-24 px-5 sm:px-8 lg:px-12 overflow-hidden">
+            <div className="mx-auto max-w-[1100px] relative" data-reveal>
+              {/* Thin faint circular arc line matching reference layout */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 280 280"
+                className="hidden sm:block pointer-events-none absolute -top-10 -left-16 h-56 w-56 text-[#0B2E22]/15"
+                fill="none"
+              >
+                <circle cx="140" cy="140" r="132" stroke="currentColor" strokeWidth="1" />
+                <circle cx="140" cy="140" r="106" stroke="currentColor" strokeWidth="1" />
+              </svg>
+
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-10">
+                <h2
+                  className="pp-serif font-normal text-[#0B2E22] max-w-[420px]"
+                  style={{ fontSize: 'clamp(2.1rem, 4.2vw, 3.35rem)', lineHeight: 1.06 }}
+                >
+                  Interview Results at a Glance
+                </h2>
+                <p className="max-w-[440px] text-sm sm:text-base leading-relaxed text-[#0B2E22]/75">
+                  Every practice session turns spoken answers into concrete metrics so you know
+                  exactly how close you are to offer-ready.
+                </p>
+              </div>
+
+              {/* 3 Stats: horizontal with vertical dividers on desktop, stacked with horizontal dividers on mobile */}
+              <div className="relative z-10 border-t border-[#0B2E22]/15 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#0B2E22]/15">
+                {STATS_ITEMS.map((stat) => (
+                  <div key={stat.label} className="py-7 sm:py-8 sm:px-7 first:sm:pl-0 last:sm:pr-0">
+                    <span
+                      className="pp-serif inline-flex items-center rounded-full px-4 py-1 text-3xl sm:text-4xl font-normal text-[#0B2E22]"
+                      style={{ backgroundColor: stat.pillBg }}
+                    >
+                      {stat.value}
+                    </span>
+                    <h3 className="mt-4 text-base font-semibold text-[#0B2E22]">{stat.label}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#0B2E22]/70">
+                      {stat.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 7. TESTIMONIALS + PRICING + RESOURCES (Light Section #FAFAF7) */}
+          <section
+            id="testimonials"
+            className="bg-[#FAFAF7] border-t border-[#0B2E22]/10 py-16 lg:py-24"
+          >
+            <div className="mx-auto max-w-[1100px] px-5 sm:px-8 lg:px-12" data-reveal>
+              <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+                <div>
+                  <h2
+                    className="pp-serif font-normal text-[#0B2E22]"
+                    style={{ fontSize: 'clamp(2rem, 3.8vw, 3rem)', lineHeight: 1.08 }}
+                  >
+                    Trusted by Job Seekers
+                  </h2>
+                  <p className="mt-2 text-sm sm:text-base text-[#0B2E22]/70">
+                    Candidates use PrepPilot to sharpen real stories before final rounds.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop 3-column grid / Mobile horizontal scroll-snap 1 card per view */}
+            <div className="mx-auto max-w-[1100px] sm:px-8 lg:px-12">
+              <div className="pp-no-scrollbar flex md:grid md:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory px-5 sm:px-0">
+                {TESTIMONIALS.map((item) => (
+                  <article
+                    key={item.name}
+                    className="w-[86vw] sm:w-[70vw] md:w-auto shrink-0 snap-center flex flex-col justify-between rounded-[20px] border border-[#0B2E22]/12 bg-white p-6 transition-transform lg:hover:-translate-y-0.5"
+                  >
+                    <p className="text-sm sm:text-base leading-relaxed text-[#0B2E22]/85">
+                      “{item.quote}”
+                    </p>
+                    <div className="mt-6 flex items-center gap-3 pt-4 border-t border-[#0B2E22]/10">
+                      <img
+                        src={item.avatar}
+                        alt={`${item.name}, ${item.role} at ${item.company}`}
+                        className="h-11 w-11 rounded-full object-cover border border-[#0B2E22]/15"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-[#0B2E22]">{item.name}</p>
+                        <p className="text-xs text-[#0B2E22]/65">
+                          {item.role} · {item.company}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            {/* Simple Pricing & Resources Anchor Blocks */}
+            <div
+              id="pricing"
+              className="mx-auto max-w-[1100px] px-5 sm:px-8 lg:px-12 mt-16 lg:mt-20 pt-14 border-t border-[#0B2E22]/10"
+              data-reveal
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div className="lg:col-span-4">
+                  <h2
+                    className="pp-serif font-normal text-[#0B2E22]"
+                    style={{ fontSize: 'clamp(1.9rem, 3.2vw, 2.5rem)', lineHeight: 1.08 }}
+                  >
+                    Simple, Transparent Pricing
+                  </h2>
+                  <p className="mt-2.5 text-sm text-[#0B2E22]/75 leading-relaxed">
+                    Start practicing for free. Upgrade only when you want unlimited voice rounds.
+                  </p>
+                </div>
+
+                <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {PRICING_PLANS.map((plan) => (
+                    <div
+                      key={plan.name}
+                      className={`rounded-[20px] border p-6 flex flex-col justify-between ${
+                        plan.featured
+                          ? 'border-[#0B2E22] bg-[#0B2E22] text-white'
+                          : 'border-[#0B2E22]/12 bg-white text-[#0B2E22]'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h3 className="text-base font-semibold">{plan.name}</h3>
+                          <div>
+                            <span className="pp-serif text-3xl">{plan.price}</span>
+                            <span
+                              className={`ml-1 text-xs ${
+                                plan.featured ? 'text-white/70' : 'text-[#0B2E22]/60'
+                              }`}
+                            >
+                              {plan.period}
+                            </span>
+                          </div>
+                        </div>
+                        <p
+                          className={`mt-2 text-sm ${
+                            plan.featured ? 'text-white/75' : 'text-[#0B2E22]/70'
+                          }`}
+                        >
+                          {plan.description}
+                        </p>
+                        <ul className="mt-4 space-y-2">
+                          {plan.points.map((pt) => (
+                            <li key={pt} className="flex items-center gap-2 text-sm">
+                              <Check
+                                className={`h-4 w-4 shrink-0 ${
+                                  plan.featured ? 'text-[#C6F432]' : 'text-[#0B2E22]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span>{pt}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <Link
+                        to={plan.to}
+                        className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-5 text-sm font-semibold transition-transform lg:hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 ${
+                          plan.featured
+                            ? 'bg-[#C6F432] text-black focus-visible:ring-white'
+                            : 'bg-black text-white focus-visible:ring-[#0B2E22]'
+                        }`}
+                      >
+                        {plan.cta}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Resources Row */}
+            <div
+              id="resources"
+              className="mx-auto max-w-[1100px] px-5 sm:px-8 lg:px-12 mt-14 pt-12 border-t border-[#0B2E22]/10"
+              data-reveal
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+                <h2
+                  className="pp-serif font-normal text-[#0B2E22]"
+                  style={{ fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', lineHeight: 1.1 }}
+                >
+                  Interview Prep Resources
+                </h2>
+                <Link
+                  to="/resumes"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#0B2E22] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded-md"
+                >
+                  <span>Open Resume Studio</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {RESOURCE_GUIDES.map((guide) => (
+                  <Link
+                    key={guide.title}
+                    to="/register"
+                    className="group rounded-[16px] border border-[#0B2E22]/12 bg-white p-5 transition-transform lg:hover:-translate-y-0.5 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22]"
+                  >
+                    <div className="flex items-center justify-between text-xs text-[#0B2E22]/60 mb-2">
+                      <span className="inline-flex items-center gap-1 font-medium text-[#0B2E22]">
+                        <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                        {guide.tag}
+                      </span>
+                      <span>{guide.readTime}</span>
+                    </div>
+                    <h3 className="text-sm sm:text-base font-medium text-[#0B2E22] group-hover:underline">
+                      {guide.title}
+                    </h3>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 8. FINAL CTA BAND + FOOTER */}
+          <section className="bg-[#0B2E22] text-white py-16 lg:py-20 px-5 sm:px-8 lg:px-12 text-center">
+            <div className="mx-auto max-w-[700px]" data-reveal>
+              <h2
+                className="pp-serif font-normal text-white"
+                style={{
+                  fontSize: 'clamp(2.15rem, 4.5vw, 3.5rem)',
+                  lineHeight: 1.06,
+                  textWrap: 'balance',
+                }}
+              >
+                Your Next Job Starts With One Practice Session
+              </h2>
+              <p className="mt-4 text-sm sm:text-base text-white/75 max-w-[480px] mx-auto">
+                Build calm, structured delivery with an AI interviewer tailored to your resume and
+                role.
+              </p>
+              <div className="mt-7 flex justify-center">
+                <Link
+                  to="/register"
+                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-[#C6F432] px-7 py-3 text-sm sm:text-base font-semibold text-black transition-transform lg:hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B2E22]"
+                >
+                  Start Free Mock Interview
+                </Link>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        {/* FOOTER */}
+        <footer id="footer" className="bg-white border-t border-[#0B2E22]/10 px-5 sm:px-8 lg:px-12 py-12 lg:py-16">
+          <div className="mx-auto max-w-[1100px]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-[#0B2E22]/10">
+              {/* Brand Column */}
+              <div className="lg:col-span-4">
+                <a
+                  href="#home"
+                  className="pp-serif inline-flex items-center text-[28px] leading-none text-[#0B2E22]"
+                >
+                  PrepPilot
+                </a>
+                <p className="mt-3 max-w-[260px] text-sm leading-relaxed text-[#0B2E22]/70">
+                  Practice spoken interviews, get clear feedback, and step into every round
+                  prepared.
+                </p>
+
+                {/* Social Icons */}
+                <div className="mt-5 flex items-center gap-2">
+                  {[
+                    { icon: Twitter, label: 'PrepPilot on X', href: 'https://x.com' },
+                    { icon: Linkedin, label: 'PrepPilot on LinkedIn', href: 'https://linkedin.com' },
+                    { icon: Github, label: 'PrepPilot on GitHub', href: 'https://github.com' },
+                    { icon: Mail, label: 'Email PrepPilot', href: 'mailto:hello@preppilot.ai' },
+                  ].map((social) => {
+                    const SocialIcon = social.icon;
+                    return (
+                      <a
+                        key={social.label}
+                        href={social.href}
+                        target={social.href.startsWith('http') ? '_blank' : undefined}
+                        rel={social.href.startsWith('http') ? 'noreferrer' : undefined}
+                        aria-label={social.label}
+                        className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#0B2E22]/15 text-[#0B2E22] transition-colors lg:hover:bg-[#0B2E22] lg:hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22]"
+                      >
+                        <SocialIcon className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2-col grid on mobile, 4-col on desktop */}
+              <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
+                {FOOTER_GROUPS.map((group) => (
+                  <div key={group.heading}>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0B2E22]/55 mb-3">
+                      {group.heading}
+                    </h3>
+                    <ul className="space-y-1.5">
+                      {group.links.map((link) => (
+                        <li key={link.label}>
+                          {link.to ? (
+                            <Link
+                              to={link.to}
+                              className="inline-flex min-h-[36px] items-center text-sm text-[#0B2E22]/80 hover:text-[#0B2E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded"
+                            >
+                              {link.label}
+                            </Link>
+                          ) : (
+                            <a
+                              href={link.href}
+                              className="inline-flex min-h-[36px] items-center text-sm text-[#0B2E22]/80 hover:text-[#0B2E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded"
+                            >
+                              {link.label}
+                            </a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#0B2E22]/60">
+              <p>© {new Date().getFullYear()} PrepPilot. All rights reserved.</p>
+              <div className="inline-flex items-center gap-1.5">
+                <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Built for calm, deliberate interview practice.</span>
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

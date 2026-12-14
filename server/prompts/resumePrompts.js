@@ -32,6 +32,7 @@ Return ONLY a valid JSON object matching this schema:
     "roleAlignment": 18
   },
   "targetRole": null,
+  "yearsOfExperience": 0,
   "skills": ["Skill1", "Skill2"],
   "experience": [
     {

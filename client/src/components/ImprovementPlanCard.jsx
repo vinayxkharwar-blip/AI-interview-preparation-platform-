@@ -1,26 +1,32 @@
 import React from 'react';
-import { Target, Compass, BookOpen, Sparkles, CheckSquare } from 'lucide-react';
+import { Compass, BookOpen } from 'lucide-react';
 
 export default function ImprovementPlanCard({ plan }) {
   if (!plan) return null;
 
   return (
-    <div className="bg-[#FDFBF3] text-[#0F1E1B] p-6 sm:p-8 rounded-3xl border-3 border-[#0F1E1B] editorial-shadow-lg space-y-6 animate-fadeIn">
+    <div className="bg-white text-[#0B2E22] p-6 sm:p-8 rounded-[24px] border border-[#0B2E22]/12 shadow-[0_10px_30px_rgba(11,46,34,0.05)] space-y-6 animate-fadeIn">
       {/* Header */}
-      <div className="flex items-center space-x-3 pb-4 border-b-2 border-[#0F1E1B]/15">
-        <div className="p-3 bg-[#0F1E1B] text-[#F5D90A] rounded-2xl shadow-md">
-          <Compass className="w-6 h-6" />
+      <div className="flex items-center space-x-3.5 pb-4 border-b border-[#0B2E22]/10">
+        <div className="w-11 h-11 bg-[#0B2E22] text-[#C6F432] rounded-full flex items-center justify-center shrink-0">
+          <Compass className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="font-serif-headline text-2xl font-bold text-[#0F1E1B]">AI-Synthesized Personalized Growth Roadmap</h3>
-          <p className="text-xs text-[#0F1E1B]/70 font-medium">Custom recommendations based on your session response patterns.</p>
+          <h3 className="font-serif-headline text-2xl sm:text-3xl font-normal text-[#0B2E22]">
+            Personalized growth plan
+          </h3>
+          <p className="text-xs text-[#0B2E22]/65">
+            Targeted improvements based on your interview answers.
+          </p>
         </div>
       </div>
 
       {/* Overall Summary */}
       {plan.overallSummary && (
-        <div className="p-4 bg-[#F5F2E6] rounded-2xl border-2 border-[#0F1E1B] text-xs text-[#0F1E1B] leading-relaxed font-medium">
-          <span className="font-bold text-[#C1440E] block mb-1 uppercase tracking-wider text-[11px]">Executive Session Assessment:</span>
+        <div className="p-4 bg-[#FAFAF7] rounded-2xl border border-[#0B2E22]/10 text-xs sm:text-sm text-[#0B2E22] leading-relaxed">
+          <span className="font-semibold text-[#0B2E22] block mb-1 text-xs">
+            Overall assessment
+          </span>
           {plan.overallSummary}
         </div>
       )}
@@ -28,37 +34,37 @@ export default function ImprovementPlanCard({ plan }) {
       {/* Focus Areas List */}
       {plan.focusAreas && plan.focusAreas.length > 0 && (
         <div className="space-y-4">
-          <h4 className="text-xs font-bold text-[#0F1E1B] uppercase tracking-wider">
-            Key Priority Focus Areas ({plan.focusAreas.length})
+          <h4 className="text-xs font-semibold text-[#0B2E22]/70">
+            Skills to work on ({plan.focusAreas.length})
           </h4>
 
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {plan.focusAreas.map((item, idx) => (
               <div
                 key={idx}
-                className="p-5 bg-[#F3E8FF] rounded-2xl border-2 border-[#0F1E1B] space-y-3 shadow-xs"
+                className="p-5 bg-[#FAFAF7] rounded-[20px] border border-[#0B2E22]/12 space-y-3"
               >
-                <div className="flex items-center space-x-2">
-                  <span className="w-6 h-6 rounded-full bg-[#0F1E1B] text-[#F5D90A] text-xs font-bold flex items-center justify-center">
+                <div className="flex items-center space-x-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#0B2E22] text-[#C6F432] text-xs font-semibold flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
-                  <h5 className="font-serif-headline text-lg font-bold text-[#0F1E1B]">{item.topic}</h5>
+                  <h5 className="font-serif-headline text-xl font-normal text-[#0B2E22]">{item.topic}</h5>
                 </div>
 
-                <div className="space-y-2 pl-8">
+                <div className="space-y-2.5 pl-8">
                   <div>
-                    <span className="text-[11px] font-bold text-[#0F1E1B]/70 uppercase tracking-wider block">
-                      Observation:
+                    <span className="text-xs font-semibold text-[#0B2E22]/60 block">
+                      Observation
                     </span>
-                    <p className="text-xs text-[#0F1E1B] font-medium leading-relaxed">{item.observation}</p>
+                    <p className="text-xs sm:text-sm text-[#0B2E22]/85 leading-relaxed">{item.observation}</p>
                   </div>
 
                   <div className="pt-1">
-                    <span className="text-[11px] font-extrabold text-[#C1440E] uppercase tracking-wider block flex items-center space-x-1">
-                      <BookOpen className="w-3.5 h-3.5 inline mr-1" />
-                      Actionable Practice Recommendation:
+                    <span className="text-xs font-semibold text-[#0B2E22] flex items-center space-x-1">
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>What to do next</span>
                     </span>
-                    <p className="text-xs text-[#0F1E1B] font-bold leading-relaxed bg-[#FDFBF3] p-3 rounded-xl border border-[#0F1E1B] mt-1 shadow-xs">
+                    <p className="text-xs sm:text-sm text-[#0B2E22] leading-relaxed bg-white p-3.5 rounded-xl border border-[#0B2E22]/10 mt-1.5">
                       {item.recommendation}
                     </p>
                   </div>

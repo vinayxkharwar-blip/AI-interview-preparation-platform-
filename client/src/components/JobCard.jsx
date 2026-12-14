@@ -83,27 +83,27 @@ export default function JobCard({
       ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' 
       : job.matchPercentage >= 70 
       ? 'bg-amber-500/10 text-amber-800 border-amber-500/30' 
-      : 'bg-[#C1440E]/10 text-[#C1440E] border-[#C1440E]/30';
+      : 'bg-[#0B2E22]/10 text-[#0B2E22] border-[#0B2E22]/30';
 
   return (
-    <div className="bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all space-y-4 flex flex-col justify-between relative overflow-hidden group">
+    <div className="bg-white border border-[#0B2E22]/15 rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all space-y-4 flex flex-col justify-between relative overflow-hidden group">
       
       {/* Top Header Row */}
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center space-x-3 sm:space-x-3.5 min-w-0 flex-1">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#0F1E1B]/5 border border-[#0F1E1B]/15 overflow-hidden flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#0B2E22]/5 border border-[#0B2E22]/15 overflow-hidden flex items-center justify-center shrink-0">
               {job.logo ? (
                 <img src={job.logo} alt={job.company} className="w-full h-full object-cover" />
               ) : (
-                <Building2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#0F1E1B]/70" />
+                <Building2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#0B2E22]/70" />
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#C1440E] block truncate">
+              <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#0B2E22] block truncate">
                 {job.company}
               </span>
-              <h3 className="text-base sm:text-lg font-bold font-serif-headline text-[#0F1E1B] leading-snug group-hover:text-[#C1440E] transition-colors break-words">
+              <h3 className="text-base sm:text-lg font-bold font-serif-headline text-[#0B2E22] leading-snug group-hover:text-[#0B2E22] transition-colors break-words">
                 {job.title}
               </h3>
             </div>
@@ -117,29 +117,29 @@ export default function JobCard({
         </div>
 
         {/* Job Tags Row */}
-        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#0F1E1B]/80 pt-1">
-          <span className="flex items-center space-x-1 bg-[#F5F2E6] px-2.5 py-1 rounded-lg border border-[#0F1E1B]/10">
-            <MapPin className="w-3.5 h-3.5 text-[#C1440E]" />
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#0B2E22]/80 pt-1">
+          <span className="flex items-center space-x-1 bg-[#FAFAF7] px-2.5 py-1 rounded-lg border border-[#0B2E22]/10">
+            <MapPin className="w-3.5 h-3.5 text-[#0B2E22]" />
             <span>{job.location}</span>
           </span>
-          <span className="flex items-center space-x-1 bg-[#F5F2E6] px-2.5 py-1 rounded-lg border border-[#0F1E1B]/10">
+          <span className="flex items-center space-x-1 bg-[#FAFAF7] px-2.5 py-1 rounded-lg border border-[#0B2E22]/10">
             <DollarSign className="w-3.5 h-3.5 text-emerald-700" />
             <span>{job.salary || 'Competitive'}</span>
           </span>
-          <span className="flex items-center space-x-1 bg-[#F5F2E6] px-2.5 py-1 rounded-lg border border-[#0F1E1B]/10">
-            <Briefcase className="w-3.5 h-3.5 text-[#0F1E1B]" />
+          <span className="flex items-center space-x-1 bg-[#FAFAF7] px-2.5 py-1 rounded-lg border border-[#0B2E22]/10">
+            <Briefcase className="w-3.5 h-3.5 text-[#0B2E22]" />
             <span>{job.jobType}</span>
           </span>
         </div>
 
         {/* Job Description Preview */}
-        <p className="text-xs text-[#0F1E1B]/80 line-clamp-2 leading-relaxed font-sans-body">
+        <p className="text-xs text-[#0B2E22]/80 line-clamp-2 leading-relaxed font-sans-body">
           {job.description}
         </p>
       </div>
 
       {/* Skills Match Breakdown Section */}
-      <div className="space-y-2.5 pt-2 border-t border-[#0F1E1B]/10">
+      <div className="space-y-2.5 pt-2 border-t border-[#0B2E22]/10">
         
         {/* Matched Skills */}
         {job.matchedSkills && job.matchedSkills.length > 0 && (
@@ -162,22 +162,22 @@ export default function JobCard({
         {job.missingSkills && job.missingSkills.length > 0 && (
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C1440E] flex items-center space-x-1">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0B2E22] flex items-center space-x-1">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>Missing Skills ({job.missingSkills.length})</span>
               </span>
               <button
                 type="button"
                 onClick={() => setShowSkillTips(!showSkillTips)}
-                className="text-[10px] font-bold text-[#0F1E1B]/70 hover:text-[#C1440E] flex items-center space-x-1 underline"
+                className="text-[10px] font-bold text-[#0B2E22]/70 hover:text-[#0B2E22] flex items-center space-x-1 underline"
               >
-                <Lightbulb className="w-3 h-3 text-[#F5D90A]" />
+                <Lightbulb className="w-3 h-3 text-[#C6F432]" />
                 <span>{showSkillTips ? 'Hide AI Tips' : 'Improvement Tips'}</span>
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {job.missingSkills.map((skill, i) => (
-                <span key={i} className="text-[11px] font-bold bg-[#C1440E]/10 text-[#C1440E] border border-[#C1440E]/20 px-2 py-0.5 rounded-md">
+                <span key={i} className="text-[11px] font-bold bg-[#0B2E22]/10 text-[#0B2E22] border border-[#0B2E22]/20 px-2 py-0.5 rounded-md">
                   + {skill}
                 </span>
               ))}
@@ -187,16 +187,16 @@ export default function JobCard({
 
         {/* Skill Improvement Recommendations Accordion */}
         {showSkillTips && job.skillRecommendations && job.skillRecommendations.length > 0 && (
-          <div className="bg-[#F5F2E6] border border-[#0F1E1B]/20 rounded-xl p-3 space-y-2 text-xs text-[#0F1E1B]">
-            <p className="font-bold text-[#C1440E] flex items-center space-x-1">
+          <div className="bg-[#FAFAF7] border border-[#0B2E22]/20 rounded-xl p-3 space-y-2 text-xs text-[#0B2E22]">
+            <p className="font-bold text-[#0B2E22] flex items-center space-x-1">
               <Sparkles className="w-3.5 h-3.5" />
               <span>AI Recommendations to Boost Match Score:</span>
             </p>
             <ul className="space-y-1.5 pl-2">
               {job.skillRecommendations.map((rec, idx) => (
                 <li key={idx} className="text-[11px] leading-snug">
-                  <span className="font-bold text-[#0F1E1B]">• {rec.skill}: </span>
-                  <span className="text-[#0F1E1B]/80">{rec.recommendation}</span>
+                  <span className="font-bold text-[#0B2E22]">• {rec.skill}: </span>
+                  <span className="text-[#0B2E22]/80">{rec.recommendation}</span>
                 </li>
               ))}
             </ul>
@@ -206,12 +206,12 @@ export default function JobCard({
 
       {/* Explicit Application Confirmation Drawer */}
       {showApplyConfirm && !isApplied && (
-        <div className="bg-[#FAF8F0] border-2 border-emerald-600 rounded-xl p-3 space-y-2 text-xs">
+        <div className="bg-[#FAFAF7] border-2 border-emerald-600 rounded-xl p-3 space-y-2 text-xs">
           <div className="flex items-center space-x-1.5 font-bold text-emerald-950">
             <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
             <span>Did you submit your application on the employer portal?</span>
           </div>
-          <p className="text-[11px] text-[#0F1E1B]/70 font-medium leading-tight">
+          <p className="text-[11px] text-[#0B2E22]/70 font-medium leading-tight">
             Confirming will record this opening in your verified Application Tracker.
           </p>
           <div className="flex items-center space-x-2 pt-1">
@@ -226,7 +226,7 @@ export default function JobCard({
             <button
               type="button"
               onClick={() => setShowApplyConfirm(false)}
-              className="px-2.5 py-1 text-xs font-bold text-[#0F1E1B]/70 hover:text-[#0F1E1B] cursor-pointer"
+              className="px-2.5 py-1 text-xs font-bold text-[#0B2E22]/70 hover:text-[#0B2E22] cursor-pointer"
             >
               Not Yet
             </button>
@@ -235,7 +235,7 @@ export default function JobCard({
       )}
 
       {/* Action Buttons Grid */}
-      <div className="pt-3 border-t border-[#0F1E1B]/10 grid grid-cols-1 xs:grid-cols-2 gap-2">
+      <div className="pt-3 border-t border-[#0B2E22]/10 grid grid-cols-1 xs:grid-cols-2 gap-2">
         {isApplied ? (
           <div className="px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-400 flex items-center justify-center space-x-1.5 shadow-xs min-h-[38px]">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
@@ -244,26 +244,26 @@ export default function JobCard({
         ) : (
           <button
             onClick={handleOpenExternalSite}
-            className="px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#0F1E1B] text-[#FDFBF3] hover:bg-[#1A332E] transition-all flex items-center justify-center space-x-1.5 shadow-xs cursor-pointer min-h-[38px]"
+            className="px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#0B2E22] text-white hover:bg-[#0B2E22] transition-all flex items-center justify-center space-x-1.5 shadow-xs cursor-pointer min-h-[38px]"
           >
             <span>Apply on Site</span>
-            <ExternalLink className="w-3.5 h-3.5 text-[#F5D90A]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#C6F432]" />
           </button>
         )}
 
         <button
           onClick={handleStartInterview}
-          className="px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#F5D90A] text-[#0F1E1B] hover:bg-[#e0c609] border-2 border-[#0F1E1B] transition-all flex items-center justify-center space-x-1.5 font-sans-body min-h-[38px] cursor-pointer"
+          className="px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#C6F432] text-[#0B2E22] hover:bg-[#e0c609] border border-[#0B2E22]/15 transition-all flex items-center justify-center space-x-1.5 font-sans-body min-h-[38px] cursor-pointer"
         >
-          <PlayCircle className="w-3.5 h-3.5 text-[#0F1E1B]" />
+          <PlayCircle className="w-3.5 h-3.5 text-[#0B2E22]" />
           <span>Start Interview</span>
         </button>
 
         <button
           onClick={handleGenerateCoverLetter}
-          className="px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#F5F2E6] text-[#0F1E1B] hover:bg-[#E6E4DC] border border-[#0F1E1B]/20 transition-all flex items-center justify-center space-x-1.5 min-h-[38px] cursor-pointer"
+          className="px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#FAFAF7] text-[#0B2E22] hover:bg-[#FAFAF7] border border-[#0B2E22]/20 transition-all flex items-center justify-center space-x-1.5 min-h-[38px] cursor-pointer"
         >
-          <FileText className="w-3.5 h-3.5 text-[#C1440E]" />
+          <FileText className="w-3.5 h-3.5 text-[#0B2E22]" />
           <span>AI Cover Letter</span>
         </button>
 
@@ -272,8 +272,8 @@ export default function JobCard({
           disabled={saving}
           className={`px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition-all flex items-center justify-center space-x-1.5 min-h-[38px] cursor-pointer ${
             isSaved
-              ? 'bg-[#C1440E]/10 text-[#C1440E] border-[#C1440E]'
-              : 'bg-[#F5F2E6] text-[#0F1E1B] border-[#0F1E1B]/20 hover:border-[#0F1E1B]'
+              ? 'bg-[#0B2E22]/10 text-[#0B2E22] border-[#0B2E22]'
+              : 'bg-[#FAFAF7] text-[#0B2E22] border-[#0B2E22]/20 hover:border-[#0B2E22]'
           }`}
         >
           <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />

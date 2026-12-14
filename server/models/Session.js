@@ -60,6 +60,18 @@ const sessionSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    cameraOffSeconds: {
+      type: Number,
+      default: 0,
+    },
+    totalDurationSeconds: {
+      type: Number,
+      default: 0,
+    },
+    allUnanswered: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

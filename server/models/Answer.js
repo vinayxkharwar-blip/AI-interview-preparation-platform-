@@ -30,6 +30,27 @@ const answerSchema = new mongoose.Schema(
       enum: ['text', 'audio'],
       default: 'text',
     },
+    status: {
+      type: String,
+      enum: ['answered', 'no_answer'],
+      default: 'answered',
+    },
+    speechSeconds: {
+      type: Number,
+      default: null,
+    },
+    noSpeechProb: {
+      type: Number,
+      default: null,
+    },
+    avgLogprob: {
+      type: Number,
+      default: null,
+    },
+    rejectionReason: {
+      type: String,
+      default: null,
+    },
     evaluationStatus: {
       type: String,
       enum: ['PENDING', 'COMPLETED', 'FAILED'],

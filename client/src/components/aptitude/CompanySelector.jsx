@@ -155,20 +155,20 @@ export const CompanySelector = ({
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Top Banner & Control Bar */}
-      <div className="bg-[#FDFBF3] p-6 sm:p-8 rounded-3xl border-2 border-[#0F1E1B] editorial-shadow flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#0B2E22]/15 editorial-shadow flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="bg-[#F5D90A] text-[#0F1E1B] px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">
+            <span className="bg-[#C6F432] text-[#0B2E22] px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider">
               {copy.banner.eyebrow}
             </span>
-            <span className="text-xs font-bold text-[#0F1E1B]/60">
+            <span className="text-xs font-bold text-[#0B2E22]/60">
               {copy.banner.subtitleBadge}
             </span>
           </div>
-          <h2 className="font-serif-headline text-2xl sm:text-3xl font-black text-[#0F1E1B] mt-1">
+          <h2 className="font-serif-headline text-2xl sm:text-3xl font-black text-[#0B2E22] mt-1">
             {copy.banner.heading}
           </h2>
-          <p className="text-xs sm:text-sm text-[#0F1E1B]/70 max-w-2xl mt-1 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#0B2E22]/70 max-w-2xl mt-1 leading-relaxed">
             {copy.banner.description}
           </p>
         </div>
@@ -178,8 +178,8 @@ export const CompanySelector = ({
             onClick={() => setActiveTab('analytics')}
             className={`flex items-center space-x-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border-2 transition-all ${
               activeTab === 'analytics'
-                ? 'bg-[#0F1E1B] text-[#FDFBF3] border-[#0F1E1B]'
-                : 'bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] border-[#0F1E1B] editorial-shadow-sm'
+                ? 'bg-[#0B2E22] text-white border-[#0B2E22]'
+                : 'bg-white hover:bg-[#FAFAF7] text-[#0B2E22] border-[#0B2E22] editorial-shadow-sm'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5 text-emerald-600" />
@@ -188,18 +188,18 @@ export const CompanySelector = ({
 
           <button
             onClick={onOpenHistory}
-            className="flex items-center space-x-1.5 bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] px-3.5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all"
+            className="flex items-center space-x-1.5 bg-white hover:bg-[#FAFAF7] text-[#0B2E22] px-3.5 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all"
           >
-            <History className="w-3.5 h-3.5 text-[#C1440E]" />
+            <History className="w-3.5 h-3.5 text-[#0B2E22]" />
             <span>{copy.banner.attemptHistoryButton}</span>
           </button>
 
           {user?.role === 'admin' && (
             <button
               onClick={onOpenAdminStudio}
-              className="flex items-center space-x-1.5 bg-[#0F1E1B] hover:bg-[#1A332E] text-[#FDFBF3] px-3.5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all"
+              className="flex items-center space-x-1.5 bg-[#0B2E22] hover:bg-[#0B2E22] text-white px-3.5 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all"
             >
-              <UploadCloud className="w-3.5 h-3.5 text-[#F5D90A]" />
+              <UploadCloud className="w-3.5 h-3.5 text-[#C6F432]" />
               <span>{copy.banner.adminStudioButton}</span>
             </button>
           )}
@@ -207,18 +207,18 @@ export const CompanySelector = ({
       </div>
 
       {/* Navigation Tabs Header */}
-      <div className="flex border-b-2 border-[#0F1E1B]/20">
+      <div className="flex border-b-2 border-[#0B2E22]/20">
         <button
           onClick={() => setActiveTab('company_prep')}
           className={`flex items-center space-x-2 py-3 px-6 text-xs sm:text-sm font-black border-b-4 -mb-[3px] transition-all ${
             activeTab === 'company_prep'
-              ? 'border-[#C1440E] text-[#0F1E1B] bg-white rounded-t-xl'
-              : 'border-transparent text-[#0F1E1B]/60 hover:text-[#0F1E1B]'
+              ? 'border-[#0B2E22] text-[#0B2E22] bg-white rounded-t-xl'
+              : 'border-transparent text-[#0B2E22]/60 hover:text-[#0B2E22]'
           }`}
         >
-          <Building2 className="w-4 h-4 text-[#C1440E]" />
+          <Building2 className="w-4 h-4 text-[#0B2E22]" />
           <span>{copy.tabs.companyPrep}</span>
-          <span className="bg-[#F5D90A] text-[#0F1E1B] text-[10px] font-black px-2 py-0.5 rounded-full ml-1.5">
+          <span className="bg-[#C6F432] text-[#0B2E22] text-[10px] font-black px-2 py-0.5 rounded-full ml-1.5">
             {copy.tabs.companiesBadge}
           </span>
         </button>
@@ -227,13 +227,13 @@ export const CompanySelector = ({
           onClick={() => setActiveTab('topic_practice')}
           className={`flex items-center space-x-2 py-3 px-6 text-xs sm:text-sm font-black border-b-4 -mb-[3px] transition-all ${
             activeTab === 'topic_practice'
-              ? 'border-[#C1440E] text-[#0F1E1B] bg-white rounded-t-xl'
-              : 'border-transparent text-[#0F1E1B]/60 hover:text-[#0F1E1B]'
+              ? 'border-[#0B2E22] text-[#0B2E22] bg-white rounded-t-xl'
+              : 'border-transparent text-[#0B2E22]/60 hover:text-[#0B2E22]'
           }`}
         >
           <Layers className="w-4 h-4 text-indigo-600" />
           <span>{copy.tabs.topicPractice}</span>
-          <span className="bg-[#F5F2E6] text-[#0F1E1B] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#0F1E1B]/20 ml-1.5">
+          <span className="bg-[#FAFAF7] text-[#0B2E22] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#0B2E22]/20 ml-1.5">
             {copy.tabs.subtopicsBadge}
           </span>
         </button>
@@ -242,8 +242,8 @@ export const CompanySelector = ({
           onClick={() => setActiveTab('analytics')}
           className={`flex items-center space-x-2 py-3 px-6 text-xs sm:text-sm font-black border-b-4 -mb-[3px] transition-all ${
             activeTab === 'analytics'
-              ? 'border-[#C1440E] text-[#0F1E1B] bg-white rounded-t-xl'
-              : 'border-transparent text-[#0F1E1B]/60 hover:text-[#0F1E1B]'
+              ? 'border-[#0B2E22] text-[#0B2E22] bg-white rounded-t-xl'
+              : 'border-transparent text-[#0B2E22]/60 hover:text-[#0B2E22]'
           }`}
         >
           <BarChart3 className="w-4 h-4 text-emerald-600" />
@@ -256,18 +256,18 @@ export const CompanySelector = ({
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-serif-headline text-lg font-black text-[#0F1E1B]">
+              <h3 className="font-serif-headline text-lg font-black text-[#0B2E22]">
                 {copy.grid.heading}
               </h3>
-              <p className="text-xs text-[#0F1E1B]/60">
+              <p className="text-xs text-[#0B2E22]/60">
                 {copy.grid.subheading}
               </p>
             </div>
             <button
               onClick={() => setShowCustomCompanyModal(true)}
-              className="flex items-center space-x-1.5 bg-[#0F1E1B] hover:bg-[#1A332E] text-[#FDFBF3] px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-transform hover:scale-102"
+              className="flex items-center space-x-1.5 bg-[#0B2E22] hover:bg-[#0B2E22] text-white px-3.5 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-transform hover:scale-102"
             >
-              <PlusCircle className="w-3.5 h-3.5 text-[#F5D90A]" />
+              <PlusCircle className="w-3.5 h-3.5 text-[#C6F432]" />
               <span>{copy.grid.configureOtherButton}</span>
             </button>
           </div>
@@ -280,7 +280,7 @@ export const CompanySelector = ({
               return (
                 <div
                   key={comp.company}
-                  className="bg-white rounded-2xl border-2 border-[#0F1E1B] editorial-shadow p-5 flex flex-col justify-between hover:border-[#C1440E] transition-all group"
+                  className="bg-white rounded-2xl border border-[#0B2E22]/15 editorial-shadow p-5 flex flex-col justify-between hover:border-[#0B2E22] transition-all group"
                 >
                   {/* Card Header */}
                   <div>
@@ -300,32 +300,32 @@ export const CompanySelector = ({
                       )}
                     </div>
 
-                    <h4 className="font-serif-headline text-xl font-black text-[#0F1E1B] group-hover:text-[#C1440E] transition-colors">
+                    <h4 className="font-serif-headline text-xl font-black text-[#0B2E22] group-hover:text-[#0B2E22] transition-colors">
                       {comp.company}
                     </h4>
-                    <p className="text-xs font-bold text-[#C1440E] mt-0.5 line-clamp-1">
+                    <p className="text-xs font-bold text-[#0B2E22] mt-0.5 line-clamp-1">
                       {comp.examTitle}
                     </p>
-                    <p className="text-[11px] text-[#0F1E1B]/60 mt-1 line-clamp-2">
+                    <p className="text-[11px] text-[#0B2E22]/60 mt-1 line-clamp-2">
                       {comp.intro || comp.tagline}
                     </p>
 
                     {/* Metadata Badges Bar */}
-                    <div className="mt-3.5 pt-3 border-t border-[#0F1E1B]/10 grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
-                      <div className="bg-[#FDFBF3] p-1.5 rounded-lg border border-[#0F1E1B]/10">
-                        <span className="text-[#0F1E1B]/60 block uppercase">{copy.grid.durationLabel}</span>
-                        <span className="text-xs font-black text-[#0F1E1B]">
+                    <div className="mt-3.5 pt-3 border-t border-[#0B2E22]/10 grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
+                      <div className="bg-white p-1.5 rounded-lg border border-[#0B2E22]/10">
+                        <span className="text-[#0B2E22]/60 block uppercase">{copy.grid.durationLabel}</span>
+                        <span className="text-xs font-black text-[#0B2E22]">
                           {comp.expectedDurationMinutes}m
                         </span>
                       </div>
-                      <div className="bg-[#FDFBF3] p-1.5 rounded-lg border border-[#0F1E1B]/10">
-                        <span className="text-[#0F1E1B]/60 block uppercase">{copy.grid.cutoffLabel}</span>
-                        <span className="text-xs font-black text-[#0F1E1B]">
+                      <div className="bg-white p-1.5 rounded-lg border border-[#0B2E22]/10">
+                        <span className="text-[#0B2E22]/60 block uppercase">{copy.grid.cutoffLabel}</span>
+                        <span className="text-xs font-black text-[#0B2E22]">
                           {comp.passCutoffPercentage}%
                         </span>
                       </div>
-                      <div className="bg-[#FDFBF3] p-1.5 rounded-lg border border-[#0F1E1B]/10">
-                        <span className="text-[#0F1E1B]/60 block uppercase">{copy.grid.questionsLabel}</span>
+                      <div className="bg-white p-1.5 rounded-lg border border-[#0B2E22]/10">
+                        <span className="text-[#0B2E22]/60 block uppercase">{copy.grid.questionsLabel}</span>
                         <span className="text-xs font-black text-emerald-700">
                           {comp.totalQuestions || 15} {copy.customModal.questionCountSuffix}
                         </span>
@@ -334,7 +334,7 @@ export const CompanySelector = ({
 
                     {/* Difficulty Distribution Bar */}
                     <div className="mt-3">
-                      <div className="flex items-center justify-between text-[10px] font-bold text-[#0F1E1B]/60 mb-1">
+                      <div className="flex items-center justify-between text-[10px] font-bold text-[#0B2E22]/60 mb-1">
                         <span>{copy.grid.difficultyMixLabel}</span>
                         <span>
                           E: {comp.difficultyDistribution?.Easy || '30%'} | M:{' '}
@@ -351,23 +351,23 @@ export const CompanySelector = ({
                   </div>
 
                   {/* Card Action Buttons */}
-                  <div className="mt-5 pt-3 border-t border-[#0F1E1B]/15 space-y-2">
+                  <div className="mt-5 pt-3 border-t border-[#0B2E22]/15 space-y-2">
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => handleStartQuickPractice(comp)}
                         disabled={actionLoading}
-                        className="w-full bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] py-2 px-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] transition-transform hover:scale-102 flex items-center justify-center space-x-1"
+                        className="w-full bg-white hover:bg-[#FAFAF7] text-[#0B2E22] py-2 px-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 transition-transform hover:scale-102 flex items-center justify-center space-x-1"
                       >
-                        <Play className="w-3 h-3 fill-current text-[#C1440E]" />
+                        <Play className="w-3 h-3 fill-current text-[#0B2E22]" />
                         <span>{copy.grid.practiceButton}</span>
                       </button>
 
                       <button
                         onClick={() => handleStartFullMock(comp)}
                         disabled={actionLoading}
-                        className="w-full bg-[#0F1E1B] hover:bg-[#1A332E] text-white py-2 px-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] transition-transform hover:scale-102 flex items-center justify-center space-x-1"
+                        className="w-full bg-[#0B2E22] hover:bg-[#0B2E22] text-white py-2 px-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 transition-transform hover:scale-102 flex items-center justify-center space-x-1"
                       >
-                        <Award className="w-3 h-3 text-[#F5D90A]" />
+                        <Award className="w-3 h-3 text-[#C6F432]" />
                         <span>{copy.grid.fullMockPrefix} ({comp.fullMockQuestionCount || 20} {copy.customModal.questionCountSuffix})</span>
                       </button>
                     </div>
@@ -375,7 +375,7 @@ export const CompanySelector = ({
                     <div className="flex items-center justify-between pt-1 text-[11px] font-bold">
                       <button
                         onClick={() => handleOpenPattern(comp)}
-                        className="text-[#C1440E] hover:underline flex items-center space-x-1"
+                        className="text-[#0B2E22] hover:underline flex items-center space-x-1"
                       >
                         <Info className="w-3 h-3" />
                         <span>{copy.grid.viewPatternButton}</span>
@@ -383,7 +383,7 @@ export const CompanySelector = ({
 
                       <button
                         onClick={() => setDrawerCompany(comp)}
-                        className="text-[#0F1E1B]/60 hover:text-[#0F1E1B] hover:underline flex items-center space-x-1"
+                        className="text-[#0B2E22]/60 hover:text-[#0B2E22] hover:underline flex items-center space-x-1"
                       >
                         <SlidersHorizontal className="w-3 h-3" />
                         <span>{copy.grid.customSetupButton}</span>
@@ -395,28 +395,28 @@ export const CompanySelector = ({
             })}
 
             {/* 10th Card: Configure Custom Company */}
-            <div className="bg-[#FDFBF3] rounded-2xl border-2 border-dashed border-[#0F1E1B]/30 p-6 flex flex-col justify-between hover:border-[#0F1E1B] transition-all text-center">
+            <div className="bg-white rounded-2xl border-2 border-dashed border-[#0B2E22]/30 p-6 flex flex-col justify-between hover:border-[#0B2E22] transition-all text-center">
               <div>
-                <span className="w-12 h-12 mx-auto rounded-2xl bg-white border border-[#0F1E1B]/20 flex items-center justify-center shadow-xs text-[#0F1E1B] mb-3">
-                  <PlusCircle className="w-6 h-6 text-[#C1440E]" />
+                <span className="w-12 h-12 mx-auto rounded-2xl bg-white border border-[#0B2E22]/20 flex items-center justify-center shadow-xs text-[#0B2E22] mb-3">
+                  <PlusCircle className="w-6 h-6 text-[#0B2E22]" />
                 </span>
-                <h4 className="font-serif-headline text-lg font-black text-[#0F1E1B]">
+                <h4 className="font-serif-headline text-lg font-black text-[#0B2E22]">
                   {copy.otherCompanyCard.title}
                 </h4>
-                <p className="text-xs font-bold text-[#C1440E] mt-0.5">
+                <p className="text-xs font-bold text-[#0B2E22] mt-0.5">
                   {copy.otherCompanyCard.subtitle}
                 </p>
-                <p className="text-[11px] text-[#0F1E1B]/60 mt-1 leading-relaxed">
+                <p className="text-[11px] text-[#0B2E22]/60 mt-1 leading-relaxed">
                   {copy.otherCompanyCard.description}
                 </p>
               </div>
 
-              <div className="mt-6 pt-3 border-t border-[#0F1E1B]/15">
+              <div className="mt-6 pt-3 border-t border-[#0B2E22]/15">
                 <button
                   onClick={() => setShowCustomCompanyModal(true)}
-                  className="w-full bg-[#0F1E1B] hover:bg-[#1A332E] text-[#FDFBF3] py-2.5 px-4 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm flex items-center justify-center space-x-1.5 transition-transform hover:scale-102"
+                  className="w-full bg-[#0B2E22] hover:bg-[#0B2E22] text-white py-2.5 px-4 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm flex items-center justify-center space-x-1.5 transition-transform hover:scale-102"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#F5D90A]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#C6F432]" />
                   <span>{copy.otherCompanyCard.button}</span>
                 </button>
               </div>
@@ -437,15 +437,15 @@ export const CompanySelector = ({
 
       {/* CUSTOM SETUP MODAL / DRAWER */}
       {drawerCompany && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1E1B]/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-[#FDFBF3] w-full max-w-md rounded-3xl border-2 border-[#0F1E1B] editorial-shadow-lg p-6 space-y-4">
-            <div className="flex items-center justify-between border-b-2 border-[#0F1E1B]/15 pb-3">
-              <h3 className="font-serif-headline text-lg font-black text-[#0F1E1B]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B2E22]/60 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white w-full max-w-md rounded-3xl border border-[#0B2E22]/15 editorial-shadow-lg p-6 space-y-4">
+            <div className="flex items-center justify-between border-b-2 border-[#0B2E22]/15 pb-3">
+              <h3 className="font-serif-headline text-lg font-black text-[#0B2E22]">
                 {copy.customModal.titlePrefix} {drawerCompany.company}
               </h3>
               <button
                 onClick={() => setDrawerCompany(null)}
-                className="text-xs font-black text-[#0F1E1B]/60 hover:text-[#0F1E1B]"
+                className="text-xs font-black text-[#0B2E22]/60 hover:text-[#0B2E22]"
               >
                 {copy.customModal.closeLabel}
               </button>
@@ -453,11 +453,11 @@ export const CompanySelector = ({
 
             <div className="space-y-3 text-xs font-bold">
               <div>
-                <label className="text-[#0F1E1B]/70 uppercase block mb-1">{copy.customModal.targetCategoryLabel}</label>
+                <label className="text-[#0B2E22]/70 uppercase block mb-1">{copy.customModal.targetCategoryLabel}</label>
                 <select
                   value={selectedTopic}
                   onChange={(e) => setSelectedTopic(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white font-bold"
                 >
                   <option value="All Topics">{copy.customModal.topicOptions.all}</option>
                   <option value="Quantitative Aptitude">{copy.customModal.topicOptions.quant}</option>
@@ -469,11 +469,11 @@ export const CompanySelector = ({
               </div>
 
               <div>
-                <label className="text-[#0F1E1B]/70 uppercase block mb-1">{copy.customModal.difficultyLevelLabel}</label>
+                <label className="text-[#0B2E22]/70 uppercase block mb-1">{copy.customModal.difficultyLevelLabel}</label>
                 <select
                   value={selectedDifficulty}
                   onChange={(e) => setSelectedDifficulty(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white font-bold"
                 >
                   <option value="All Difficulties">{copy.customModal.difficultyOptions.all}</option>
                   <option value="Easy">{copy.customModal.difficultyOptions.easy}</option>
@@ -484,11 +484,11 @@ export const CompanySelector = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[#0F1E1B]/70 uppercase block mb-1">{copy.customModal.questionsLabel}</label>
+                  <label className="text-[#0B2E22]/70 uppercase block mb-1">{copy.customModal.questionsLabel}</label>
                   <select
                     value={questionCount}
                     onChange={(e) => setQuestionCount(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white font-bold"
                   >
                     <option value={5}>5 {copy.customModal.questionCountSuffix}</option>
                     <option value={10}>10 {copy.customModal.questionCountSuffix}</option>
@@ -498,11 +498,11 @@ export const CompanySelector = ({
                 </div>
 
                 <div>
-                  <label className="text-[#0F1E1B]/70 uppercase block mb-1">{copy.customModal.negativeMarkLabel}</label>
+                  <label className="text-[#0B2E22]/70 uppercase block mb-1">{copy.customModal.negativeMarkLabel}</label>
                   <select
                     value={negativeMarking}
                     onChange={(e) => setNegativeMarking(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white font-bold"
+                    className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white font-bold"
                   >
                     <option value={0}>{copy.customModal.negativeMarkOptions.none}</option>
                     <option value={0.25}>{copy.customModal.negativeMarkOptions.quarter}</option>
@@ -512,17 +512,17 @@ export const CompanySelector = ({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#0F1E1B]/15 flex items-center justify-end space-x-2">
+            <div className="pt-3 border-t border-[#0B2E22]/15 flex items-center justify-end space-x-2">
               <button
                 onClick={() => setDrawerCompany(null)}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#0F1E1B]/70 hover:bg-[#F5F2E6]"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#0B2E22]/70 hover:bg-[#FAFAF7]"
               >
                 {copy.customModal.cancelButton}
               </button>
               <button
                 onClick={handleLaunchCustomConfigured}
                 disabled={actionLoading}
-                className="bg-[#C1440E] text-white px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm"
+                className="bg-[#0B2E22] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm"
               >
                 {copy.customModal.launchButton}
               </button>

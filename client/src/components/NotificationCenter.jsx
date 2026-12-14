@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, CheckCircle2, Sparkles, Briefcase, FileText, X } from 'lucide-react';
+import { Bell, Sparkles, Briefcase, FileText, X } from 'lucide-react';
 
 export default function NotificationCenter() {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,33 +38,28 @@ export default function NotificationCenter() {
 
   return (
     <div className="relative">
-      
-      {/* Bell Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 text-[#0F1E1B]/80 hover:text-[#0F1E1B] hover:bg-[#F5F2E6] rounded-xl border-2 border-transparent hover:border-[#0F1E1B]/20 transition-all relative"
+        className="p-2.5 text-[#0B2E22]/80 hover:text-[#0B2E22] hover:bg-[#FAFAF7] rounded-full border border-transparent hover:border-[#0B2E22]/12 transition-colors relative cursor-pointer"
         title="Notifications"
       >
-        <Bell className="w-4 h-4 text-[#0F1E1B]" />
+        <Bell className="w-4 h-4 text-[#0B2E22]" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#C1440E] border-2 border-[#FDFBF3]"></span>
+          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#C6F432] border border-[#0B2E22]"></span>
         )}
       </button>
 
-      {/* Notification Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#FDFBF3] border-3 border-[#0F1E1B] rounded-2xl shadow-xl z-50 overflow-hidden font-sans-body animate-fadeIn">
-          
-          {/* Header */}
-          <div className="bg-[#0F1E1B] text-[#FDFBF3] p-3.5 flex items-center justify-between">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#0B2E22]/15 rounded-[20px] shadow-xl z-50 overflow-hidden font-sans-body animate-fadeIn">
+          <div className="bg-[#0B2E22] text-white p-4 flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Bell className="w-4 h-4 text-[#F5D90A]" />
-              <h4 className="text-xs font-black font-serif-headline text-[#FDFBF3]">
-                Career Notifications
+              <Bell className="w-4 h-4 text-[#C6F432]" />
+              <h4 className="text-sm font-serif-headline font-normal text-white">
+                Notifications
               </h4>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.2 rounded-md bg-[#C1440E] text-[#FDFBF3] text-[10px] font-bold">
-                  {unreadCount} New
+                <span className="px-2 py-0.5 rounded-full bg-[#C6F432] text-[#0B2E22] text-[10px] font-semibold">
+                  {unreadCount} new
                 </span>
               )}
             </div>
@@ -73,40 +68,39 @@ export default function NotificationCenter() {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllRead}
-                  className="text-[10px] font-bold text-[#F5D90A] hover:underline"
+                  className="text-xs font-medium text-[#C6F432] hover:underline cursor-pointer"
                 >
                   Mark all read
                 </button>
               )}
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-[#FDFBF3]/70 hover:text-white p-1"
+                className="text-white/70 hover:text-white p-1 cursor-pointer"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* List Container */}
-          <div className="divide-y border-[#0F1E1B]/10 max-h-80 overflow-y-auto">
+          <div className="divide-y divide-[#0B2E22]/10 max-h-80 overflow-y-auto">
             {notifications.map((n) => {
               const Icon = n.icon;
               return (
                 <div
                   key={n.id}
-                  className={`p-3.5 flex items-start space-x-3 transition-colors ${
-                    !n.read ? 'bg-[#F5F2E6]/80 font-bold' : 'hover:bg-[#F5F2E6]/40'
+                  className={`p-4 flex items-start space-x-3 transition-colors ${
+                    !n.read ? 'bg-[#FAFAF7] font-medium' : 'hover:bg-[#FAFAF7]/60'
                   }`}
                 >
-                  <div className="p-2 rounded-xl bg-[#0F1E1B] text-[#F5D90A] shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-full bg-[#0B2E22] text-[#C6F432] flex items-center justify-center shrink-0 mt-0.5">
                     <Icon className="w-3.5 h-3.5" />
                   </div>
                   <div className="space-y-0.5 flex-1">
-                    <div className="flex items-center justify-between text-xs text-[#0F1E1B]">
-                      <span className="font-bold">{n.title}</span>
-                      <span className="text-[10px] font-semibold text-[#0F1E1B]/60">{n.time}</span>
+                    <div className="flex items-center justify-between text-xs text-[#0B2E22]">
+                      <span className="font-semibold">{n.title}</span>
+                      <span className="text-[11px] text-[#0B2E22]/55">{n.time}</span>
                     </div>
-                    <p className="text-[11px] text-[#0F1E1B]/80 font-medium leading-snug">
+                    <p className="text-xs text-[#0B2E22]/75 leading-snug">
                       {n.message}
                     </p>
                   </div>
@@ -114,10 +108,8 @@ export default function NotificationCenter() {
               );
             })}
           </div>
-
         </div>
       )}
-
     </div>
   );
 }

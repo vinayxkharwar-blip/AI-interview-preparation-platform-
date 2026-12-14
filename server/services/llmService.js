@@ -250,8 +250,21 @@ const mockLLMResponse = (prompt) => {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const callOpenAIWithRetry = async (modelName, prompt, systemMessage, maxRetries = 3) => {
+const callOpenAIWithRetry = async (
+  modelName,
+  prompt,
+  systemMessage,
+  maxRetries = 3,
+  options = {}
+) => {
+  const temperature = typeof options.temperature === 'number' ? options.temperature : 0.7;
+  const responseFormat = options.responseFormat || { type: 'json_object' };
+  const enforceJsonSuffix = options.responseFormat
+    ? systemMessage
+    : `${systemMessage}\n\nIMPORTANT: Respond strictly with a valid JSON object matching the requested schema. Do not include markdown code block syntax if possible, just raw JSON.`;
+
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const reqStart = Date.now();
     try {
       console.log(`[OpenAI API] Attempt ${attempt}/${maxRetries} calling model "${modelName}"...`);
       const response = await openaiClient.chat.completions.create({
@@ -259,18 +272,23 @@ const callOpenAIWithRetry = async (modelName, prompt, systemMessage, maxRetries 
         messages: [
           {
             role: 'system',
-            content: `${systemMessage}\n\nIMPORTANT: Respond strictly with a valid JSON object matching the requested schema. Do not include markdown code block syntax if possible, just raw JSON.`,
+            content: enforceJsonSuffix,
           },
           {
             role: 'user',
             content: prompt,
           },
         ],
-        response_format: { type: 'json_object' },
-        temperature: 0.7,
+        response_format: responseFormat,
+        temperature,
       });
 
-      return response.choices[0]?.message?.content || '{}';
+      const latencyMs = Date.now() - reqStart;
+      console.log('[LLM Latency]', { model: modelName, attempt, latencyMs });
+      return {
+        rawContent: response.choices[0]?.message?.content || '{}',
+        latencyMs,
+      };
     } catch (err) {
       const status = err.status || err.statusCode || (err.message && err.message.includes('429') ? 429 : 500);
       const safeErrMsg = (err.message || '').replace(/sk-[a-zA-Z0-9_\-]+/gi, 'sk-***REDACTED***');
@@ -288,6 +306,125 @@ const callOpenAIWithRetry = async (modelName, prompt, systemMessage, maxRetries 
       throw err;
     }
   }
+};
+
+export const ANSWER_EVAL_JSON_SCHEMA = {
+  name: 'interview_answer_evaluation',
+  strict: true,
+  schema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['answered', 'scores', 'strengths', 'improvements', 'summary'],
+    properties: {
+      answered: { type: 'boolean' },
+      scores: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['clarity', 'depth', 'star', 'confidence'],
+        properties: {
+          clarity: { type: 'number' },
+          depth: { type: 'number' },
+          star: { type: 'number' },
+          confidence: { type: 'number' },
+        },
+      },
+      strengths: {
+        type: 'array',
+        items: { type: 'string' },
+      },
+      improvements: {
+        type: 'array',
+        items: { type: 'string' },
+      },
+      summary: { type: 'string' },
+    },
+  },
+};
+
+const clamp100 = (n) => {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return 0;
+  return Math.round(Math.min(100, Math.max(0, num)));
+};
+
+/**
+ * Evaluates one candidate answer with OpenAI Structured Outputs (JSON schema), temperature <= 0.2.
+ * Returns { validatedResult, rawModelOutput, meta } so raw output and validated result can be stored separately.
+ */
+export const evaluateAnswerStructured = async ({ prompt, systemMessage }) => {
+  if (!isOpenAIConfigured || !openaiClient) {
+    return {
+      validatedResult: null,
+      rawModelOutput: '',
+      meta: { source: 'mock', reason: 'openai_not_configured', latencyMs: 0 },
+    };
+  }
+
+  const preferredModel = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+  const candidateModels = [preferredModel, 'gpt-4o-mini', 'gpt-4o'].filter(
+    (m, i, arr) => m && arr.indexOf(m) === i
+  );
+
+  for (const modelName of candidateModels) {
+    try {
+      const { rawContent, latencyMs } = await callOpenAIWithRetry(
+        modelName,
+        prompt,
+        systemMessage,
+        3,
+        {
+          temperature: 0.2,
+          responseFormat: {
+            type: 'json_schema',
+            json_schema: ANSWER_EVAL_JSON_SCHEMA,
+          },
+        }
+      );
+
+      let parsed;
+      try {
+        parsed = JSON.parse(rawContent);
+      } catch (parseErr) {
+        console.error('[LLM Parse Error]', { model: modelName, message: parseErr.message });
+        continue;
+      }
+
+      const answered = Boolean(parsed?.answered);
+      const validatedResult = {
+        answered,
+        scores: answered
+          ? {
+              clarity: clamp100(parsed?.scores?.clarity),
+              depth: clamp100(parsed?.scores?.depth),
+              star: clamp100(parsed?.scores?.star),
+              confidence: clamp100(parsed?.scores?.confidence),
+            }
+          : { clarity: 0, depth: 0, star: 0, confidence: 0 },
+        strengths: Array.isArray(parsed?.strengths)
+          ? parsed.strengths.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
+          : [],
+        improvements: Array.isArray(parsed?.improvements)
+          ? parsed.improvements.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
+          : [],
+        summary: typeof parsed?.summary === 'string' ? parsed.summary.trim() : '',
+      };
+
+      return {
+        validatedResult,
+        rawModelOutput: rawContent,
+        meta: { source: 'openai', model: modelName, latencyMs },
+      };
+    } catch (err) {
+      const safeErrMsg = (err.message || '').replace(/sk-[a-zA-Z0-9_\-]+/gi, 'sk-***REDACTED***');
+      console.error('[Structured Evaluation Failure]', { model: modelName, message: safeErrMsg });
+    }
+  }
+
+  return {
+    validatedResult: null,
+    rawModelOutput: '',
+    meta: { source: 'mock', reason: 'api_fallback', latencyMs: 0 },
+  };
 };
 
 const extractNumericScore = (obj) => {
@@ -326,7 +463,7 @@ export const generateLLMJson = async (prompt, systemMessage = "You are a helpful
 
     for (const modelName of openaiModels) {
       try {
-        const rawText = await callOpenAIWithRetry(modelName, prompt, systemMessage, 3);
+        const { rawContent: rawText } = await callOpenAIWithRetry(modelName, prompt, systemMessage, 3);
 
         console.log(`[OpenAI API Success] Raw Response from "${modelName}":`);
         console.log(rawText);
@@ -337,7 +474,13 @@ export const generateLLMJson = async (prompt, systemMessage = "You are a helpful
           .replace(/```/g, '')
           .trim();
 
-        const parsed = JSON.parse(cleanedText);
+        let parsed;
+        try {
+          parsed = JSON.parse(cleanedText);
+        } catch (parseErr) {
+          console.error('[LLM Parse Error]', { model: modelName, message: parseErr.message });
+          throw parseErr;
+        }
 
         const extractedScore = extractNumericScore(parsed);
         if (extractedScore !== null) {

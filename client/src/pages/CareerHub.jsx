@@ -216,17 +216,17 @@ export default function CareerHub() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-fadeIn">
       {/* ================= 1. COMPACT HEADER ================= */}
-      <div className="bg-[#FDFBF3] rounded-2xl border-2 border-[#10221D] editorial-shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-0.5">
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-xl bg-[#10221D] text-[#FFC400] flex items-center justify-center font-bold shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-[#0B2E22] text-[#C6F432] flex items-center justify-center font-bold shadow-xs">
               <Briefcase className="w-4 h-4" />
             </div>
-            <h1 className="font-serif-headline text-2xl sm:text-3xl font-black text-[#10221D]">
+            <h1 className="font-serif-headline text-2xl sm:text-3xl font-black text-[#0B2E22]">
               Your AI Career Hub
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-[#10221D]/70 font-medium">
+          <p className="text-xs sm:text-sm text-[#0B2E22]/70 font-medium">
             Discover opportunities and manage your career journey.
           </p>
         </div>
@@ -236,25 +236,25 @@ export default function CareerHub() {
           <button
             type="button"
             onClick={() => setActiveTab('jobs')}
-            className="px-3.5 py-2 rounded-xl bg-[#10221D] hover:bg-[#1A332E] text-[#FAF8F0] font-bold text-xs border border-[#10221D] transition-colors flex items-center space-x-1.5 shadow-xs"
+            className="px-3.5 py-2 rounded-xl bg-[#0B2E22] hover:bg-[#0B2E22] text-white font-bold text-xs border border-[#0B2E22] transition-colors flex items-center space-x-1.5 shadow-xs"
           >
-            <Target className="w-3.5 h-3.5 text-[#FFC400]" />
+            <Target className="w-3.5 h-3.5 text-[#C6F432]" />
             <span>Explore Matched Jobs</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate('/cover-letter')}
-            className="px-3.5 py-2 rounded-xl bg-[#FAF8F0] hover:bg-[#F5F2E6] text-[#10221D] font-bold text-xs border border-[#10221D]/30 transition-colors flex items-center space-x-1.5"
+            className="px-3.5 py-2 rounded-xl bg-[#FAFAF7] hover:bg-[#FAFAF7] text-[#0B2E22] font-bold text-xs border border-[#0B2E22]/30 transition-colors flex items-center space-x-1.5"
           >
-            <FileText className="w-3.5 h-3.5 text-[#F47721]" />
+            <FileText className="w-3.5 h-3.5 text-[#0B2E22]" />
             <span>Generate Cover Letter</span>
           </button>
 
           <button
             type="button"
             onClick={handleRefresh}
-            className="p-2 rounded-xl bg-[#FAF8F0] hover:bg-[#F5F2E6] text-[#10221D] border border-[#10221D]/30 transition-colors"
+            className="p-2 rounded-xl bg-[#FAFAF7] hover:bg-[#FAFAF7] text-[#0B2E22] border border-[#0B2E22]/30 transition-colors"
             title="Refresh Career Hub data"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
@@ -263,16 +263,16 @@ export default function CareerHub() {
       </div>
 
       {/* ================= 2. ACTIVE RESUME SELECTOR BAR ================= */}
-      <div className="bg-[#FAF8F0] rounded-xl border border-[#10221D]/20 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div className="bg-[#FAFAF7] rounded-xl border border-[#0B2E22]/20 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div className="flex items-center space-x-2">
-          <FileCheck className="w-4 h-4 text-[#F47721] shrink-0" />
-          <span className="font-bold text-[#10221D]">Active Baseline Resume:</span>
+          <FileCheck className="w-4 h-4 text-[#0B2E22] shrink-0" />
+          <span className="font-bold text-[#0B2E22]">Active Baseline Resume:</span>
           {activeResume ? (
-            <span className="font-medium text-[#10221D]/80 truncate max-w-[200px] sm:max-w-xs">
+            <span className="font-medium text-[#0B2E22]/80 truncate max-w-[200px] sm:max-w-xs">
               <strong>{activeResume.fileName}</strong> (Role: {activeTargetRole})
             </span>
           ) : (
-            <span className="text-[#10221D]/60 italic">No resume uploaded.</span>
+            <span className="text-[#0B2E22]/60 italic">No resume uploaded.</span>
           )}
         </div>
 
@@ -281,7 +281,7 @@ export default function CareerHub() {
             <select
               value={activeResumeId}
               onChange={(e) => handleResumeSwitch(e.target.value)}
-              className="px-2.5 py-1 bg-white border border-[#10221D]/30 rounded-lg text-xs font-bold text-[#10221D] focus:outline-hidden cursor-pointer"
+              className="px-2.5 py-1 bg-white border border-[#0B2E22]/30 rounded-lg text-xs font-bold text-[#0B2E22] focus:outline-hidden cursor-pointer"
             >
               {resumes.map((r) => (
                 <option key={r._id} value={r._id}>
@@ -294,7 +294,7 @@ export default function CareerHub() {
           <button
             type="button"
             onClick={() => navigate('/resumes')}
-            className="text-xs font-bold text-[#F47721] hover:underline"
+            className="text-xs font-bold text-[#0B2E22] hover:underline"
           >
             Manage Resumes →
           </button>
@@ -302,14 +302,14 @@ export default function CareerHub() {
       </div>
 
       {/* ================= 3. INTERNAL CAREER HUB NAVIGATION ================= */}
-      <div className="flex items-center space-x-2 border-b-2 border-[#10221D]/10 pb-2 overflow-x-auto">
+      <div className="flex items-center space-x-2 border-b-2 border-[#0B2E22]/10 pb-2 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab('dashboard')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 border shrink-0 ${
             activeTab === 'dashboard'
-              ? 'bg-[#10221D] text-[#FAF8F0] border-[#10221D] shadow-xs'
-              : 'border-transparent text-[#10221D]/75 hover:bg-[#FAF8F0]'
+              ? 'bg-[#0B2E22] text-white border-[#0B2E22] shadow-xs'
+              : 'border-transparent text-[#0B2E22]/75 hover:bg-[#FAFAF7]'
           }`}
         >
           <LayoutDashboard className="w-3.5 h-3.5" />
@@ -321,11 +321,11 @@ export default function CareerHub() {
           onClick={() => setActiveTab('jobs')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 border shrink-0 ${
             activeTab === 'jobs'
-              ? 'bg-[#10221D] text-[#FAF8F0] border-[#10221D] shadow-xs'
-              : 'border-transparent text-[#10221D]/75 hover:bg-[#FAF8F0]'
+              ? 'bg-[#0B2E22] text-white border-[#0B2E22] shadow-xs'
+              : 'border-transparent text-[#0B2E22]/75 hover:bg-[#FAFAF7]'
           }`}
         >
-          <Briefcase className="w-3.5 h-3.5 text-[#FFC400]" />
+          <Briefcase className="w-3.5 h-3.5 text-[#C6F432]" />
           <span>Recommended Jobs ({jobs.length})</span>
         </button>
 
@@ -334,8 +334,8 @@ export default function CareerHub() {
           onClick={() => setActiveTab('applications')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 border shrink-0 ${
             activeTab === 'applications'
-              ? 'bg-[#10221D] text-[#FAF8F0] border-[#10221D] shadow-xs'
-              : 'border-transparent text-[#10221D]/75 hover:bg-[#FAF8F0]'
+              ? 'bg-[#0B2E22] text-white border-[#0B2E22] shadow-xs'
+              : 'border-transparent text-[#0B2E22]/75 hover:bg-[#FAFAF7]'
           }`}
         >
           <Send className="w-3.5 h-3.5 text-blue-500" />
@@ -347,8 +347,8 @@ export default function CareerHub() {
           onClick={() => setActiveTab('saved')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 border shrink-0 ${
             activeTab === 'saved'
-              ? 'bg-[#10221D] text-[#FAF8F0] border-[#10221D] shadow-xs'
-              : 'border-transparent text-[#10221D]/75 hover:bg-[#FAF8F0]'
+              ? 'bg-[#0B2E22] text-white border-[#0B2E22] shadow-xs'
+              : 'border-transparent text-[#0B2E22]/75 hover:bg-[#FAFAF7]'
           }`}
         >
           <Bookmark className="w-3.5 h-3.5 text-amber-600 fill-current" />
@@ -360,11 +360,11 @@ export default function CareerHub() {
           onClick={() => setActiveTab('resume')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 border shrink-0 ${
             activeTab === 'resume'
-              ? 'bg-[#10221D] text-[#FAF8F0] border-[#10221D] shadow-xs'
-              : 'border-transparent text-[#10221D]/75 hover:bg-[#FAF8F0]'
+              ? 'bg-[#0B2E22] text-white border-[#0B2E22] shadow-xs'
+              : 'border-transparent text-[#0B2E22]/75 hover:bg-[#FAFAF7]'
           }`}
         >
-          <FileText className="w-3.5 h-3.5 text-[#F47721]" />
+          <FileText className="w-3.5 h-3.5 text-[#0B2E22]" />
           <span>ATS Resume Breakdown</span>
         </button>
       </div>
@@ -372,8 +372,8 @@ export default function CareerHub() {
       {/* ================= 4. TAB CONTENT ================= */}
       {loading ? (
         <div className="py-20 text-center space-y-2">
-          <RefreshCw className="w-8 h-8 text-[#F47721] animate-spin mx-auto" />
-          <p className="text-xs font-bold text-[#10221D]/70">Loading Career Hub intelligence...</p>
+          <RefreshCw className="w-8 h-8 text-[#0B2E22] animate-spin mx-auto" />
+          <p className="text-xs font-bold text-[#0B2E22]/70">Loading Career Hub intelligence...</p>
         </div>
       ) : (
         <div>
@@ -398,27 +398,27 @@ export default function CareerHub() {
           {activeTab === 'jobs' && (
             <div className="space-y-4">
               {/* Search Header */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FDFBF3] p-3.5 rounded-xl border-2 border-[#10221D] editorial-shadow-sm">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-[#0B2E22]/15 editorial-shadow-sm">
                 <div className="relative w-full sm:w-80">
-                  <Search className="w-3.5 h-3.5 text-[#10221D]/50 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#0B2E22]/50 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Search by role, company, or keyword..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#10221D]/20 text-xs font-medium text-[#10221D] bg-[#FAF8F0] focus:outline-hidden focus:border-[#10221D]"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#0B2E22]/20 text-xs font-medium text-[#0B2E22] bg-[#FAFAF7] focus:outline-hidden focus:border-[#0B2E22]"
                   />
                 </div>
-                <span className="text-xs font-bold text-[#10221D]/70">
+                <span className="text-xs font-bold text-[#0B2E22]/70">
                   Showing {filteredJobs.length} Matched Openings
                 </span>
               </div>
 
               {filteredJobs.length === 0 ? (
-                <div className="text-center py-16 bg-[#FDFBF3] rounded-2xl border-2 border-[#10221D] p-6 space-y-2">
-                  <Briefcase className="w-8 h-8 text-[#10221D]/30 mx-auto" />
-                  <h3 className="font-serif-headline text-base font-bold text-[#10221D]">No Jobs Matched</h3>
-                  <p className="text-xs text-[#10221D]/60 max-w-sm mx-auto">
+                <div className="text-center py-16 bg-white rounded-2xl border border-[#0B2E22]/15 p-6 space-y-2">
+                  <Briefcase className="w-8 h-8 text-[#0B2E22]/30 mx-auto" />
+                  <h3 className="font-serif-headline text-base font-bold text-[#0B2E22]">No Jobs Matched</h3>
+                  <p className="text-xs text-[#0B2E22]/60 max-w-sm mx-auto">
                     Try refining your search keyword or updating your target engineering role.
                   </p>
                 </div>
@@ -455,10 +455,10 @@ export default function CareerHub() {
           {activeTab === 'saved' && (
             <div className="space-y-4">
               {savedJobs.length === 0 ? (
-                <div className="text-center py-16 bg-[#FDFBF3] rounded-2xl border-2 border-[#10221D] p-6 space-y-2">
-                  <Bookmark className="w-8 h-8 text-[#10221D]/30 mx-auto" />
-                  <h3 className="font-serif-headline text-base font-bold text-[#10221D]">No Saved Jobs</h3>
-                  <p className="text-xs text-[#10221D]/60 max-w-sm mx-auto">
+                <div className="text-center py-16 bg-white rounded-2xl border border-[#0B2E22]/15 p-6 space-y-2">
+                  <Bookmark className="w-8 h-8 text-[#0B2E22]/30 mx-auto" />
+                  <h3 className="font-serif-headline text-base font-bold text-[#0B2E22]">No Saved Jobs</h3>
+                  <p className="text-xs text-[#0B2E22]/60 max-w-sm mx-auto">
                     Bookmark interesting job positions to review and apply to later.
                   </p>
                 </div>
@@ -492,7 +492,7 @@ export default function CareerHub() {
                 <button
                   type="button"
                   onClick={() => navigate('/resumes')}
-                  className="text-xs font-bold text-[#F47721] hover:underline"
+                  className="text-xs font-bold text-[#0B2E22] hover:underline"
                 >
                   Go to Resume Studio to upload a new resume or manage documents →
                 </button>

@@ -56,28 +56,28 @@ export default function ApplicationTracker({ applications = [], onStatusUpdate }
     <div className="space-y-6">
       
       {/* Search and Filters */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FDFBF3] p-4 rounded-2xl border-2 border-[#0F1E1B]">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#0B2E22]/15">
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-[#0F1E1B]/50 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#0B2E22]/50 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Filter by company or role..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#0F1E1B]/20 text-xs font-bold text-[#0F1E1B] focus:outline-none focus:border-[#0F1E1B] bg-[#F5F2E6]"
+            className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#0B2E22]/20 text-xs font-bold text-[#0B2E22] focus:outline-none focus:border-[#0B2E22] bg-[#FAFAF7]"
           />
         </div>
 
         <div className="flex items-center space-x-1 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-          <span className="text-xs font-bold text-[#0F1E1B]/70 mr-1 shrink-0">Status:</span>
+          <span className="text-xs font-bold text-[#0B2E22]/70 mr-1 shrink-0">Status:</span>
           {['all', 'applied', 'pending', 'interview', 'offer', 'rejected'].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1 rounded-xl text-xs font-bold capitalize transition-all shrink-0 ${
                 statusFilter === st
-                  ? 'bg-[#0F1E1B] text-[#FDFBF3]'
-                  : 'bg-[#F5F2E6] text-[#0F1E1B] hover:bg-[#E6E4DC]'
+                  ? 'bg-[#0B2E22] text-white'
+                  : 'bg-[#FAFAF7] text-[#0B2E22] hover:bg-[#FAFAF7]'
               }`}
             >
               {st}
@@ -88,10 +88,10 @@ export default function ApplicationTracker({ applications = [], onStatusUpdate }
 
       {/* Applications Table / Cards */}
       {filteredApps.length === 0 ? (
-        <div className="text-center py-12 bg-[#FDFBF3] rounded-2xl border-2 border-[#0F1E1B] p-6 space-y-3">
-          <Briefcase className="w-10 h-10 text-[#0F1E1B]/40 mx-auto" />
-          <h3 className="text-base font-bold font-serif-headline text-[#0F1E1B]">No Applications Found</h3>
-          <p className="text-xs text-[#0F1E1B]/70 max-w-sm mx-auto">
+        <div className="text-center py-12 bg-white rounded-2xl border border-[#0B2E22]/15 p-6 space-y-3">
+          <Briefcase className="w-10 h-10 text-[#0B2E22]/40 mx-auto" />
+          <h3 className="text-base font-bold font-serif-headline text-[#0B2E22]">No Applications Found</h3>
+          <p className="text-xs text-[#0B2E22]/70 max-w-sm mx-auto">
             When you click "Apply Now" on job cards or log an application, your career pipeline will show up here.
           </p>
         </div>
@@ -102,21 +102,21 @@ export default function ApplicationTracker({ applications = [], onStatusUpdate }
             {filteredApps.map((app) => {
               const cfg = STATUS_CONFIG[app.status] || STATUS_CONFIG.applied;
               return (
-                <div key={app._id || app.id} className="p-4 bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl space-y-3 shadow-xs">
+                <div key={app._id || app.id} className="p-4 bg-white border border-[#0B2E22]/15 rounded-2xl space-y-3 shadow-xs">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center space-x-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-[#0F1E1B]/5 border border-[#0F1E1B]/15 overflow-hidden flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#0B2E22]/5 border border-[#0B2E22]/15 overflow-hidden flex items-center justify-center shrink-0">
                         {app.logo ? (
                           <img src={app.logo} alt={app.company} className="w-full h-full object-cover" />
                         ) : (
-                          <Building2 className="w-4 h-4 text-[#0F1E1B]/60" />
+                          <Building2 className="w-4 h-4 text-[#0B2E22]/60" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[#0F1E1B] font-serif-headline text-sm font-bold block truncate">
+                        <span className="text-[#0B2E22] font-serif-headline text-sm font-bold block truncate">
                           {app.company}
                         </span>
-                        <span className="text-xs font-bold text-[#0F1E1B]/80 block truncate">
+                        <span className="text-xs font-bold text-[#0B2E22]/80 block truncate">
                           {app.title}
                         </span>
                       </div>
@@ -126,7 +126,7 @@ export default function ApplicationTracker({ applications = [], onStatusUpdate }
                         href={app.applyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 rounded-lg bg-[#FAF8F0] border border-[#0F1E1B]/20 text-[#C1440E] hover:text-[#0F1E1B] shrink-0"
+                        className="p-1.5 rounded-lg bg-[#FAFAF7] border border-[#0B2E22]/20 text-[#0B2E22] hover:text-[#0B2E22] shrink-0"
                         title="Open employer portal"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -134,9 +134,9 @@ export default function ApplicationTracker({ applications = [], onStatusUpdate }
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#0F1E1B]/10 text-xs">
-                    <div className="flex items-center space-x-1 text-[#0F1E1B]/70 font-medium text-[11px]">
-                      <Calendar className="w-3 h-3 text-[#C1440E]" />
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#0B2E22]/10 text-xs">
+                    <div className="flex items-center space-x-1 text-[#0B2E22]/70 font-medium text-[11px]">
+                      <Calendar className="w-3 h-3 text-[#0B2E22]" />
                       <span>{new Date(app.appliedDate || app.createdAt).toLocaleDateString()}</span>
                     </div>
                     <select
@@ -157,11 +157,11 @@ export default function ApplicationTracker({ applications = [], onStatusUpdate }
           </div>
 
           {/* Desktop Table (Hidden on small mobile) */}
-          <div className="hidden sm:block bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl overflow-hidden shadow-xs">
+          <div className="hidden sm:block bg-white border border-[#0B2E22]/15 rounded-2xl overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[500px]">
                 <thead>
-                  <tr className="bg-[#F5F2E6] border-b-2 border-[#0F1E1B] text-xs font-extrabold text-[#0F1E1B] uppercase tracking-wider">
+                  <tr className="bg-[#FAFAF7] border-b-2 border-[#0B2E22] text-xs font-extrabold text-[#0B2E22] uppercase tracking-wider">
                     <th className="py-3 px-4">Company</th>
                     <th className="py-3 px-4">Role</th>
                     <th className="py-3 px-4">Applied Date</th>
@@ -169,42 +169,42 @@ export default function ApplicationTracker({ applications = [], onStatusUpdate }
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y border-[#0F1E1B]/10 text-xs font-bold text-[#0F1E1B]">
+                <tbody className="divide-y border-[#0B2E22]/10 text-xs font-bold text-[#0B2E22]">
                   {filteredApps.map((app) => {
                     const cfg = STATUS_CONFIG[app.status] || STATUS_CONFIG.applied;
                     const Icon = cfg.icon;
 
                     return (
-                      <tr key={app._id || app.id} className="hover:bg-[#F5F2E6]/50 transition-colors">
+                      <tr key={app._id || app.id} className="hover:bg-[#FAFAF7]/50 transition-colors">
                         
                         {/* Company Column */}
                         <td className="py-3.5 px-4 font-bold flex items-center space-x-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-[#0F1E1B]/5 border border-[#0F1E1B]/15 overflow-hidden flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#0B2E22]/5 border border-[#0B2E22]/15 overflow-hidden flex items-center justify-center shrink-0">
                             {app.logo ? (
                               <img src={app.logo} alt={app.company} className="w-full h-full object-cover" />
                             ) : (
-                              <Building2 className="w-4 h-4 text-[#0F1E1B]/60" />
+                              <Building2 className="w-4 h-4 text-[#0B2E22]/60" />
                             )}
                           </div>
-                          <span className="text-[#0F1E1B] font-serif-headline text-sm font-bold">
+                          <span className="text-[#0B2E22] font-serif-headline text-sm font-bold">
                             {app.company}
                           </span>
                         </td>
 
                         {/* Role Column */}
                         <td className="py-3.5 px-4">
-                          <span className="font-bold text-[#0F1E1B]">{app.title}</span>
+                          <span className="font-bold text-[#0B2E22]">{app.title}</span>
                           {app.location && (
-                            <span className="block text-[10px] text-[#0F1E1B]/60 font-semibold">
+                            <span className="block text-[10px] text-[#0B2E22]/60 font-semibold">
                               {app.location}
                             </span>
                           )}
                         </td>
 
                         {/* Applied Date Column */}
-                        <td className="py-3.5 px-4 text-[#0F1E1B]/80 font-medium">
+                        <td className="py-3.5 px-4 text-[#0B2E22]/80 font-medium">
                           <div className="flex items-center space-x-1">
-                            <Calendar className="w-3.5 h-3.5 text-[#C1440E]" />
+                            <Calendar className="w-3.5 h-3.5 text-[#0B2E22]" />
                             <span>{new Date(app.appliedDate || app.createdAt).toLocaleDateString()}</span>
                           </div>
                         </td>
@@ -231,7 +231,7 @@ export default function ApplicationTracker({ applications = [], onStatusUpdate }
                               href={app.applyUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center space-x-1 text-xs font-bold text-[#C1440E] hover:underline"
+                              className="inline-flex items-center space-x-1 text-xs font-bold text-[#0B2E22] hover:underline"
                             >
                               <span>Link</span>
                               <ExternalLink className="w-3 h-3" />

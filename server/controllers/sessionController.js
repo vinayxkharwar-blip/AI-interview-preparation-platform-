@@ -7,12 +7,15 @@ import Feedback from '../models/Feedback.js';
 import ImprovementPlan from '../models/ImprovementPlan.js';
 import AnalyticsSnapshot from '../models/AnalyticsSnapshot.js';
 import PlacementDrive from '../models/PlacementDrive.js';
-import { generateLLMJson } from '../services/llmService.js';
+import { generateLLMJson, evaluateAnswerStructured } from '../services/llmService.js';
 import { buildQuestionGenerationPrompt } from '../prompts/questionPrompts.js';
 import { buildImprovementPlanPrompt } from '../prompts/improvementPrompts.js';
-import { buildAnswerFeedbackPrompt } from '../prompts/feedbackPrompts.js';
+import {
+  ANSWER_EVALUATION_SYSTEM_PROMPT,
+  buildAnswerFeedbackPrompt,
+} from '../prompts/feedbackPrompts.js';
 import { checkOwnership } from '../utils/authz.js';
-import { memoryResumes } from './resumeController.js';
+import { memoryResumes, getResumeContext } from './resumeController.js';
 import { sanitizeRole } from '../utils/roleSanitizer.js';
 import { selectTechnicalQuestions } from '../services/technicalQuestionService.js';
 import { memoryPlacementDrives } from './placementController.js';
@@ -71,9 +74,12 @@ export const startSession = async (req, res) => {
         if (!checkOwnership(resumeDoc, req.user)) {
           return res.status(403).json({ message: 'Forbidden: You do not have permission to access this resume' });
         }
-        parsedResume = resumeDoc.parsedData;
+        parsedResume = resumeDoc.structuredSummary || resumeDoc.parsedData;
         validatedResumeId = resumeDoc._id;
       }
+    }
+    if (!parsedResume) {
+      parsedResume = await getResumeContext(req.user._id);
     }
     const t_resumeEnd = Date.now();
     console.log(`⏱️ [START SESSION TRACE] 1. Resume lookup: ${t_resumeEnd - t_resumeStart}ms`);
@@ -329,12 +335,24 @@ export const completeSession = async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: You do not have access to this session' });
     }
 
-    // Calculate aggregated overall score & category breakdown
+    // Exclude answers with status === 'no_answer' (and answered === false) from session score average
+    const noAnswerIds = new Set(
+      answers.filter((a) => a?.status === 'no_answer').map((a) => String(a._id))
+    );
+
     let totalScoreSum = 0;
+    let validScoredCount = 0;
     const categoryScores = {};
 
     feedbackList.forEach((fb) => {
+      if (noAnswerIds.has(String(fb.answer)) || fb?.answered === false) {
+        return;
+      }
+      if (typeof fb?.score !== 'number' || fb.score <= 0) {
+        return;
+      }
       totalScoreSum += fb.score;
+      validScoredCount += 1;
       const cat = fb.category || 'General';
       if (!categoryScores[cat]) {
         categoryScores[cat] = { sum: 0, count: 0 };
@@ -343,19 +361,30 @@ export const completeSession = async (req, res) => {
       categoryScores[cat].count += 1;
     });
 
-    const totalCount = feedbackList.length || 1;
-    const overallScore = Number((totalScoreSum / totalCount).toFixed(1));
+    const allUnanswered = answers.length > 0 && validScoredCount === 0;
+    const overallScore =
+      validScoredCount > 0 ? Number((totalScoreSum / validScoredCount).toFixed(1)) : 0;
 
     const categoryBreakdown = Object.keys(categoryScores).map((cat) => ({
       category: cat,
       score: Number((categoryScores[cat].sum / categoryScores[cat].count).toFixed(1)),
     }));
 
+    const reqCameraOffSeconds = Number(req.body?.cameraOffSeconds);
+    const reqTotalDurationSeconds = Number(req.body?.totalDurationSeconds);
+
     // Update Session status & score
     if (session) {
       session.status = 'completed';
       session.overallScore = overallScore;
       session.categoryBreakdown = categoryBreakdown;
+      session.allUnanswered = allUnanswered;
+      if (Number.isFinite(reqCameraOffSeconds) && reqCameraOffSeconds >= 0) {
+        session.cameraOffSeconds = Math.round(reqCameraOffSeconds);
+      }
+      if (Number.isFinite(reqTotalDurationSeconds) && reqTotalDurationSeconds >= 0) {
+        session.totalDurationSeconds = Math.round(reqTotalDurationSeconds);
+      }
       if (typeof session.save === 'function') {
         await session.save();
       }
@@ -459,6 +488,7 @@ export const completeSession = async (req, res) => {
     res.json({
       message: 'Session completed successfully!',
       overallScore,
+      allUnanswered,
       categoryBreakdown,
       improvementPlan: improvementPlanDoc,
     });
@@ -512,7 +542,10 @@ export const retrySessionEvaluation = async (req, res) => {
     }
 
     let retryCount = 0;
+    const resumeSummary = await getResumeContext(req.user?._id || req.user?.id, session?.resume);
+
     for (const ans of answers) {
+      if (ans.status === 'no_answer') continue;
       let fb = feedbackList.find((f) => String(f.answer) === String(ans._id));
       if (!fb || fb.evaluationStatus === 'FAILED' || fb.score == null) {
         const question = questions.find((q) => String(q._id) === String(ans.question));
@@ -521,15 +554,23 @@ export const retrySessionEvaluation = async (req, res) => {
           category: question ? question.category : 'General',
           expectedKeyPoints: question ? question.expectedKeyPoints : [],
           candidateAnswer: ans.transcript,
+          resumeSummary,
         });
 
-        const fbLLMResult = await generateLLMJson(feedbackPrompt, 'You are an AI interview grading assistant.');
-        const isAiSuccess = Boolean(fbLLMResult && fbLLMResult._meta?.source === 'openai');
+        const evalResult = await evaluateAnswerStructured({
+          prompt: feedbackPrompt,
+          systemMessage: ANSWER_EVALUATION_SYSTEM_PROMPT,
+        });
+        const isAiSuccess = Boolean(evalResult.meta?.source === 'openai' && evalResult.validatedResult);
         const evaluationStatus = isAiSuccess ? 'COMPLETED' : 'FAILED';
-        const evaluationSource = isAiSuccess ? 'openai' : (fbLLMResult?._meta?.source || 'mock');
-        const evaluationError = isAiSuccess ? '' : (fbLLMResult?._meta?.reason || 'AI evaluation service temporarily unavailable');
-        const scoreToSave = isAiSuccess && typeof fbLLMResult?.score === 'number'
-          ? Math.min(10, Math.max(1, fbLLMResult.score))
+        const evaluationSource = isAiSuccess ? 'openai' : (evalResult.meta?.source || 'mock');
+        const evaluationError = isAiSuccess ? '' : (evalResult.meta?.reason || 'AI evaluation service temporarily unavailable');
+        const validated = evalResult.validatedResult;
+        const avg100 = isAiSuccess && validated?.answered
+          ? (validated.scores.clarity + validated.scores.depth + validated.scores.star + validated.scores.confidence) / 4
+          : 0;
+        const scoreToSave = isAiSuccess
+          ? (validated?.answered ? Math.min(10, Math.max(1, Math.round((avg100 / 10) * 10) / 10)) : 0)
           : null;
 
         if (mongoose.connection.readyState === 1 && ans._id) {
@@ -544,10 +585,15 @@ export const retrySessionEvaluation = async (req, res) => {
           fb.evaluationStatus = evaluationStatus;
           fb.evaluationSource = evaluationSource;
           fb.evaluationError = evaluationError;
-          if (isAiSuccess) {
-            fb.strengths = Array.isArray(fbLLMResult.strengths) ? fbLLMResult.strengths : fb.strengths;
-            fb.weaknesses = Array.isArray(fbLLMResult.weaknesses) ? fbLLMResult.weaknesses : fb.weaknesses;
-            fb.suggestion = fbLLMResult.suggestion || fb.suggestion;
+          if (isAiSuccess && validated) {
+            fb.strengths = validated.strengths;
+            fb.weaknesses = validated.improvements;
+            fb.suggestion = validated.improvements[0] || validated.summary || fb.suggestion;
+            fb.subScores = validated.scores;
+            fb.summary = validated.summary;
+            fb.answered = validated.answered;
+            fb.rawModelOutput = evalResult.rawModelOutput;
+            fb.validatedResult = validated;
           }
           if (mongoose.connection.readyState === 1 && fb._id) {
             try {
@@ -571,9 +617,14 @@ export const retrySessionEvaluation = async (req, res) => {
             evaluationStatus,
             evaluationSource,
             evaluationError,
-            strengths: isAiSuccess && Array.isArray(fbLLMResult.strengths) ? fbLLMResult.strengths : [],
-            weaknesses: isAiSuccess && Array.isArray(fbLLMResult.weaknesses) ? fbLLMResult.weaknesses : [],
-            suggestion: isAiSuccess ? (fbLLMResult.suggestion || '') : 'AI grading preserved for retry.',
+            strengths: isAiSuccess && validated ? validated.strengths : [],
+            weaknesses: isAiSuccess && validated ? validated.improvements : [],
+            suggestion: isAiSuccess && validated ? (validated.improvements[0] || validated.summary || '') : 'AI grading preserved for retry.',
+            subScores: isAiSuccess && validated ? validated.scores : undefined,
+            summary: isAiSuccess && validated ? validated.summary : '',
+            answered: isAiSuccess && validated ? validated.answered : true,
+            rawModelOutput: evalResult.rawModelOutput || '',
+            validatedResult: validated || null,
             category: question ? question.category : 'General',
           };
           if (mongoose.connection.readyState === 1) {

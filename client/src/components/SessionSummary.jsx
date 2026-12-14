@@ -6,95 +6,116 @@ import EmptyState from './common/EmptyState';
 
 export default function SessionSummary({ session, overallScore, categoryBreakdown, onStartNew }) {
   const rawScore = overallScore ?? session?.overallScore;
-  const hasScore = rawScore !== undefined && rawScore !== null;
+  const isAllUnanswered = Boolean(session?.allUnanswered);
+  const hasScore = !isAllUnanswered && rawScore !== undefined && rawScore !== null && Number(rawScore) > 0;
   const displayScore = hasScore ? toHundredScale(rawScore) : null;
   const breakdown = categoryBreakdown || session?.categoryBreakdown || [];
+
+  const cameraOffRatio =
+    session?.cameraOffSeconds > 0 && session?.totalDurationSeconds > 0
+      ? session.cameraOffSeconds / session.totalDurationSeconds
+      : 0;
+  const cameraOffWarning = cameraOffRatio > 0.2;
 
   if (!session && !hasScore) {
     return (
       <EmptyState
-        title="Session Summary Data Missing"
-        description="No performance summary data is available for this practice loop."
+        title="Session summary unavailable"
+        description="No performance summary data is available for this practice session."
         icon={AlertCircle}
-        actionText="Start New Practice Loop"
+        actionText="Start new interview"
         onAction={onStartNew}
       />
     );
   }
 
   return (
-    <div className="bg-[#FDFBF3] text-[#0F1E1B] p-4 sm:p-8 sm:p-10 rounded-2xl sm:rounded-3xl border-3 border-[#0F1E1B] editorial-shadow-lg space-y-5 sm:space-y-8 animate-fadeIn max-w-4xl mx-auto">
+    <div className="bg-white text-[#0B2E22] p-6 sm:p-10 rounded-[24px] border border-[#0B2E22]/12 shadow-[0_14px_38px_rgba(11,46,34,0.06)] space-y-7 animate-fadeIn w-full">
       {/* Title */}
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center space-x-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#DCFCE7] border-2 border-[#0F1E1B] text-emerald-900 text-[10px] sm:text-xs font-black uppercase tracking-wider mb-1 sm:mb-2 shadow-xs">
-          <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700" />
-          <span>Interview Session Completed!</span>
+        <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#C6F432] text-[#0B2E22] text-xs font-semibold mb-1">
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#0B2E22]" />
+          <span>Interview completed</span>
         </div>
-        <h2 className="font-serif-headline text-2xl sm:text-5xl font-bold text-[#0F1E1B] leading-tight">Loop Performance Report</h2>
-        <p className="text-xs sm:text-sm text-[#0F1E1B]/80 font-medium">
-          Target Role: <strong className="text-[#C1440E]">{session?.targetRole || 'Unspecified'}</strong> • Category: <strong className="text-[#0F1E1B]">{session?.interviewType || 'Unspecified'}</strong>
+        <h2 className="font-serif-headline text-3xl sm:text-5xl font-normal text-[#0B2E22] leading-tight">
+          Interview performance report
+        </h2>
+        <p className="text-xs sm:text-sm text-[#0B2E22]/70">
+          Target role: <strong className="text-[#0B2E22]">{session?.targetRole || 'Unspecified'}</strong> · Type: <strong className="text-[#0B2E22] capitalize">{session?.interviewType || 'Unspecified'}</strong>
         </p>
       </div>
 
-      {/* Overall Score Circle */}
-      <div className="flex flex-col items-center justify-center p-5 sm:p-8 bg-[#F5D90A] text-[#0F1E1B] rounded-2xl sm:rounded-3xl border-3 border-[#0F1E1B] editorial-shadow relative overflow-hidden">
-        <span className="text-[10px] sm:text-xs uppercase font-black tracking-widest text-[#0F1E1B]/70 mb-1 sm:mb-2 text-center">Overall Candidate Readiness Score</span>
+      {/* Overall Score Banner */}
+      <div className="flex flex-col items-center justify-center p-6 sm:p-8 bg-[#0B2E22] text-white rounded-[20px] relative overflow-hidden">
+        <span className="text-xs font-medium text-[#C6F432] mb-1.5 text-center">
+          Overall readiness score
+        </span>
         <div className="flex items-baseline space-x-2">
-          <span className="font-serif-headline text-5xl sm:text-6xl font-black text-[#0F1E1B]">{hasScore ? displayScore : 'N/A'}</span>
-          <span className="text-xl sm:text-2xl font-bold text-[#0F1E1B]/60">/ 100</span>
+          <span className="font-serif-headline text-5xl sm:text-6xl font-normal text-white">
+            {isAllUnanswered ? '—' : hasScore ? displayScore : 'N/A'}
+          </span>
+          {!isAllUnanswered && <span className="text-xl sm:text-2xl text-white/55">/ 100</span>}
         </div>
-        <p className="text-[11px] sm:text-xs font-extrabold text-[#0F1E1B] mt-2 bg-[#FDFBF3] px-3 py-1 rounded-full border border-[#0F1E1B] text-center">
-          {!hasScore
-            ? '⚠️ Score Pending / Data Unavailable'
+        <p className="text-xs font-semibold text-[#0B2E22] mt-3 bg-[#C6F432] px-4 py-1 rounded-full text-center">
+          {isAllUnanswered
+            ? 'No answers were recorded, so no score was given.'
+            : !hasScore
+            ? 'Score pending / data unavailable'
             : displayScore >= 80
-            ? '🌟 Outstanding Performance - Offer Level Ready'
-            : '👍 Solid Foundation - Minor Technical Refinement Recommended'}
+            ? 'Strong performance — offer ready'
+            : 'Solid foundation — keep refining details'}
         </p>
       </div>
+
+      {cameraOffWarning && (
+        <div
+          role="alert"
+          className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center space-x-3 text-rose-900 text-xs sm:text-sm font-medium"
+        >
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+          <span>
+            Warning: Your camera was off for more than 20% of the interview ({Math.round(cameraOffRatio * 100)}%).
+          </span>
+        </div>
+      )}
 
       {/* Focused Topic Delta OR Category Breakdown Grid */}
       {session?.focusTopic ? (
-        <div className="bg-[#FEF9C3] p-4 sm:p-6 rounded-2xl sm:rounded-3xl border-3 border-[#0F1E1B] editorial-shadow space-y-3 sm:space-y-4">
+        <div className="bg-[#F7E45A]/30 p-5 sm:p-6 rounded-[20px] border border-[#0B2E22]/12 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center space-x-2 text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#0F1E1B]/70">
-              <Sparkles className="w-4 h-4 text-[#C1440E]" />
-              <span>Focused Practice Retry Performance</span>
+            <div className="flex items-center space-x-2 text-xs font-semibold text-[#0B2E22]">
+              <Sparkles className="w-4 h-4 text-[#0B2E22]" />
+              <span>Focused topic retry</span>
             </div>
-            <span className="px-2.5 sm:px-3 py-0.5 sm:py-1 bg-[#C1440E] text-[#FDFBF3] text-[9px] sm:text-[10px] font-black rounded-full uppercase tracking-wider">
-              Weak Topic Focus
+            <span className="px-3 py-0.5 bg-[#0B2E22] text-white text-xs font-medium rounded-full">
+              Skill drill
             </span>
           </div>
 
-          <h3 className="font-serif-headline text-lg sm:text-2xl font-bold text-[#0F1E1B] leading-snug">
-            "{session.focusTopic}"
+          <h3 className="font-serif-headline text-2xl font-normal text-[#0B2E22] leading-snug">
+            “{session.focusTopic}”
           </h3>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1 sm:pt-2">
-            <div className="p-3 sm:p-4 bg-[#FDFBF3] rounded-2xl border-2 border-[#0F1E1B] text-center shadow-xs">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F1E1B]/70 block mb-1">
-                Before Score
-              </span>
-              <span className="font-serif-headline text-xl sm:text-2xl font-black text-[#0F1E1B]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div className="p-4 bg-white rounded-2xl border border-[#0B2E22]/10 text-center">
+              <span className="text-xs text-[#0B2E22]/60 block mb-1">Before</span>
+              <span className="font-serif-headline text-2xl text-[#0B2E22]">
                 {session.previousScore != null ? `${toHundredScale(session.previousScore)} / 100` : 'N/A'}
               </span>
             </div>
 
-            <div className="p-3 sm:p-4 bg-[#FDFBF3] rounded-2xl border-2 border-[#0F1E1B] text-center shadow-xs">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F1E1B]/70 block mb-1">
-                After Score
-              </span>
-              <span className="font-serif-headline text-xl sm:text-2xl font-black text-[#0F1E1B]">
+            <div className="p-4 bg-white rounded-2xl border border-[#0B2E22]/10 text-center">
+              <span className="text-xs text-[#0B2E22]/60 block mb-1">After</span>
+              <span className="font-serif-headline text-2xl text-[#0B2E22]">
                 {displayScore != null ? `${displayScore} / 100` : 'N/A'}
               </span>
             </div>
 
-            <div className="p-3 sm:p-4 bg-[#FDFBF3] rounded-2xl border-2 border-[#0F1E1B] text-center shadow-xs">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F1E1B]/70 block mb-1">
-                Topic Delta Improvement
-              </span>
+            <div className="p-4 bg-white rounded-2xl border border-[#0B2E22]/10 text-center">
+              <span className="text-xs text-[#0B2E22]/60 block mb-1">Change</span>
               {session.previousScore != null && displayScore != null ? (
                 <span
-                  className={`font-serif-headline text-xl sm:text-2xl font-black ${
+                  className={`font-serif-headline text-2xl ${
                     displayScore - toHundredScale(session.previousScore) >= 0 ? 'text-emerald-700' : 'text-rose-700'
                   }`}
                 >
@@ -103,19 +124,19 @@ export default function SessionSummary({ session, overallScore, categoryBreakdow
                     : `${displayScore - toHundredScale(session.previousScore)} pts`}
                 </span>
               ) : (
-                <span className="font-serif-headline text-xl sm:text-2xl font-black text-[#0F1E1B]">N/A</span>
+                <span className="font-serif-headline text-2xl text-[#0B2E22]">N/A</span>
               )}
             </div>
           </div>
         </div>
       ) : breakdown.length > 0 ? (
-        <div className="space-y-3 sm:space-y-4">
-          <h3 className="text-xs font-bold text-[#0F1E1B] uppercase tracking-wider">Category Score Breakdown</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+        <div className="space-y-3">
+          <h3 className="text-xs font-semibold text-[#0B2E22]/70">Category breakdown</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {breakdown.map((cat, idx) => (
-              <div key={idx} className="p-3.5 sm:p-4 bg-[#F5F2E6] rounded-2xl border-2 border-[#0F1E1B] flex items-center justify-between shadow-xs">
-                <span className="text-xs font-bold text-[#0F1E1B]">{cat.category}</span>
-                <span className="font-serif-headline text-lg sm:text-xl font-bold text-[#C1440E]">{toHundredScale(cat.score)} / 100</span>
+              <div key={idx} className="p-4 bg-[#FAFAF7] rounded-2xl border border-[#0B2E22]/12 flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#0B2E22]">{cat.category}</span>
+                <span className="font-serif-headline text-xl text-[#0B2E22]">{toHundredScale(cat.score)} / 100</span>
               </div>
             ))}
           </div>
@@ -123,34 +144,34 @@ export default function SessionSummary({ session, overallScore, categoryBreakdow
       ) : null}
 
       {/* Next Action Buttons */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-3 sm:pt-4 border-t-2 border-[#0F1E1B]/15">
-        <Link
-          to="/placement-drive"
-          className="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl font-bold text-white bg-[#F47721] hover:bg-[#e06714] border-2 border-[#0F1E1B] transition-all flex items-center justify-center space-x-2 editorial-shadow text-xs sm:text-sm min-h-[44px]"
-        >
-          <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-white shrink-0" />
-          <span>Placement Journey</span>
-        </Link>
+      <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 pt-4 border-t border-[#0B2E22]/10">
         <a
           href="#recommended-learning"
-          className="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl font-black text-[#0F1E1B] bg-[#F5D90A] hover:bg-[#e5ca07] border-2 border-[#0F1E1B] transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm editorial-shadow min-h-[44px]"
+          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full font-semibold text-[#0B2E22] bg-[#C6F432] hover:brightness-95 transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm"
         >
-          <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-[#0F1E1B] shrink-0" />
-          <span>Prepare Now (Recommended Topics)</span>
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>Practice weak areas</span>
         </a>
         <Link
           to="/analytics"
-          className="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl font-bold text-[#FDFBF3] bg-[#0F1E1B] hover:bg-[#1A332E] transition-all flex items-center justify-center space-x-2 editorial-shadow text-xs sm:text-sm min-h-[44px]"
+          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full font-medium text-white bg-black hover:bg-[#0B2E22] transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm"
         >
-          <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-[#F5D90A] shrink-0" />
-          <span>View Progress Analytics</span>
+          <TrendingUp className="w-4 h-4 text-[#C6F432] shrink-0" />
+          <span>View progress</span>
+        </Link>
+        <Link
+          to="/placement-drive"
+          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full font-medium text-[#0B2E22] bg-[#FAFAF7] hover:bg-[#F1F4EF] border border-[#0B2E22]/15 transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm"
+        >
+          <Trophy className="w-4 h-4 shrink-0" />
+          <span>Placement drive</span>
         </Link>
         <button
           onClick={onStartNew}
-          className="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl font-bold text-[#0F1E1B] bg-[#F5F2E6] hover:bg-[#EFEAD8] border-2 border-[#0F1E1B] transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm min-h-[44px] cursor-pointer"
+          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full font-medium text-[#0B2E22] bg-white hover:bg-[#FAFAF7] border border-[#0B2E22]/15 transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm cursor-pointer"
         >
-          <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-          <span>Start Another Loop</span>
+          <RotateCcw className="w-4 h-4 shrink-0" />
+          <span>Start another session</span>
         </button>
       </div>
     </div>

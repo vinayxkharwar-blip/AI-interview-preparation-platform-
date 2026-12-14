@@ -1,7 +1,17 @@
 export const buildQuestionGenerationPrompt = ({ parsedResume, targetRole, interviewType, difficulty, count = 5, focusTopic }) => {
-  const resumeSummary = parsedResume
-    ? JSON.stringify(parsedResume, null, 2)
-    : 'No resume provided. Generate standard role-focused questions.';
+  let resumeSummary = 'No resume provided. Generate standard role-focused questions.';
+  if (parsedResume) {
+    const compact = {
+      skills: Array.isArray(parsedResume.skills) ? parsedResume.skills.slice(0, 20) : [],
+      roles: Array.isArray(parsedResume.roles) ? parsedResume.roles.slice(0, 4) : [],
+      projects: Array.isArray(parsedResume.projects) ? parsedResume.projects.slice(0, 3) : [],
+      education: Array.isArray(parsedResume.education) ? parsedResume.education.slice(0, 2) : [],
+      yearsOfExperience: parsedResume.yearsOfExperience ?? 0,
+      summary: parsedResume.summaryText || parsedResume.summary || '',
+    };
+    const serialized = JSON.stringify(compact, null, 2);
+    resumeSummary = serialized.length > 3000 ? serialized.slice(0, 3000) : serialized;
+  }
 
   const focusInstruction = focusTopic
     ? `\nCRITICAL FOCUS REQUIREMENT:\n- Weak Topic Focus: "${focusTopic}"\n- ALL ${count} questions MUST strictly center around testing, probing, and improving candidate proficiency in "${focusTopic}". Do NOT generate unrelated general questions.\n`

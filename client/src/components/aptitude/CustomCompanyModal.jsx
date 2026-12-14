@@ -32,21 +32,21 @@ export const CustomCompanyModal = ({ isOpen, onClose, onLaunchCustomTest }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1E1B]/60 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-[#FDFBF3] w-full max-w-lg rounded-3xl border-2 border-[#0F1E1B] editorial-shadow-lg overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B2E22]/60 backdrop-blur-xs animate-fadeIn">
+      <div className="bg-white w-full max-w-lg rounded-3xl border border-[#0B2E22]/15 editorial-shadow-lg overflow-hidden">
         {/* Header */}
-        <div className="p-6 border-b-2 border-[#0F1E1B]/15 flex items-center justify-between bg-white">
+        <div className="p-6 border-b-2 border-[#0B2E22]/15 flex items-center justify-between bg-white">
           <div className="flex items-center space-x-2.5">
-            <span className="w-9 h-9 rounded-xl bg-[#0F1E1B] text-[#FDFBF3] flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-[#F5D90A]" />
+            <span className="w-9 h-9 rounded-xl bg-[#0B2E22] text-white flex items-center justify-center">
+              <Building2 className="w-5 h-5 text-[#C6F432]" />
             </span>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="font-serif-headline text-lg font-black text-[#0F1E1B]">
+                <h3 className="font-serif-headline text-lg font-black text-[#0B2E22]">
                   Configure Target Company Exam
                 </h3>
               </div>
-              <p className="text-[11px] text-[#0F1E1B]/60 font-semibold">
+              <p className="text-[11px] text-[#0B2E22]/60 font-semibold">
                 Practice Simulation • Configurable Question Bank
               </p>
             </div>
@@ -54,7 +54,7 @@ export const CustomCompanyModal = ({ isOpen, onClose, onLaunchCustomTest }) => {
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#0F1E1B]/60 hover:text-[#0F1E1B] hover:bg-[#F5F2E6]"
+            className="p-1.5 rounded-lg text-[#0B2E22]/60 hover:text-[#0B2E22] hover:bg-[#FAFAF7]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -71,24 +71,24 @@ export const CustomCompanyModal = ({ isOpen, onClose, onLaunchCustomTest }) => {
 
           {/* Company Name */}
           <div className="space-y-1">
-            <label className="text-xs font-bold text-[#0F1E1B] uppercase">Target Company Name *</label>
+            <label className="text-xs font-bold text-[#0B2E22] uppercase">Target Company Name *</label>
             <input
               type="text"
               required
               placeholder="e.g., Cisco, Amazon, Mindtree, Oracle, LTI..."
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white text-xs font-bold text-[#0F1E1B] focus:outline-hidden"
+              className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white text-xs font-bold text-[#0B2E22] focus:outline-hidden"
             />
           </div>
 
           {/* Focus Topic */}
           <div className="space-y-1">
-            <label className="text-xs font-bold text-[#0F1E1B] uppercase">Primary Category Focus</label>
+            <label className="text-xs font-bold text-[#0B2E22] uppercase">Primary Category Focus</label>
             <select
               value={selectedTopic}
               onChange={(e) => setSelectedTopic(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white text-xs font-bold text-[#0F1E1B] focus:outline-hidden"
+              className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white text-xs font-bold text-[#0B2E22] focus:outline-hidden"
             >
               <option value="All Topics">All Comprehensive Sections (Quant + Logic + Verbal)</option>
               <option value="Quantitative Aptitude">Quantitative Aptitude</option>
@@ -102,11 +102,11 @@ export const CustomCompanyModal = ({ isOpen, onClose, onLaunchCustomTest }) => {
           {/* Question Count & Duration */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#0F1E1B] uppercase">Question Count</label>
+              <label className="text-xs font-bold text-[#0B2E22] uppercase">Question Count</label>
               <select
                 value={questionCount}
                 onChange={(e) => setQuestionCount(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white text-xs font-bold text-[#0F1E1B] focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white text-xs font-bold text-[#0B2E22] focus:outline-hidden"
               >
                 <option value={10}>10 Questions</option>
                 <option value={15}>15 Questions</option>
@@ -115,11 +115,11 @@ export const CustomCompanyModal = ({ isOpen, onClose, onLaunchCustomTest }) => {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#0F1E1B] uppercase">Duration (Minutes)</label>
+              <label className="text-xs font-bold text-[#0B2E22] uppercase">Duration (Minutes)</label>
               <select
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white text-xs font-bold text-[#0F1E1B] focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white text-xs font-bold text-[#0B2E22] focus:outline-hidden"
               >
                 <option value={15}>15 Minutes</option>
                 <option value={20}>20 Minutes</option>
@@ -132,11 +132,11 @@ export const CustomCompanyModal = ({ isOpen, onClose, onLaunchCustomTest }) => {
           {/* Difficulty & Negative Marking */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#0F1E1B] uppercase">Difficulty Level</label>
+              <label className="text-xs font-bold text-[#0B2E22] uppercase">Difficulty Level</label>
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white text-xs font-bold text-[#0F1E1B] focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white text-xs font-bold text-[#0B2E22] focus:outline-hidden"
               >
                 <option value="Easy">Easy</option>
                 <option value="Medium">Medium (Campus Standard)</option>
@@ -145,11 +145,11 @@ export const CustomCompanyModal = ({ isOpen, onClose, onLaunchCustomTest }) => {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[#0F1E1B] uppercase">Negative Marking</label>
+              <label className="text-xs font-bold text-[#0B2E22] uppercase">Negative Marking</label>
               <select
                 value={negativeMarking}
                 onChange={(e) => setNegativeMarking(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border-2 border-[#0F1E1B] bg-white text-xs font-bold text-[#0F1E1B] focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-xl border border-[#0B2E22]/15 bg-white text-xs font-bold text-[#0B2E22] focus:outline-hidden"
               >
                 <option value={0}>No Negative Marking</option>
                 <option value={0.25}>-0.25 Marks per Error</option>
@@ -159,17 +159,17 @@ export const CustomCompanyModal = ({ isOpen, onClose, onLaunchCustomTest }) => {
           </div>
 
           {/* Footer Submit */}
-          <div className="pt-4 border-t border-[#0F1E1B]/15 flex items-center justify-end space-x-3">
+          <div className="pt-4 border-t border-[#0B2E22]/15 flex items-center justify-end space-x-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-[#0F1E1B]/70 hover:bg-[#F5F2E6]"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-[#0B2E22]/70 hover:bg-[#FAFAF7]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-[#C1440E] hover:bg-[#A3370B] text-white px-5 py-2.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm flex items-center space-x-1.5 transition-transform hover:scale-102"
+              className="bg-[#0B2E22] hover:bg-[#A3370B] text-white px-5 py-2.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm flex items-center space-x-1.5 transition-transform hover:scale-102"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Launch Custom Assessment</span>

@@ -14,8 +14,30 @@ const feedbackSchema = new mongoose.Schema(
     },
     score: {
       type: Number,
-      min: 1,
+      min: 0,
       max: 10,
+      default: null,
+    },
+    answered: {
+      type: Boolean,
+      default: true,
+    },
+    subScores: {
+      clarity: { type: Number, min: 0, max: 100, default: null },
+      depth: { type: Number, min: 0, max: 100, default: null },
+      star: { type: Number, min: 0, max: 100, default: null },
+      confidence: { type: Number, min: 0, max: 100, default: null },
+    },
+    summary: {
+      type: String,
+      default: '',
+    },
+    rawModelOutput: {
+      type: String,
+      default: '',
+    },
+    validatedResult: {
+      type: mongoose.Schema.Types.Mixed,
       default: null,
     },
     evaluationStatus: {

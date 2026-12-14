@@ -96,24 +96,24 @@ export default function ResumeUpload({ onUploadSuccess, compact = false }) {
   };
 
   return (
-    <div className="bg-[#FDFBF3] text-[#10221D] p-5 sm:p-6 rounded-2xl border-2 border-[#10221D] editorial-shadow-sm space-y-4">
+    <div className="bg-white text-[#0B2E22] p-5 sm:p-6 rounded-2xl border border-[#0B2E22]/15 editorial-shadow-sm space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#10221D]/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#0B2E22]/10">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#10221D] text-[#FFC400] flex items-center justify-center font-bold shadow-xs shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#0B2E22] text-[#C6F432] flex items-center justify-center font-bold shadow-xs shrink-0">
             <UploadCloud className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-serif-headline text-lg sm:text-xl font-black text-[#10221D]">
+            <h3 className="font-serif-headline text-lg sm:text-xl font-black text-[#0B2E22]">
               Upload Your Resume
             </h3>
-            <p className="text-xs text-[#10221D]/70 font-medium">
-              Supported formats: <strong className="text-[#F47721]">PDF, DOCX</strong> • Max file size: 15 MB
+            <p className="text-xs text-[#0B2E22]/70 font-medium">
+              Supported formats: <strong className="text-[#0B2E22]">PDF, DOCX</strong> • Max file size: 15 MB
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-[#F5F2E6] border border-[#10221D]/15 text-[11px] font-bold text-[#10221D]/80 self-start sm:self-auto">
+        <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-[#FAFAF7] border border-[#0B2E22]/15 text-[11px] font-bold text-[#0B2E22]/80 self-start sm:self-auto">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
           <span>Encrypted & Private</span>
         </div>
@@ -139,12 +139,12 @@ export default function ResumeUpload({ onUploadSuccess, compact = false }) {
           onDragOver={handleDrag}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`relative border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center space-y-2 ${
+          className={`relative border-2 border-dashed rounded-[20px] p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center space-y-2 ${
             dragActive
-              ? 'border-[#F47721] bg-[#FFC400]/10 scale-[1.01]'
+              ? 'border-[#0B2E22] bg-[#C6F432]/20 scale-[1.01]'
               : file
-              ? 'border-emerald-600 bg-emerald-50/50'
-              : 'border-[#10221D]/30 bg-[#F5F2E6] hover:border-[#10221D]'
+              ? 'border-emerald-600 bg-[#C6F432]/15'
+              : 'border-[#0B2E22]/20 bg-[#FAFAF7] hover:border-[#0B2E22]/50'
           }`}
         >
           <input
@@ -155,22 +155,22 @@ export default function ResumeUpload({ onUploadSuccess, compact = false }) {
             className="hidden"
           />
 
-          <div className="w-12 h-12 rounded-xl bg-white border border-[#10221D]/20 text-[#10221D] flex items-center justify-center shadow-xs">
+          <div className="w-12 h-12 rounded-full bg-white border border-[#0B2E22]/12 text-[#0B2E22] flex items-center justify-center">
             {file ? (
-              <FileText className="w-6 h-6 text-emerald-700" />
+              <FileText className="w-5 h-5 text-emerald-700" />
             ) : (
-              <UploadCloud className="w-6 h-6 text-[#10221D]/70" />
+              <UploadCloud className="w-5 h-5 text-[#0B2E22]/70" />
             )}
           </div>
 
           <div className="space-y-0.5">
-            <p className="text-xs sm:text-sm font-black text-[#10221D]">
+            <p className="text-xs sm:text-sm font-semibold text-[#0B2E22]">
               {file ? file.name : 'Click to browse or drop your resume here'}
             </p>
-            <p className="text-[11px] text-[#10221D]/60 font-medium">
+            <p className="text-xs text-[#0B2E22]/60">
               {file
-                ? `${(file.size / (1024 * 1024)).toFixed(2)} MB • Ready for AI ATS analysis`
-                : 'Instant ATS scoring, skills extraction & job alignment'}
+                ? `${(file.size / (1024 * 1024)).toFixed(2)} MB Â· Ready for ATS analysis`
+                : 'PDF or DOCX Â· Instant ATS scoring and skill extraction'}
             </p>
           </div>
 
@@ -182,7 +182,7 @@ export default function ResumeUpload({ onUploadSuccess, compact = false }) {
                 setFile(null);
                 if (fileInputRef.current) fileInputRef.current.value = '';
               }}
-              className="text-[11px] text-rose-700 font-bold hover:underline flex items-center space-x-1 pt-1"
+              className="text-xs text-rose-700 font-medium hover:underline flex items-center space-x-1 pt-1 cursor-pointer"
             >
               <X className="w-3 h-3" />
               <span>Remove file</span>
@@ -194,18 +194,18 @@ export default function ResumeUpload({ onUploadSuccess, compact = false }) {
         <button
           type="submit"
           disabled={!file || uploading}
-          className="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-black text-[#FAF8F0] bg-[#10221D] hover:bg-[#1A332E] disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2 border border-[#10221D] shadow-xs min-h-[44px] cursor-pointer"
+          className="w-full py-3 px-5 rounded-full text-xs sm:text-sm font-semibold text-[#0B2E22] bg-[#C6F432] hover:brightness-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center space-x-2 min-h-[44px] cursor-pointer"
         >
           {uploading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin text-[#FFC400]" />
-              <span>Parsing Resume & Calculating ATS Score...</span>
+              <Loader2 className="w-4 h-4 animate-spin text-[#0B2E22]" />
+              <span>Analyzing resume & calculating ATS score...</span>
             </>
           ) : (
             <>
-              <Sparkles className="w-4 h-4 text-[#FFC400]" />
-              <span>{file ? 'Analyze Selected Resume' : 'Select a File to Analyze'}</span>
-              {file && <ArrowRight className="w-4 h-4 text-[#FFC400]" />}
+              <Sparkles className="w-4 h-4 text-[#0B2E22]" />
+              <span>{file ? 'Upload & analyze resume' : 'Select a file to analyze'}</span>
+              {file && <ArrowRight className="w-4 h-4 text-[#0B2E22]" />}
             </>
           )}
         </button>

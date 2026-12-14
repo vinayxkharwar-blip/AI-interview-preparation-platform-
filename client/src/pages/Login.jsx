@@ -75,39 +75,39 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-8 sm:py-12 px-3.5 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full bg-[#FDFBF3] text-[#0F1E1B] p-5 sm:p-8 sm:p-10 rounded-2xl sm:rounded-3xl border-3 border-[#0F1E1B] editorial-shadow-lg space-y-6 sm:space-y-8 animate-fadeIn relative">
-        
+    <div className="min-h-[85vh] bg-[#FAFAF7] sm:bg-[#E3E6F5]/40 flex items-center justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full bg-white text-[#0B2E22] p-6 sm:p-10 rounded-[24px] border border-[#0B2E22]/12 shadow-[0_20px_50px_rgba(11,46,34,0.08)] space-y-6 sm:space-y-7 animate-fadeIn relative">
+
         {/* Title & Logo */}
         <div className="text-center space-y-2">
-          <div className="inline-flex justify-center mb-2">
-            <PrepPilotIcon size={52} variant="badge" starPulse={true} className="editorial-shadow-sm" />
+          <div className="inline-flex justify-center mb-1">
+            <PrepPilotIcon size={48} variant="badge" starPulse={false} />
           </div>
-          <h2 className="font-serif-headline text-2xl sm:text-3xl font-bold text-[#10221D]">Welcome Back</h2>
-          <p className="text-xs sm:text-sm text-[#10221D]/70 font-medium">
-            Sign in to access your AI mock sessions, transcripts & growth roadmaps.
+          <h2 className="font-serif-headline text-3xl sm:text-4xl font-normal text-[#0B2E22]">Welcome back</h2>
+          <p className="text-xs sm:text-sm text-[#0B2E22]/70">
+            Sign in to access your AI mock sessions, feedback & progress analytics.
           </p>
         </div>
 
         {infoMessage && (
-          <div data-testid="info-message" role="status" className="p-3.5 sm:p-4 bg-amber-50 border-2 border-amber-600 rounded-2xl flex items-center space-x-3 text-amber-900 text-xs font-bold">
-            <Clock className="w-4 h-4 shrink-0 text-amber-700" />
+          <div data-testid="info-message" role="status" className="p-3.5 bg-[#F7E45A]/30 border border-[#0B2E22]/15 rounded-2xl flex items-center space-x-3 text-[#0B2E22] text-xs font-medium">
+            <Clock className="w-4 h-4 shrink-0 text-[#0B2E22]" />
             <span>{infoMessage}</span>
           </div>
         )}
 
         {error && (
-          <div data-testid="error-message" role="alert" className="p-3.5 sm:p-4 bg-rose-50 border-2 border-rose-600 rounded-2xl flex items-center space-x-3 text-rose-800 text-xs font-bold">
+          <div data-testid="error-message" role="alert" className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl flex items-center space-x-3 text-rose-800 text-xs font-medium">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <form noValidate onSubmit={handleSubmit} className="space-y-5">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-[#0F1E1B] mb-2">Email Address</label>
+            <label htmlFor="email" className="block text-xs font-medium text-[#0B2E22]/80 mb-1.5">Email address</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#0F1E1B]/50">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#0B2E22]/45">
                 <Mail className="w-4 h-4" />
               </div>
               <input
@@ -118,15 +118,15 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="developer@example.com"
-                className="w-full pl-10 pr-4 py-3 bg-[#F5F2E6] border-2 border-[#0F1E1B] rounded-2xl text-[#0F1E1B] placeholder-[#0F1E1B]/40 focus:outline-none focus:bg-[#FDFBF3] text-sm font-medium"
+                className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#FAFAF7] border border-[#0B2E22]/15 rounded-xl text-[#0B2E22] placeholder-[#0B2E22]/40 focus:outline-none focus:bg-white focus:border-[#0B2E22] text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-[#0F1E1B] mb-2">Password</label>
+            <label htmlFor="password" className="block text-xs font-medium text-[#0B2E22]/80 mb-1.5">Password</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#0F1E1B]/50">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#0B2E22]/45">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -137,7 +137,7 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 bg-[#F5F2E6] border-2 border-[#0F1E1B] rounded-2xl text-[#0F1E1B] placeholder-[#0F1E1B]/40 focus:outline-none focus:bg-[#FDFBF3] text-sm font-medium"
+                className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#FAFAF7] border border-[#0B2E22]/15 rounded-xl text-[#0B2E22] placeholder-[#0B2E22]/40 focus:outline-none focus:bg-white focus:border-[#0B2E22] text-sm"
               />
             </div>
           </div>
@@ -146,24 +146,24 @@ export default function Login() {
             id="login-submit"
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-4 rounded-2xl text-sm font-bold text-[#FDFBF3] bg-[#0F1E1B] hover:bg-[#1A332E] disabled:opacity-50 transition-all editorial-shadow flex items-center justify-center space-x-2"
+            className="w-full min-h-[46px] py-3 px-5 rounded-full text-sm font-semibold text-[#0B2E22] bg-[#C6F432] hover:brightness-95 disabled:opacity-50 transition-all flex items-center justify-center space-x-2 cursor-pointer"
           >
             {loading ? (
-              <Loader2 className="w-5 h-5 animate-spin text-[#F5D90A]" />
+              <Loader2 className="w-5 h-5 animate-spin text-[#0B2E22]" />
             ) : (
               <>
-                <span>Sign In to Platform</span>
-                <ArrowRight className="w-4 h-4 text-[#F5D90A]" />
+                <span>Sign in to PrepPilot</span>
+                <ArrowRight className="w-4 h-4 text-[#0B2E22]" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center pt-4 border-t border-[#0F1E1B]/15">
-          <p className="text-xs text-[#0F1E1B]/70 font-medium">
+        <div className="text-center pt-4 border-t border-[#0B2E22]/10">
+          <p className="text-xs text-[#0B2E22]/70">
             Don't have an account yet?{' '}
-            <Link to="/register" className="font-bold text-[#C1440E] hover:underline decoration-[#F5D90A] decoration-2">
-              Create an Account
+            <Link to="/register" className="font-semibold text-[#0B2E22] underline decoration-[#C6F432] decoration-2 underline-offset-4 hover:text-black">
+              Create an account
             </Link>
           </p>
         </div>

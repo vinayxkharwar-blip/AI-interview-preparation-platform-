@@ -5,11 +5,12 @@ import Answer from '../models/Answer.js';
 import Feedback from '../models/Feedback.js';
 import ImprovementPlan from '../models/ImprovementPlan.js';
 import Resume from '../models/Resume.js';
-import { memoryResumes } from './resumeController.js';
+import { memoryResumes, getResumeContext } from './resumeController.js';
 import { memorySessions, memoryQuestions, memoryAnswers, memoryFeedback, memoryImprovementPlans } from './sessionController.js';
 import { generateLLMJson } from '../services/llmService.js';
 import { buildImprovementPlanPrompt } from '../prompts/improvementPrompts.js';
 import { buildLiveInterviewTurnPrompt } from '../prompts/liveInterviewPrompts.js';
+import { classifyAnswerRejection } from '../../shared/answerValidation.js';
 import mongoose from 'mongoose';
 import { checkOwnership, checkSessionOwnership } from '../utils/authz.js';
 import { synthesizeOpenAISpeech, synthesizeGeminiSpeech } from '../services/ttsService.js';
@@ -116,10 +117,13 @@ export const handleLiveTurn = async (req, res) => {
       currentQuestionIndex = 0,
       currentQuestionText = '',
       conversationHistory = [],
+      speechSeconds = null,
+      noSpeechProb = null,
+      avgLogprob = null,
+      inputMode = 'audio',
     } = req.body;
 
     console.log(`[LiveInterview Turn] Session: ${sessionId} | Turn #: ${currentQuestionIndex + 1}`);
-    console.log(`[LiveInterview Turn] User Transcript: "${(userTranscript || '').substring(0, 80)}..."`);
 
     // Fetch session (and resume for personalization context)
     let session = null;
@@ -148,23 +152,12 @@ export const handleLiveTurn = async (req, res) => {
       questions = memoryQuestions.filter((q) => String(q.session) === String(sessionId));
     }
 
-    // Resolve resume context gracefully: populated doc, memory session ref, or absent entirely.
-    if (session?.resume && typeof session.resume === 'object' && session.resume.parsedData) {
-      parsedResume = session.resume.parsedData;
-    } else if (session?.resume && mongoose.Types.ObjectId.isValid(session.resume)) {
-      try {
-        const resumeDoc = await Resume.findById(session.resume);
-        if (resumeDoc) parsedResume = resumeDoc.parsedData;
-      } catch (e) {
-        console.log('[LiveInterview Turn Resume Notice]', e.message);
-      }
+    // Resolve compact structured resume summary (max ~800 tokens)
+    if (session?.resume && typeof session.resume === 'object') {
+      parsedResume = session.resume.structuredSummary || session.resume.parsedData;
     }
-
-    if (!parsedResume && session?.resume) {
-      const memResume = memoryResumes.find(
-        (r) => String(r._id) === String(session.resume) || String(r.id) === String(session.resume)
-      );
-      if (memResume) parsedResume = memResume.parsedData;
+    if (!parsedResume) {
+      parsedResume = await getResumeContext(req.user?._id || req.user?.id, session?.resume);
     }
 
     const targetRole = session?.targetRole || 'Software Engineer';
@@ -173,15 +166,47 @@ export const handleLiveTurn = async (req, res) => {
     const totalQuestions = Number(session?.totalQuestions) || 5;
     const questionsAskedSoFar = currentQuestionIndex + 1;
 
-    // The question the candidate just answered: prefer explicit text sent from frontend
-    // (dynamic questions aren't stored in the pre-generated Question list), fall back to
-    // the pre-generated list for question #1, then a safe generic opener.
     const currentQuestion = currentQuestionText
       ? { questionText: currentQuestionText }
       : (questions[currentQuestionIndex] || {
         questionText: 'Tell me about yourself and your technical background.',
         category: 'General',
       });
+
+    // Server-side source-of-truth validation via shared isRealAnswer
+    const effectiveSpeechSecs =
+      speechSeconds !== null && speechSeconds !== undefined
+        ? Number(speechSeconds)
+        : inputMode === 'text'
+        ? 5
+        : (userTranscript && userTranscript.trim() ? 5 : 0);
+
+    const validation = classifyAnswerRejection(userTranscript, effectiveSpeechSecs, noSpeechProb);
+    if (!validation.valid) {
+      console.warn('[Answer Rejection]', {
+        reason: validation.reason,
+        sessionId,
+        questionIndex: currentQuestionIndex,
+        speechSeconds: speechSeconds ?? null,
+        noSpeechProb: noSpeechProb ?? null,
+      });
+      return res.json({
+        status: 'no_answer',
+        answered: false,
+        rejectionReason: validation.reason,
+        interviewerLine: 'We did not catch a full answer. Try again or type your answer.',
+        questionText: currentQuestion.questionText,
+        nextQuestionText: currentQuestion.questionText,
+        keyPointsCovered: [],
+        strengths: [],
+        weaknesses: [],
+        category: currentQuestion.category || 'General',
+        decision: 'followup',
+        turnScore: 0,
+        totalQuestions,
+        questionsAskedSoFar,
+      });
+    }
 
     const previousQuestions = conversationHistory.map((t) => t.questionText).filter(Boolean);
     const previousAnswers = conversationHistory.map((t) => t.userTranscript).filter(Boolean);
@@ -277,7 +302,7 @@ export const handleLiveTurn = async (req, res) => {
 export const completeLiveSession = async (req, res) => {
   try {
     const { id: sessionId } = req.params;
-    const { liveTurns = [] } = req.body;
+    const { liveTurns = [], cameraOffSeconds = 0, totalDurationSeconds = 0 } = req.body;
 
     console.log(`[LiveInterview Complete] Completing session ${sessionId} with ${liveTurns.length} live turns.`);
 
@@ -322,26 +347,36 @@ export const completeLiveSession = async (req, res) => {
       const matchingQ = questions[turn.questionIndex] || questions[i] || { _id: new mongoose.Types.ObjectId().toString(), category: 'General' };
       const qId = matchingQ._id || matchingQ.id;
 
-      // Validate turn score strictly (1 - 10)
-      let score = 7;
-      if (typeof turn.turnScore === 'number' && Number.isFinite(turn.turnScore)) {
-        score = Math.min(10, Math.max(1, Math.round(turn.turnScore * 10) / 10));
+      const isNoAnswer = turn.status === 'no_answer' || turn.answered === false;
+      let score = 0;
+      if (!isNoAnswer) {
+        score = 7;
+        if (typeof turn.turnScore === 'number' && Number.isFinite(turn.turnScore)) {
+          score = Math.min(10, Math.max(1, Math.round(turn.turnScore * 10) / 10));
+        }
+        totalScoreSum += score;
+        turnCount++;
       }
-      totalScoreSum += score;
-      turnCount++;
 
       const ansId = new mongoose.Types.ObjectId().toString();
       const fbId = new mongoose.Types.ObjectId().toString();
 
       const rawTranscript = typeof turn.userTranscript === 'string' ? turn.userTranscript.trim() : '';
-      const safeTranscript = rawTranscript.slice(0, 4000) || 'Live audio turn completed';
+      const safeTranscript = isNoAnswer
+        ? (rawTranscript.slice(0, 4000) || '[No answer recorded]')
+        : (rawTranscript.slice(0, 4000) || 'Live audio turn completed');
 
       const answerDoc = {
         _id: ansId,
         session: sessionId,
         question: qId,
         transcript: safeTranscript,
-        answerType: 'audio',
+        answerType: turn.answerType || 'audio',
+        status: isNoAnswer ? 'no_answer' : 'answered',
+        speechSeconds: Number.isFinite(Number(turn.speechSeconds)) ? Number(turn.speechSeconds) : null,
+        noSpeechProb: Number.isFinite(Number(turn.noSpeechProb)) ? Number(turn.noSpeechProb) : null,
+        avgLogprob: Number.isFinite(Number(turn.avgLogprob)) ? Number(turn.avgLogprob) : null,
+        rejectionReason: turn.rejectionReason || null,
         audioUrl: '',
         user: req.user?._id,
         evaluationStatus: 'COMPLETED',
@@ -352,11 +387,21 @@ export const completeLiveSession = async (req, res) => {
         session: sessionId,
         answer: ansId,
         score,
+        answered: !isNoAnswer,
+        subScores: isNoAnswer
+          ? { clarity: 0, depth: 0, star: 0, confidence: 0 }
+          : (turn.subScores || null),
         evaluationStatus: 'COMPLETED',
-        evaluationSource: 'heuristic',
-        strengths: Array.isArray(turn.keyPointsCovered) && turn.keyPointsCovered.length ? turn.keyPointsCovered.slice(0, 5) : ['Active live verbal communication'],
-        weaknesses: Array.isArray(turn.keyPointsCovered) && turn.keyPointsCovered.length < (matchingQ.expectedKeyPoints?.length || 2) ? ['Could expand on advanced edge cases'] : [],
-        suggestion: 'Focus on structured STAR framework during live verbal delivery.',
+        evaluationSource: isNoAnswer ? 'none' : 'heuristic',
+        strengths: isNoAnswer
+          ? []
+          : (Array.isArray(turn.keyPointsCovered) && turn.keyPointsCovered.length ? turn.keyPointsCovered.slice(0, 5) : ['Active live verbal communication']),
+        weaknesses: isNoAnswer
+          ? []
+          : (Array.isArray(turn.keyPointsCovered) && turn.keyPointsCovered.length < (matchingQ.expectedKeyPoints?.length || 2) ? ['Could expand on advanced edge cases'] : []),
+        suggestion: isNoAnswer
+          ? 'We did not catch a full answer. Try again or type your answer.'
+          : 'Focus on structured STAR framework during live verbal delivery.',
         category: matchingQ.category || 'Technical',
         user: req.user?._id,
       };
@@ -375,17 +420,27 @@ export const completeLiveSession = async (req, res) => {
       memoryFeedback.push(feedbackDoc);
     }
 
-    const overallScore = Number((totalScoreSum / Math.max(turnCount, 1)).toFixed(1));
+    const allUnanswered = turnCount === 0;
+    const overallScore = turnCount > 0 ? Number((totalScoreSum / turnCount).toFixed(1)) : 0;
 
-    const categoryBreakdown = [
-      { category: 'Live Communication', score: overallScore },
-      { category: 'Technical Depth', score: Math.min(10, overallScore + 0.5) },
-    ];
+    const categoryBreakdown = turnCount > 0
+      ? [
+          { category: 'Live Communication', score: overallScore },
+          { category: 'Technical Depth', score: Math.min(10, overallScore + 0.5) },
+        ]
+      : [];
 
     if (session) {
       session.status = 'completed';
       session.overallScore = overallScore;
       session.categoryBreakdown = categoryBreakdown;
+      session.allUnanswered = allUnanswered;
+      if (Number.isFinite(Number(cameraOffSeconds)) && Number(cameraOffSeconds) >= 0) {
+        session.cameraOffSeconds = Math.round(Number(cameraOffSeconds));
+      }
+      if (Number.isFinite(Number(totalDurationSeconds)) && Number(totalDurationSeconds) >= 0) {
+        session.totalDurationSeconds = Math.round(Number(totalDurationSeconds));
+      }
       if (typeof session.save === 'function') {
         await session.save();
       }
@@ -458,6 +513,7 @@ export const completeLiveSession = async (req, res) => {
     res.json({
       message: 'Live video interview completed successfully!',
       overallScore,
+      allUnanswered,
       categoryBreakdown,
       improvementPlan: planDoc,
     });

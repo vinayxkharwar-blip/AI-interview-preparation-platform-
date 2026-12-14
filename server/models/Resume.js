@@ -20,6 +20,26 @@ const resumeSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    structuredSummary: {
+      skills: [{ type: String }],
+      roles: [{ type: String }],
+      projects: [
+        {
+          name: String,
+          description: String,
+          techStack: [String],
+        },
+      ],
+      education: [
+        {
+          degree: String,
+          institution: String,
+          year: String,
+        },
+      ],
+      yearsOfExperience: { type: Number, default: 0 },
+      summaryText: { type: String, default: '' },
+    },
     parsedData: {
       atsScore: { type: Number },
       targetRole: { type: String },

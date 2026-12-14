@@ -6,6 +6,7 @@ import LiveTranscriptDrawer from '../components/LiveTranscriptDrawer';
 import { useLiveAudioVisualizer } from '../hooks/useLiveAudioVisualizer';
 import { useLiveKitRoom } from '../hooks/useLiveKitRoom';
 import { useInterviewAudio } from '../hooks/useInterviewAudio';
+import { isRealAnswer } from '../../../shared/answerValidation';
 import { STATES } from '../constants/liveInterviewStates';
 import LiveHeader from '../components/live/LiveHeader';
 import AIAvatarPanel from '../components/live/AIAvatarPanel';
@@ -40,12 +41,14 @@ export default function LiveInterviewSession() {
     },
   });
 
-  // Audio Visualizer & Silence Detection
+  // Audio Visualizer & VAD Speech Detection
   const {
     micLevel,
     startMonitoring,
     stopMonitoring,
     cleanupMonitoring,
+    getSpeechSeconds,
+    isSpeechActiveRef,
   } = useLiveAudioVisualizer();
 
   // LiveKit WebRTC Room
@@ -79,11 +82,23 @@ export default function LiveInterviewSession() {
   const [isMicMuted, setIsMicMuted] = useState(false);
   const isMicMutedRef = useRef(false);
   const [isCameraOff, setIsCameraOff] = useState(false);
+  const [isCameraPaused, setIsCameraPaused] = useState(false);
+  const isCameraPausedRef = useRef(false);
+  const [cameraOffSeconds, setCameraOffSeconds] = useState(0);
+  const cameraOffSecondsRef = useRef(0);
+  const [noFaceWarning, setNoFaceWarning] = useState(false);
+  const [noSpeechHint, setNoSpeechHint] = useState(false);
+  const [noAnswerNotice, setNoAnswerNotice] = useState('');
+  const [typedFallbackText, setTypedFallbackText] = useState('');
+  const [showInlineTextFallback, setShowInlineTextFallback] = useState(false);
   const [isEndingCall, setIsEndingCall] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
+  const callDurationRef = useRef(0);
   const [liveCaption, setLiveCaption] = useState('Initializing interview session...');
   const [liveTranscriptPreview, setLiveTranscriptPreview] = useState('');
   const [thinkingStage, setThinkingStage] = useState('');
+  const preRollChunksRef = useRef([]);
+  const lastTurnMetaRef = useRef({ speechSeconds: 0, noSpeechProb: null, avgLogprob: null, answerType: 'audio' });
 
   // Transcript & Drawer states
   const [liveTurns, setLiveTurns] = useState([]);
@@ -95,6 +110,7 @@ export default function LiveInterviewSession() {
   const timerIntervalRef = useRef(null);
   const joinStartTimeRef = useRef(0);
   const ttsPrefetchStartTimeRef = useRef(0);
+  const activeQuestionLineRef = useRef('');
 
   // Recording refs
   const mediaRecorderRef = useRef(null);
@@ -155,32 +171,29 @@ export default function LiveInterviewSession() {
   }, [sessionId, navigate]);
 
   // --------------------------------------------------------------------------
-  // 2. Call Timer
+  // 2. Call Timer & Camera-Off Duration Tracking
   // --------------------------------------------------------------------------
   useEffect(() => {
     if (isInterviewActive) {
       timerIntervalRef.current = setInterval(() => {
-        setCallDuration((prev) => prev + 1);
+        setCallDuration((prev) => {
+          const next = prev + 1;
+          callDurationRef.current = next;
+          return next;
+        });
+        if (isCameraPausedRef.current || isCameraOff) {
+          setCameraOffSeconds((prev) => {
+            const next = prev + 1;
+            cameraOffSecondsRef.current = next;
+            return next;
+          });
+        }
       }, 1000);
     }
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
-  }, [isInterviewActive]);
-
-  // --------------------------------------------------------------------------
-  // 3. Warn before accidental page refresh / close mid-interview
-  // --------------------------------------------------------------------------
-  useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      if (isInterviewActive) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isInterviewActive]);
+  }, [isInterviewActive, isCameraOff]);
 
   // --------------------------------------------------------------------------
   // Cleanup all audio pipeline resources (recorder, speech recognition, analyser, timers)
@@ -200,6 +213,187 @@ export default function LiveInterviewSession() {
   }, [cleanupMonitoring]);
 
   // --------------------------------------------------------------------------
+  // 2b. Camera-Off Warning & Recovery Helpers
+  // --------------------------------------------------------------------------
+  const CAMERA_OFF_WARNING =
+    'Notice: Your camera is turned off. Please turn your camera back on to continue the interview.';
+
+  const pauseForCameraOff = useCallback(() => {
+    if (isCallEndedRef.current || isCameraPausedRef.current) return;
+    console.warn('[Camera Monitor] Camera turned off — pausing interview and issuing AI warning.');
+    isCameraPausedRef.current = true;
+    setIsCameraPaused(true);
+    setIsCameraOff(true);
+
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      suppressProcessingRef.current = true;
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {}
+    }
+    cleanupRecordingPipeline();
+
+    setLiveCaption(CAMERA_OFF_WARNING);
+    speakLine(CAMERA_OFF_WARNING, () => {
+      if (!isCallEndedRef.current && isCameraPausedRef.current) {
+        setInterviewState(STATES.IDLE);
+        setLiveCaption(CAMERA_OFF_WARNING);
+      }
+    });
+  }, [cleanupRecordingPipeline, speakLine]);
+
+  // Ref for resume callback so effects/controls defined earlier can safely trigger listening
+  const resumeFromCameraOffRef = useRef(null);
+
+  const evaluateCameraHealth = useCallback(() => {
+    if (!isInterviewActive || isCallEndedRef.current) return;
+    const stream = mediaStreamRef.current;
+    const videoTrack = stream ? stream.getVideoTracks()[0] : null;
+    const liveAndActive = Boolean(
+      videoTrack && videoTrack.readyState === 'live' && !videoTrack.muted && videoTrack.enabled
+    );
+
+    if (!liveAndActive) {
+      pauseForCameraOff();
+    } else if (isCameraPausedRef.current) {
+      resumeFromCameraOffRef.current?.();
+    }
+  }, [isInterviewActive, pauseForCameraOff]);
+
+  useEffect(() => {
+    if (!isInterviewActive) return;
+
+    const stream = mediaStreamRef.current;
+    const videoTrack = stream ? stream.getVideoTracks()[0] : null;
+    const handleTrackChange = () => evaluateCameraHealth();
+
+    if (videoTrack) {
+      videoTrack.onended = handleTrackChange;
+      videoTrack.onmute = handleTrackChange;
+      videoTrack.onunmute = handleTrackChange;
+    }
+
+    if (navigator.mediaDevices?.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', handleTrackChange);
+    }
+
+    // Periodic health check catches hardware/OS privacy shutters or silent track stops
+    const healthPoll = setInterval(handleTrackChange, 1500);
+
+    return () => {
+      clearInterval(healthPoll);
+      if (videoTrack) {
+        videoTrack.onended = null;
+        videoTrack.onmute = null;
+        videoTrack.onunmute = null;
+      }
+      if (navigator.mediaDevices?.removeEventListener) {
+        navigator.mediaDevices.removeEventListener('devicechange', handleTrackChange);
+      }
+    };
+  }, [isInterviewActive, evaluateCameraHealth]);
+
+  // Optional browser-local face presence detection (FaceDetector API when supported; never sends video to OpenAI)
+  useEffect(() => {
+    if (!isInterviewActive || isCameraPaused || isCameraOff) {
+      setNoFaceWarning(false);
+      return;
+    }
+    if (typeof window === 'undefined' || !('FaceDetector' in window)) return;
+
+    let detector;
+    try {
+      detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+    } catch {
+      return;
+    }
+
+    let missingSince = null;
+    const interval = setInterval(async () => {
+      const videoEl = localVideoRef.current;
+      if (!videoEl || videoEl.readyState < 2) return;
+      try {
+        const faces = await detector.detect(videoEl);
+        if (faces && faces.length > 0) {
+          missingSince = null;
+          setNoFaceWarning(false);
+        } else {
+          if (!missingSince) missingSince = Date.now();
+          if (Date.now() - missingSince >= 5000) {
+            setNoFaceWarning(true);
+          }
+        }
+      } catch {
+        // Ignore transient frame decode issues
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isInterviewActive, isCameraPaused, isCameraOff]);
+
+  const handleReconnectCamera = async () => {
+    try {
+      const newVideoStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 480 } },
+      });
+      const newVideoTrack = newVideoStream.getVideoTracks()[0];
+      if (!newVideoTrack) return;
+
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getVideoTracks().forEach((oldTrack) => {
+          oldTrack.stop();
+          mediaStreamRef.current.removeTrack(oldTrack);
+        });
+        mediaStreamRef.current.addTrack(newVideoTrack);
+      } else {
+        mediaStreamRef.current = newVideoStream;
+      }
+
+      if (localVideoRef.current) {
+        localVideoRef.current.srcObject = mediaStreamRef.current;
+        localVideoRef.current.play().catch(() => {});
+      }
+
+      newVideoTrack.onended = () => evaluateCameraHealth();
+      newVideoTrack.onmute = () => evaluateCameraHealth();
+      newVideoTrack.onunmute = () => evaluateCameraHealth();
+
+      isCameraPausedRef.current = false;
+      setIsCameraPaused(false);
+      setIsCameraOff(false);
+      setLiveKitCameraEnabled(true);
+      stopAudio();
+      if (activeQuestionLineRef.current) {
+        lastSpokenLineRef.current = activeQuestionLineRef.current;
+      }
+      setLiveCaption(currentQuestionText || 'Camera restored. You may continue answering.');
+
+      if (!isMicMutedRef.current) {
+        startListening();
+      } else {
+        setInterviewState(STATES.LISTENING);
+        setLiveCaption('Microphone is muted. Unmute to continue answering.');
+      }
+    } catch {
+      pauseForCameraOff();
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // 3. Warn before accidental page refresh / close mid-interview
+  // --------------------------------------------------------------------------
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (isInterviewActive) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isInterviewActive]);
+
+  // --------------------------------------------------------------------------
   // Enter an error state with an optional retry callback — never leaves the UI
   // permanently stuck on a loading state.
   // --------------------------------------------------------------------------
@@ -214,8 +408,8 @@ export default function LiveInterviewSession() {
   // ============================================================================
   // STT pipeline: start listening with live silence detection via Web Audio API
   // ============================================================================
-  const startListening = useCallback(() => {
-    if (isCallEndedRef.current) return;
+  const startListening = useCallback(({ preserveNotice = false } = {}) => {
+    if (isCallEndedRef.current || isCameraPausedRef.current) return;
     console.log('[DIAGNOSTIC-STEP 14] onComplete -> startListening() invoked!');
     console.log('[VOICE DEBUG] Listening started');
     console.log('[VOICE DEBUG] Microphone enabled:', !isMicMutedRef.current);
@@ -238,8 +432,13 @@ export default function LiveInterviewSession() {
 
     try {
       audioChunksRef.current = [];
+      preRollChunksRef.current = [];
       isStoppingRef.current = false;
       isSubmittingTurnRef.current = false;
+      setNoSpeechHint(false);
+      if (!preserveNotice) {
+        setNoAnswerNotice('');
+      }
 
       const audioOnlyStream = new MediaStream(audioTracks);
 
@@ -257,16 +456,31 @@ export default function LiveInterviewSession() {
 
       if (recorder) {
         recorder.ondataavailable = (e) => {
-          if (e.data.size > 0) audioChunksRef.current.push(e.data);
+          if (!e.data || e.data.size === 0) return;
+          // Capture pre-roll + VAD-confirmed speech segments only (ignore steady background fan/noise)
+          if (isSpeechActiveRef.current) {
+            if (preRollChunksRef.current.length > 0) {
+              audioChunksRef.current.push(...preRollChunksRef.current);
+              preRollChunksRef.current = [];
+            }
+            audioChunksRef.current.push(e.data);
+          } else {
+            preRollChunksRef.current.push(e.data);
+            if (preRollChunksRef.current.length > 2) {
+              preRollChunksRef.current.shift();
+            }
+          }
         };
 
         recorder.onstop = () => {
+          const speechSecs = getSpeechSeconds();
+          lastTurnMetaRef.current = { ...lastTurnMetaRef.current, speechSeconds: speechSecs, answerType: 'audio' };
           cleanupRecordingPipeline();
           if (suppressProcessingRef.current) {
             suppressProcessingRef.current = false;
             return;
           }
-          processCurrentAnswer();
+          processCurrentAnswer(speechSecs);
         };
 
         try {
@@ -314,17 +528,17 @@ export default function LiveInterviewSession() {
 
       console.log('[DIAGNOSTIC-STEP 15] Transitioning state: SPEAKING -> LISTENING');
       setInterviewState(STATES.LISTENING);
-      setLiveCaption('Listening for your answer...');
+      setLiveCaption('Listening for your answer... Click "Done" when finished.');
       setLiveTranscriptPreview('');
 
-      // Silence detection via analyser volume monitoring (using audioOnlyStream)
+      // VAD monitoring: NO auto-advance on silence; show hint after 10s of no speech
       startMonitoring(audioOnlyStream, {
         onSpeechStarted: () => {
+          setNoSpeechHint(false);
           console.log('[VOICE DEBUG] Speech started');
         },
-        onSilenceDetected: () => {
-          console.log('[VOICE DEBUG] Speech ended');
-          stopListening();
+        onNoSpeechHint: () => {
+          setNoSpeechHint(true);
         },
       });
     } catch (err) {
@@ -336,9 +550,9 @@ export default function LiveInterviewSession() {
       enterErrorState('Could not start the microphone recorder. Please retry or switch to text mode.', () => startListening());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enterErrorState, cleanupRecordingPipeline, startMonitoring]);
+  }, [enterErrorState, cleanupRecordingPipeline, startMonitoring, getSpeechSeconds]);
 
-  const processCurrentAnswer = () => {
+  const processCurrentAnswer = (speechSecsOverride = null) => {
     if (isCallEndedRef.current || suppressProcessingRef.current) {
       console.log('[SUBMIT DEBUG] Call ended or processing suppressed — discarding answer.');
       return;
@@ -347,26 +561,24 @@ export default function LiveInterviewSession() {
       console.log('[SUBMIT DEBUG] Turn submission already in flight — suppressing duplicate process.');
       return;
     }
+    const measuredSpeechSeconds =
+      speechSecsOverride !== null ? speechSecsOverride : getSpeechSeconds();
     console.log('[SUBMIT DEBUG] Answer processing started');
     if (audioChunksRef.current && audioChunksRef.current.length > 0) {
       const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-      console.log('[SUBMIT DEBUG] Answer available: audio blob size', blob.size);
-      console.log('[SUBMIT DEBUG] Calling submit handler');
-      handleRecordedAnswer(blob);
+      console.log('[SUBMIT DEBUG] Answer available: audio blob size', blob.size, 'speechSeconds:', measuredSpeechSeconds);
+      handleRecordedAnswer(blob, measuredSpeechSeconds);
     } else if (liveTranscriptPreview && liveTranscriptPreview.trim()) {
-      console.log('[SUBMIT DEBUG] Answer available: transcript preview');
-      console.log('[SUBMIT DEBUG] Calling submit handler');
-      handleRecordedAnswer(null);
+      handleRecordedAnswer(null, measuredSpeechSeconds);
     } else {
-      console.log('[SUBMIT DEBUG] Answer available: fallback empty turn');
-      console.log('[SUBMIT DEBUG] Calling submit handler');
-      handleRecordedAnswer(null);
+      handleRecordedAnswer(null, measuredSpeechSeconds);
     }
   };
 
   const stopListening = () => {
     if (isStoppingRef.current) return;
     isStoppingRef.current = true;
+    const measuredSpeechSeconds = getSpeechSeconds();
     stopMonitoring();
 
     if (recognitionRef.current) {
@@ -378,28 +590,26 @@ export default function LiveInterviewSession() {
         mediaRecorderRef.current.stop();
       } catch (e) {
         cleanupRecordingPipeline();
-        processCurrentAnswer();
+        processCurrentAnswer(measuredSpeechSeconds);
       }
     } else {
       cleanupRecordingPipeline();
-      processCurrentAnswer();
+      processCurrentAnswer(measuredSpeechSeconds);
     }
   };
 
-  // ============================================================================
-  // Handle recorded answer: transcribe -> evaluate -> speak next question
-  // State machine: LISTENING -> TRANSCRIBING -> SUBMITTING_ANSWER -> EVALUATING
-  // ============================================================================
-  const handleRecordedAnswer = async (blob) => {
+  const handleRecordedAnswer = async (blob, speechSeconds = 0) => {
     if (isCallEndedRef.current || isSubmittingTurnRef.current) return;
     isSubmittingTurnRef.current = true;
 
     setInterviewState(STATES.TRANSCRIBING);
     setThinkingStage('Transcribing your voice with OpenAI...');
     setLiveCaption('Transcribing your answer...');
-    console.log('[VOICE DEBUG] Answer length/audio length:', blob ? blob.size : 0);
 
     let transcript = (liveTranscriptPreview || '').trim();
+    let noSpeechProb = null;
+    let avgLogprob = null;
+    let discarded = false;
 
     if (blob && blob.size >= 150) {
       const formData = new FormData();
@@ -414,8 +624,13 @@ export default function LiveInterviewSession() {
           isSubmittingTurnRef.current = false;
           return;
         }
+        noSpeechProb = res.data?.noSpeechProb ?? null;
+        avgLogprob = res.data?.avgLogprob ?? null;
+        discarded = Boolean(res.data?.discarded);
         if (res.data?.transcript && res.data.transcript.trim()) {
           transcript = res.data.transcript.trim();
+        } else if (discarded) {
+          transcript = '';
         }
       } catch (err) {
         if (isCallEndedRef.current) {
@@ -423,41 +638,38 @@ export default function LiveInterviewSession() {
           return;
         }
         console.error('[Transcription Error]', err);
-        console.log('[VOICE DEBUG] Transcription error fallback, proceeding to submit turn');
       }
     }
 
-    console.log('[VOICE DEBUG] Final transcript received:', transcript);
+    lastTurnMetaRef.current = {
+      speechSeconds,
+      noSpeechProb,
+      avgLogprob,
+      answerType: 'audio',
+    };
     setLiveTranscriptPreview(transcript);
 
-    // If candidate answer is completely silent/missing, prompt politely without discarding
-    if (!transcript) {
+    // Client-side gate before calling evaluation model
+    if (discarded || (typeof noSpeechProb === 'number' && noSpeechProb > 0.6) || !isRealAnswer(transcript, speechSeconds)) {
       isSubmittingTurnRef.current = false;
-      const retryLine = "I didn't quite catch that. Could you please repeat your answer into the microphone?";
-      setInterviewState(STATES.SPEAKING);
-      speakLine(retryLine, () => {
-        if (!isCallEndedRef.current && !isMicMutedRef.current) {
-          startListening();
-        }
-      });
+      setNoAnswerNotice('We did not catch a full answer. Try again or type your answer.');
+      setLiveCaption('We did not catch a full answer. Try again or type your answer.');
+      setInterviewState(STATES.LISTENING);
+      if (!isMicMutedRef.current && !isCameraPausedRef.current) {
+        startListening({ preserveNotice: true });
+      }
       return;
     }
 
     setInterviewState(STATES.SUBMITTING_ANSWER);
-    await submitTurn(transcript);
+    await submitTurn(transcript, lastTurnMetaRef.current);
   };
 
-  // ============================================================================
-  // Submit the turn to backend for Gemini/OpenAI evaluation + dynamic next question
-  // State machine: SUBMITTING_ANSWER -> EVALUATING -> GENERATING_NEXT_QUESTION -> SPEAKING
-  // ============================================================================
-  const submitTurn = async (transcriptText) => {
+  const submitTurn = async (transcriptText, turnMeta = {}) => {
     if (isCallEndedRef.current) {
       isSubmittingTurnRef.current = false;
       return;
     }
-    console.log('[SUBMIT DEBUG] submitTurn() called');
-    console.log('[VOICE DEBUG] Transcript submitted:', transcriptText);
     setInterviewState(STATES.EVALUATING);
     setThinkingStage('Alex is evaluating your answer & formulating the next question...');
     setLiveCaption('Alex is evaluating your answer...');
@@ -468,24 +680,32 @@ export default function LiveInterviewSession() {
         currentQuestionIndex: currentQuestionNumber - 1,
         currentQuestionText,
         conversationHistory: liveTurns.slice(-6),
+        speechSeconds: turnMeta.speechSeconds ?? null,
+        noSpeechProb: turnMeta.noSpeechProb ?? null,
+        avgLogprob: turnMeta.avgLogprob ?? null,
+        inputMode: turnMeta.answerType === 'text' ? 'text' : 'audio',
       }, { timeout: 30000 });
 
       if (isCallEndedRef.current) {
-        console.log('[Turn] Call ended while evaluation was in flight — aborting next question.');
         isSubmittingTurnRef.current = false;
         return;
       }
 
-      console.log('[SUBMIT DEBUG] Backend response received:', res.data?.interviewerLine);
-      console.log('[VOICE DEBUG] Backend response received:', res.data);
-      console.log('[VOICE DEBUG] Gemini evaluation completed. Turn score:', res.data?.turnScore, 'Decision:', res.data?.decision);
+      if (res.data?.status === 'no_answer' || res.data?.answered === false) {
+        isSubmittingTurnRef.current = false;
+        setNoAnswerNotice('We did not catch a full answer. Try again or type your answer.');
+        setLiveCaption('We did not catch a full answer. Try again or type your answer.');
+        setInterviewState(STATES.LISTENING);
+        if (!isMicMutedRef.current && !isCameraPausedRef.current) {
+          startListening({ preserveNotice: true });
+        }
+        return;
+      }
 
       const {
         interviewerLine, questionText, nextQuestionText, decision, turnScore,
         keyPointsCovered, category, totalQuestions: serverTotal,
       } = res.data;
-
-      console.log('[VOICE DEBUG] Next question received:', nextQuestionText || interviewerLine);
 
       if (serverTotal) setTotalQuestions(serverTotal);
 
@@ -496,31 +716,35 @@ export default function LiveInterviewSession() {
         interviewerLine,
         keyPointsCovered: keyPointsCovered || [],
         turnScore: turnScore || 6,
+        status: 'answered',
+        answered: true,
+        speechSeconds: turnMeta.speechSeconds ?? null,
+        noSpeechProb: turnMeta.noSpeechProb ?? null,
+        avgLogprob: turnMeta.avgLogprob ?? null,
+        answerType: turnMeta.answerType || 'audio',
         category: category || currentQuestionCategory,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setLiveTurns((prev) => [...prev, newTurn]);
+      setNoAnswerNotice('');
+      setShowInlineTextFallback(false);
+      setTypedFallbackText('');
 
       if (decision === 'complete') {
         isSubmittingTurnRef.current = false;
         setInterviewState(STATES.GENERATING_NEXT_QUESTION);
-        console.log('[VOICE DEBUG] Next TTS playback started:', interviewerLine);
         speakLine(interviewerLine, () => {
-          if (!isCallEndedRef.current) finishInterview();
+          if (!isCallEndedRef.current) finishInterview([...liveTurns, newTurn]);
         });
         return;
       }
 
-      // followup: same question topic. next_question: move forward.
       if (decision === 'next_question') {
         setCurrentQuestionNumber((prev) => Math.min(prev + 1, totalQuestions));
       }
       if (nextQuestionText) {
         setCurrentQuestionText(nextQuestionText);
         setCurrentQuestionCategory(category || currentQuestionCategory);
-        console.log('[SUBMIT DEBUG] Next question triggered:', nextQuestionText);
-      } else {
-        console.log('[SUBMIT DEBUG] Next question triggered:', currentQuestionText);
       }
 
       if (isCallEndedRef.current) {
@@ -529,10 +753,10 @@ export default function LiveInterviewSession() {
       }
       setInterviewState(STATES.GENERATING_NEXT_QUESTION);
       isSubmittingTurnRef.current = false;
+      activeQuestionLineRef.current = interviewerLine;
 
-      console.log('[VOICE DEBUG] Next TTS playback started:', interviewerLine);
       speakLine(interviewerLine, () => {
-        if (isCallEndedRef.current) return;
+        if (isCallEndedRef.current || isCameraPausedRef.current) return;
         if (!isMicMutedRef.current) {
           startListening();
         } else {
@@ -545,10 +769,8 @@ export default function LiveInterviewSession() {
       if (isCallEndedRef.current) return;
       console.error('[Submit Turn Error]', err);
       const fallbackLine = "Thank you for that answer. Let's move on to the next question.";
-      console.log('[VOICE DEBUG] OpenAI/Gemini error fallback, speaking fallback line');
-      console.log('[VOICE DEBUG] Next TTS playback started:', fallbackLine);
       speakLine(fallbackLine, () => {
-        if (!isCallEndedRef.current && !isMicMutedRef.current) startListening();
+        if (!isCallEndedRef.current && !isMicMutedRef.current && !isCameraPausedRef.current) startListening();
       });
     }
   };
@@ -559,6 +781,17 @@ export default function LiveInterviewSession() {
     console.log('[SUBMIT DEBUG] isListening:', interviewState === STATES.LISTENING);
     console.log('[SUBMIT DEBUG] isProcessing:', interviewState === STATES.PROCESSING || interviewState === STATES.EVALUATING);
     console.log('[SUBMIT DEBUG] isMicMuted:', isMicMutedRef.current);
+
+    if (isCameraPausedRef.current) {
+      setLiveCaption(CAMERA_OFF_WARNING);
+      speakLine(CAMERA_OFF_WARNING, () => {
+        if (!isCallEndedRef.current && isCameraPausedRef.current) {
+          setInterviewState(STATES.IDLE);
+          setLiveCaption(CAMERA_OFF_WARNING);
+        }
+      });
+      return;
+    }
 
     if (interviewState === STATES.PROCESSING || interviewState === STATES.EVALUATING) {
       console.log('[SUBMIT DEBUG] Already processing/evaluating turn');
@@ -627,6 +860,12 @@ export default function LiveInterviewSession() {
     setCurrentQuestionNumber(1);
 
     const greeting = `Hello! I'm Alex, your AI interviewer today. Let's begin: ${openingQuestionText}`;
+    activeQuestionLineRef.current = greeting;
+
+    if (!hasCamera || !stream || stream.getVideoTracks().length === 0) {
+      pauseForCameraOff();
+      return;
+    }
 
     // Milestone 0: Record join start
     joinStartTimeRef.current = performance.now();
@@ -656,6 +895,7 @@ export default function LiveInterviewSession() {
     console.log('[DIAGNOSTIC-STEP 2] Immediately after handover: calling speakLine(greeting)...');
     speakLine(greeting, () => {
       console.log('[DIAGNOSTIC-STEP 13] speakLine onComplete callback fired!');
+      if (isCallEndedRef.current || isCameraPausedRef.current) return;
       if (!isMicMutedRef.current) {
         console.log('[DIAGNOSTIC-STEP 13b] Calling startListening() now...');
         startListening();
@@ -724,27 +964,66 @@ export default function LiveInterviewSession() {
     }
   };
 
-  const toggleCamera = () => {
-    if (mediaStreamRef.current) {
-      const videoTrack = mediaStreamRef.current.getVideoTracks()[0];
-      if (videoTrack) {
-        videoTrack.enabled = !videoTrack.enabled;
-        setIsCameraOff(!videoTrack.enabled);
-        setLiveKitCameraEnabled(videoTrack.enabled);
-      }
+  const resumeFromCameraOff = useCallback(() => {
+    if (isCallEndedRef.current || !isCameraPausedRef.current) return;
+    console.log('[Camera Monitor] Camera restored — resuming interview.');
+    isCameraPausedRef.current = false;
+    setIsCameraPaused(false);
+    setIsCameraOff(false);
+    stopAudio();
+
+    if (activeQuestionLineRef.current) {
+      lastSpokenLineRef.current = activeQuestionLineRef.current;
+    }
+    setLiveCaption(currentQuestionText || 'Camera restored. You may continue answering.');
+
+    if (!isMicMutedRef.current) {
+      startListening();
     } else {
-      setIsCameraOff(!isCameraOff);
+      setInterviewState(STATES.LISTENING);
+      setLiveCaption('Microphone is muted. Unmute to continue answering.');
+    }
+  }, [stopAudio, lastSpokenLineRef, currentQuestionText, startListening]);
+
+  resumeFromCameraOffRef.current = resumeFromCameraOff;
+
+  const toggleCamera = () => {
+    const stream = mediaStreamRef.current;
+    const videoTrack = stream ? stream.getVideoTracks()[0] : null;
+    const currentlyOn = Boolean(
+      videoTrack && videoTrack.readyState === 'live' && videoTrack.enabled && !videoTrack.muted
+    );
+
+    if (currentlyOn) {
+      videoTrack.enabled = false;
+      setLiveKitCameraEnabled(false);
+      pauseForCameraOff();
+    } else if (videoTrack && videoTrack.readyState === 'live' && !videoTrack.muted) {
+      videoTrack.enabled = true;
+      setLiveKitCameraEnabled(true);
+      resumeFromCameraOff();
+    } else {
+      handleReconnectCamera();
     }
   };
 
   const handleRepeatQuestion = () => {
+    if (isCameraPausedRef.current) {
+      speakLine(CAMERA_OFF_WARNING, () => {
+        if (!isCallEndedRef.current && isCameraPausedRef.current) {
+          setInterviewState(STATES.IDLE);
+          setLiveCaption(CAMERA_OFF_WARNING);
+        }
+      });
+      return;
+    }
     stopAudio();
     if (interviewState === STATES.LISTENING && mediaRecorderRef.current?.state === 'recording') {
       suppressProcessingRef.current = true;
       stopListening();
     }
-    speakLine(lastSpokenLineRef.current || currentQuestionText, () => {
-      if (!isMicMutedRef.current) startListening();
+    speakLine(activeQuestionLineRef.current || lastSpokenLineRef.current || currentQuestionText, () => {
+      if (!isMicMutedRef.current && !isCameraPausedRef.current) startListening();
     });
   };
 
@@ -793,7 +1072,7 @@ export default function LiveInterviewSession() {
     }
   };
 
-  const finishInterview = async () => {
+  const finishInterview = async (turnsOverride = null) => {
     console.log(`[DIAGNOSTIC-END][finishInterview] Handler entered. isFinishingRef: ${isFinishingRef.current}, isEndingCall: ${isEndingCall}, state: "${interviewState}"`);
     if (isFinishingRef.current) {
       console.log('[DIAGNOSTIC-END][finishInterview] Already finishing call, skipping redundant invocation.');
@@ -804,20 +1083,24 @@ export default function LiveInterviewSession() {
     setIsEndingCall(true);
 
     const startTime = Date.now();
-    console.log(`[DIAGNOSTIC-END][finishInterview] Calling teardownMedia at t=0ms...`);
     teardownMedia();
-    console.log(`[DIAGNOSTIC-END][finishInterview] Teardown complete at t=${Date.now() - startTime}ms`);
 
+    const turnsToSave = Array.isArray(turnsOverride) ? turnsOverride : liveTurns;
     try {
-      console.log(`[DIAGNOSTIC-END][finishInterview] Persisting session with ${liveTurns.length} turn(s) via POST /sessions/${sessionId}/live/complete...`);
-      await axiosClient.post(`/sessions/${sessionId}/live/complete`, { liveTurns }, { timeout: 15000 });
-      console.log(`[DIAGNOSTIC-END][finishInterview] /live/complete finished in ${Date.now() - startTime}ms`);
+      await axiosClient.post(
+        `/sessions/${sessionId}/live/complete`,
+        {
+          liveTurns: turnsToSave,
+          cameraOffSeconds: cameraOffSecondsRef.current,
+          totalDurationSeconds: callDurationRef.current,
+        },
+        { timeout: 15000 }
+      );
     } catch (err) {
       console.error('[DIAGNOSTIC-END][finishInterview] /live/complete notice/error:', err.message);
     } finally {
       teardownMedia();
       setInterviewState(STATES.COMPLETED);
-      console.log(`[DIAGNOSTIC-END][finishInterview] Navigating to /interview/${sessionId} at t=${Date.now() - startTime}ms...`);
       navigate(`/interview/${sessionId}`);
     }
   };
@@ -829,8 +1112,8 @@ export default function LiveInterviewSession() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-[#12211A] font-medium">
-        <Loader2 className="w-10 h-10 animate-spin text-[#C05C33] mb-3" />
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-[#0B2E22] font-medium">
+        <Loader2 className="w-10 h-10 animate-spin text-[#0B2E22] mb-3" />
         <p className="text-sm font-bold">Initializing Live Voice Interview Environment...</p>
       </div>
     );
@@ -840,19 +1123,19 @@ export default function LiveInterviewSession() {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
         <AlertCircle className="w-10 h-10 text-rose-600 mb-3" />
-        <p className="text-sm font-bold text-[#12211A]">{error}</p>
+        <p className="text-sm font-semibold text-[#0B2E22]">{error}</p>
         <button
           onClick={() => navigate(`/interview/${sessionId}`)}
-          className="mt-4 px-5 py-2.5 bg-[#12211A] text-[#E7B92E] rounded-2xl text-xs font-bold"
+          className="mt-4 min-h-[44px] px-5 py-2.5 bg-[#0B2E22] text-white rounded-full text-xs font-semibold cursor-pointer"
         >
-          Back to Text Interview
+          Back to text interview
         </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F1E7] text-[#12211A] p-4 sm:p-6 lg:p-8 flex flex-col justify-between font-sans relative">
+    <div className="min-h-screen bg-[#FAFAF7] text-[#0B2E22] p-4 sm:p-6 lg:p-8 flex flex-col justify-between font-sans relative">
 
       {/* Pre-Call Permissions Screen */}
       {showPermissionsModal && (
@@ -865,17 +1148,17 @@ export default function LiveInterviewSession() {
 
       {/* Voice unsupported notice, shown after permissions if this browser can't do voice */}
       {!showPermissionsModal && voiceUnsupported && interviewState !== STATES.ERROR && (
-        <div className="max-w-xl mx-auto w-full p-6 bg-rose-50 border-2 border-rose-600 rounded-3xl text-center space-y-3">
+        <div className="max-w-xl mx-auto w-full p-6 bg-rose-50 border border-rose-200 rounded-[24px] text-center space-y-3">
           <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
-          <p className="text-sm font-bold text-rose-800">
-            Voice recording or speech synthesis isn't supported in this browser (e.g. Safari).
+          <p className="text-sm font-medium text-rose-800">
+            Voice recording or speech synthesis isn't supported in this browser.
           </p>
           <button
             onClick={handleSwitchToTextMode}
-            className="px-5 py-2.5 bg-[#12211A] text-[#E7B92E] rounded-2xl text-xs font-bold inline-flex items-center space-x-2"
+            className="min-h-[44px] px-5 py-2.5 bg-[#0B2E22] text-white rounded-full text-xs font-semibold inline-flex items-center space-x-2 cursor-pointer"
           >
             <Type className="w-4 h-4" />
-            <span>Switch to Text Mode</span>
+            <span>Switch to text mode</span>
           </button>
         </div>
       )}
@@ -894,8 +1177,8 @@ export default function LiveInterviewSession() {
 
           {/* Error banner with retry */}
           {interviewState === STATES.ERROR && (
-            <div className="p-5 bg-rose-50 border-2 border-rose-600 rounded-2xl space-y-3 text-rose-800">
-              <div className="flex items-center space-x-2 text-xs font-bold">
+            <div className="p-5 bg-rose-50 border border-rose-200 rounded-[20px] space-y-3 text-rose-800">
+              <div className="flex items-center space-x-2 text-xs font-semibold">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorDetail}</span>
               </div>
@@ -903,7 +1186,7 @@ export default function LiveInterviewSession() {
                 {retryAction && (
                   <button
                     onClick={() => { setInterviewState(STATES.ASKING); retryAction(); }}
-                    className="px-4 py-2 bg-[#12211A] text-[#E7B92E] rounded-xl text-xs font-bold flex items-center space-x-2"
+                    className="min-h-[40px] px-4 py-2 bg-[#C6F432] text-[#0B2E22] rounded-full text-xs font-semibold flex items-center space-x-2 cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>Retry</span>
@@ -911,25 +1194,104 @@ export default function LiveInterviewSession() {
                 )}
                 <button
                   onClick={handleSwitchToTextMode}
-                  className="px-4 py-2 bg-[#E4DDC9] text-[#12211A] rounded-xl text-xs font-bold flex items-center space-x-2 border-2 border-[#12211A]"
+                  className="min-h-[40px] px-4 py-2 bg-white text-[#0B2E22] rounded-full text-xs font-medium flex items-center space-x-2 border border-[#0B2E22]/15 cursor-pointer"
                 >
                   <Type className="w-3.5 h-3.5" />
-                  <span>Switch to Text Mode</span>
+                  <span>Switch to text mode</span>
                 </button>
               </div>
             </div>
           )}
 
+          {/* Camera Paused Warning Banner */}
+          {isCameraPaused && (
+            <div
+              role="alert"
+              className="p-4 bg-rose-50 border border-rose-300 rounded-[20px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900 animate-fadeIn"
+            >
+              <div className="flex items-center space-x-2.5 text-xs sm:text-sm font-medium">
+                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                <span>
+                  <strong className="font-semibold">Camera warning:</strong> Your camera is off. Turn your camera back on to continue the interview.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleCamera}
+                className="min-h-[42px] px-5 py-2 bg-[#0B2E22] hover:bg-black text-white rounded-full text-xs font-semibold shrink-0 cursor-pointer transition-colors"
+              >
+                Turn camera on
+              </button>
+            </div>
+          )}
+
+          {/* Optional Gentle Face Presence Warning (5s missing) */}
+          {noFaceWarning && !isCameraPaused && (
+            <div className="p-3.5 bg-[#F7E45A]/35 border border-[#0B2E22]/15 rounded-2xl flex items-center space-x-2 text-xs font-medium text-[#0B2E22]">
+              <AlertCircle className="w-4 h-4 text-[#0B2E22] shrink-0" />
+              <span>We cannot see your face in frame. Please stay centered on camera.</span>
+            </div>
+          )}
+
+          {/* 10-second No-Speech Hint or Rejection Notice */}
+          {(noSpeechHint || noAnswerNotice) && !isCameraPaused && (
+            <div className="p-4 bg-[#F7E45A]/35 border border-[#0B2E22]/15 rounded-[20px] space-y-2.5 text-xs font-medium text-[#0B2E22]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center space-x-2">
+                  <AlertCircle className="w-4 h-4 text-[#0B2E22] shrink-0" />
+                  <span>
+                    {noAnswerNotice || 'We cannot hear you. Check your mic or type your answer.'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowInlineTextFallback((v) => !v)}
+                  className="px-3.5 py-1.5 bg-white border border-[#0B2E22]/15 rounded-full text-xs font-semibold cursor-pointer"
+                >
+                  {showInlineTextFallback ? 'Hide text box' : 'Type answer'}
+                </button>
+              </div>
+              {showInlineTextFallback && (
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={typedFallbackText}
+                    onChange={(e) => setTypedFallbackText(e.target.value)}
+                    placeholder="Type at least 8 words explaining your answer..."
+                    className="flex-1 min-h-[42px] px-3.5 py-2 bg-white border border-[#0B2E22]/15 rounded-xl text-xs font-normal"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const clean = typedFallbackText.trim();
+                      if (!isRealAnswer(clean, 5)) {
+                        setNoAnswerNotice('We did not catch a full answer. Try again or type your answer.');
+                        return;
+                      }
+                      suppressProcessingRef.current = true;
+                      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+                        try { mediaRecorderRef.current.stop(); } catch {}
+                      }
+                      cleanupRecordingPipeline();
+                      submitTurn(clean, { speechSeconds: 5, noSpeechProb: 0, answerType: 'text' });
+                    }}
+                    className="min-h-[42px] px-5 py-2 bg-[#0B2E22] text-white rounded-full text-xs font-semibold cursor-pointer"
+                  >
+                    Save answer
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* 2. MAIN LAYOUT (TWO COLUMNS) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-stretch">
-            {/* LEFT — AI INTERVIEWER PANEL (7 COLS) */}
             <AIAvatarPanel
               interviewState={interviewState}
               liveCaption={liveCaption}
               isMicMuted={isMicMuted}
             />
 
-            {/* RIGHT — CANDIDATE PREVIEW + QUESTION CARD (5 COLS) */}
             <CandidatePreview
               localVideoRef={localVideoRef}
               isCameraOff={isCameraOff}
@@ -945,54 +1307,56 @@ export default function LiveInterviewSession() {
 
           {/* Live Transcript Preview Bar */}
           {liveTranscriptPreview && (interviewState === STATES.PROCESSING || interviewState === STATES.EVALUATING) && (
-            <div className="p-3.5 bg-[#FBF9F3] border-2 border-[#12211A] rounded-2xl flex items-center space-x-2 text-xs font-bold text-[#12211A] animate-fadeIn">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>You said: <strong className="font-normal italic">"{liveTranscriptPreview}"</strong></span>
+            <div className="p-3.5 bg-white border border-[#0B2E22]/12 rounded-2xl flex items-center space-x-2 text-xs font-medium text-[#0B2E22] animate-fadeIn">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span>You said: <strong className="font-normal italic">“{liveTranscriptPreview}”</strong></span>
             </div>
           )}
 
           {/* 7. SINGLE CLEAR STATUS BAR */}
-          <div className="bg-[#12211A] text-[#FBF9F3] px-5 py-3.5 rounded-2xl border-2 border-[#12211A] flex items-center justify-center text-center shadow-md">
+          <div className="bg-[#0B2E22] text-white px-5 py-3.5 rounded-full flex items-center justify-center text-center shadow-sm">
             {(interviewState === STATES.SPEAKING || interviewState === STATES.ASKING || interviewState === STATES.NEXT_QUESTION) && (
-              <span className="text-xs sm:text-sm font-bold text-[#E7B92E] flex items-center space-x-2">
-                <Volume2 className="w-4 h-4 text-[#E7B92E] animate-pulse shrink-0" />
-                <span>🔊 Alex is speaking...</span>
+              <span className="text-xs sm:text-sm font-medium text-[#C6F432] flex items-center space-x-2">
+                <Volume2 className="w-4 h-4 text-[#C6F432] animate-pulse shrink-0" />
+                <span>Interviewer is speaking...</span>
               </span>
             )}
             {interviewState === STATES.LISTENING && (
-              <div className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-bold">
+              <div className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-medium">
                 {isMicMuted ? (
-                  <span className="text-rose-300">⚠️ Microphone is muted — unmute below to speak your answer</span>
+                  <span className="text-rose-300">Microphone is muted — unmute below to speak</span>
                 ) : (
                   <>
-                    <div className="flex items-center space-x-2 text-emerald-400">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
-                      <span>🎙 Your turn — speak your answer</span>
+                    <div className="flex items-center space-x-2 text-[#C6F432]">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#C6F432] animate-ping shrink-0"></span>
+                      <span>Your turn — speak clearly</span>
                     </div>
-                    <div className="flex items-center space-x-1 h-3.5 px-2 py-0.5 bg-[#1D3327] rounded-lg border border-emerald-500/30">
+                    <div className="flex items-center space-x-1 h-3.5 px-2.5 py-0.5 bg-white/10 rounded-full">
                       {[0.3, 0.7, 1.0, 0.6, 0.4].map((mult, i) => (
                         <div
                           key={i}
-                          className="w-1 bg-[#E7B92E] rounded-full transition-all duration-75"
+                          className="w-1 bg-[#C6F432] rounded-full transition-all duration-75"
                           style={{ height: `${Math.max(3, Math.round((micLevel / 100) * 14 * mult))}px` }}
                         />
                       ))}
                     </div>
-                    <span className="text-[11px] text-[#DCEEDF]/70 font-normal hidden sm:inline">
-                      Click <strong>"I'm Done Speaking"</strong> when finished
+                    <span className="text-xs text-white/70 hidden sm:inline">
+                      Click <strong className="text-white">Save & finish answer</strong> when done
                     </span>
                   </>
                 )}
               </div>
             )}
             {(interviewState === STATES.PROCESSING || interviewState === STATES.EVALUATING) && (
-              <div className="flex items-center space-x-2.5 text-xs sm:text-sm font-bold text-[#E7B92E]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#E7B92E] shrink-0" />
-                <span>🧠 {thinkingStage || 'Alex is evaluating your answer & formulating the next question...'}</span>
+              <div className="flex items-center space-x-2.5 text-xs sm:text-sm font-medium text-[#C6F432]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#C6F432] shrink-0" />
+                <span>{thinkingStage || 'Reviewing your answer and preparing next question...'}</span>
               </div>
             )}
             {interviewState === STATES.IDLE && (
-              <span className="text-xs font-bold text-[#DCEEDF]">● Interview Room Ready</span>
+              <span className={`text-xs font-medium ${isCameraPaused ? 'text-rose-300' : 'text-white/85'}`}>
+                {isCameraPaused ? 'Interview paused — turn your camera back on to continue' : 'Interview room ready'}
+              </span>
             )}
           </div>
 

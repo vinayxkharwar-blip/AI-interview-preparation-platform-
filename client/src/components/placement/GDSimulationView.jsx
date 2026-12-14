@@ -207,25 +207,25 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
       role: 'Candidate',
       avatar: '🎓',
       tag: raisedHand ? 'Hand Raised ✋' : isListening ? 'Speaking 🎙️' : 'Ready',
-      color: 'bg-[#F5D90A]/40 text-[#0F1E1B] border-[#0F1E1B]',
+      color: 'bg-[#C6F432]/40 text-[#0B2E22] border-[#0B2E22]',
     },
   ];
 
   return (
-    <div className="bg-[#FDFBF3] rounded-2xl border-2 border-[#0F1E1B] editorial-shadow-lg p-3.5 sm:p-8 max-w-5xl mx-auto my-2 sm:my-6 animate-fadeIn">
+    <div className="bg-white rounded-2xl border border-[#0B2E22]/15 editorial-shadow-lg p-3.5 sm:p-8 max-w-5xl mx-auto my-2 sm:my-6 animate-fadeIn">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-[#0F1E1B]/15 pb-3 sm:pb-4 mb-4 sm:mb-6 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-[#0B2E22]/15 pb-3 sm:pb-4 mb-4 sm:mb-6 gap-3">
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
-            <span className="bg-[#F5D90A] text-[#0F1E1B] px-2.5 py-0.5 rounded-md text-[10px] sm:text-xs font-black uppercase tracking-wider">
+            <span className="bg-[#C6F432] text-[#0B2E22] px-2.5 py-0.5 rounded-md text-[10px] sm:text-xs font-black uppercase tracking-wider">
               Round 3 of 4
             </span>
-            <span className="text-[11px] sm:text-xs font-bold text-[#0F1E1B]/60">Group Discussion Simulation</span>
+            <span className="text-[11px] sm:text-xs font-bold text-[#0B2E22]/60">Group Discussion Simulation</span>
           </div>
-          <h2 className="font-serif-headline text-xl sm:text-3xl font-black text-[#0F1E1B] leading-tight mt-0.5">
+          <h2 className="font-serif-headline text-xl sm:text-3xl font-black text-[#0B2E22] leading-tight mt-0.5">
             {gdData?.topic || 'AI & Engineering Group Discussion'}
           </h2>
-          <p className="text-xs sm:text-sm text-[#0F1E1B]/70 max-w-2xl mt-0.5 font-medium">
+          <p className="text-xs sm:text-sm text-[#0B2E22]/70 max-w-2xl mt-0.5 font-medium">
             {gdData?.discussionContext ||
               'Evaluate your communication, reasoning depth, collaborative turn-taking, and persuasion in a live multi-agent discussion.'}
           </p>
@@ -237,8 +237,8 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
             onClick={() => setTtsEnabled(!ttsEnabled)}
             className={`p-2 rounded-xl border-2 transition-all ${
               ttsEnabled
-                ? 'bg-[#0F1E1B] text-[#FDFBF3] border-[#0F1E1B]'
-                : 'bg-white text-[#0F1E1B]/60 border-neutral-300'
+                ? 'bg-[#0B2E22] text-white border-[#0B2E22]'
+                : 'bg-white text-[#0B2E22]/60 border-neutral-300'
             }`}
             title={ttsEnabled ? 'Mute AI Voice Responses' : 'Enable AI Voice Responses'}
           >
@@ -249,14 +249,14 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
             <button
               onClick={handleEvaluateGD}
               disabled={isEvaluating}
-              className="bg-[#C1440E] hover:bg-[#A3370B] text-white px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all disabled:opacity-50"
+              className="bg-[#0B2E22] hover:bg-[#A3370B] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all disabled:opacity-50"
             >
               {isEvaluating ? 'Evaluating Rubrics...' : 'Conclude & Evaluate GD'}
             </button>
           ) : (
             <button
               onClick={onCancel}
-              className="bg-[#0F1E1B] text-[#FDFBF3] px-4 py-2 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm hover:bg-[#1A332E]"
+              className="bg-[#0B2E22] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm hover:bg-[#0B2E22]"
             >
               Back to Dashboard
             </button>
@@ -268,7 +268,7 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
       {evaluation ? (
         <div className="space-y-6">
           <div
-            className={`p-6 rounded-2xl border-2 border-[#0F1E1B] ${
+            className={`p-6 rounded-2xl border border-[#0B2E22]/15 ${
               evaluation.passed
                 ? 'bg-emerald-50 text-emerald-950 editorial-shadow'
                 : 'bg-rose-50 text-rose-950 editorial-shadow'
@@ -277,7 +277,7 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center space-x-4">
                 <div
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-[#0F1E1B] ${
+                  className={`w-14 h-14 rounded-2xl flex items-center justify-center border border-[#0B2E22]/15 ${
                     evaluation.passed ? 'bg-emerald-400 text-emerald-950' : 'bg-rose-400 text-rose-950'
                   }`}
                 >
@@ -308,28 +308,28 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
             </div>
 
             {/* Rubrics Breakdown */}
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-[#0F1E1B]/15">
-              <div className="bg-white/80 p-3 rounded-xl border border-[#0F1E1B]/20">
-                <div className="text-[11px] font-bold text-[#0F1E1B]/70 uppercase">Clarity & Articulation</div>
-                <div className="text-lg font-black text-[#0F1E1B]">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-[#0B2E22]/15">
+              <div className="bg-white/80 p-3 rounded-xl border border-[#0B2E22]/20">
+                <div className="text-[11px] font-bold text-[#0B2E22]/70 uppercase">Clarity & Articulation</div>
+                <div className="text-lg font-black text-[#0B2E22]">
                   {evaluation.rubrics?.clarityAndArticulation} / 25
                 </div>
               </div>
-              <div className="bg-white/80 p-3 rounded-xl border border-[#0F1E1B]/20">
-                <div className="text-[11px] font-bold text-[#0F1E1B]/70 uppercase">Problem Solving & Ideas</div>
-                <div className="text-lg font-black text-[#0F1E1B]">
+              <div className="bg-white/80 p-3 rounded-xl border border-[#0B2E22]/20">
+                <div className="text-[11px] font-bold text-[#0B2E22]/70 uppercase">Problem Solving & Ideas</div>
+                <div className="text-lg font-black text-[#0B2E22]">
                   {evaluation.rubrics?.problemSolvingAndIdeas} / 25
                 </div>
               </div>
-              <div className="bg-white/80 p-3 rounded-xl border border-[#0F1E1B]/20">
-                <div className="text-[11px] font-bold text-[#0F1E1B]/70 uppercase">Collaboration & Listening</div>
-                <div className="text-lg font-black text-[#0F1E1B]">
+              <div className="bg-white/80 p-3 rounded-xl border border-[#0B2E22]/20">
+                <div className="text-[11px] font-bold text-[#0B2E22]/70 uppercase">Collaboration & Listening</div>
+                <div className="text-lg font-black text-[#0B2E22]">
                   {evaluation.rubrics?.collaborationAndListening} / 25
                 </div>
               </div>
-              <div className="bg-white/80 p-3 rounded-xl border border-[#0F1E1B]/20">
-                <div className="text-[11px] font-bold text-[#0F1E1B]/70 uppercase">Persuasion & Confidence</div>
-                <div className="text-lg font-black text-[#0F1E1B]">
+              <div className="bg-white/80 p-3 rounded-xl border border-[#0B2E22]/20">
+                <div className="text-[11px] font-bold text-[#0B2E22]/70 uppercase">Persuasion & Confidence</div>
+                <div className="text-lg font-black text-[#0B2E22]">
                   {evaluation.rubrics?.persuasionAndConfidence} / 25
                 </div>
               </div>
@@ -376,7 +376,7 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
                   key={idx}
                   className={`p-3 rounded-2xl border-2 transition-all flex flex-col items-center text-center ${
                     p.color
-                  } ${isSpeaking ? 'ring-4 ring-[#F5D90A] scale-105 editorial-shadow' : 'editorial-shadow-sm'}`}
+                  } ${isSpeaking ? 'ring-4 ring-[#C6F432] scale-105 editorial-shadow' : 'editorial-shadow-sm'}`}
                 >
                   <div className="text-3xl relative">
                     {p.avatar}
@@ -384,9 +384,9 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
                       <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 animate-ping" />
                     )}
                   </div>
-                  <div className="font-bold text-xs mt-1 text-[#0F1E1B]">{p.name}</div>
-                  <div className="text-[10px] text-[#0F1E1B]/70 font-semibold">{p.role}</div>
-                  <span className="mt-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/5 text-[#0F1E1B]">
+                  <div className="font-bold text-xs mt-1 text-[#0B2E22]">{p.name}</div>
+                  <div className="text-[10px] text-[#0B2E22]/70 font-semibold">{p.role}</div>
+                  <span className="mt-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/5 text-[#0B2E22]">
                     {p.tag}
                   </span>
                 </div>
@@ -395,7 +395,7 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
           </div>
 
           {/* Discussion Feed */}
-          <div className="bg-[#F5F2E6] rounded-2xl border-2 border-[#0F1E1B] p-4 sm:p-6 h-[400px] overflow-y-auto space-y-4 shadow-inner">
+          <div className="bg-[#FAFAF7] rounded-2xl border border-[#0B2E22]/15 p-4 sm:p-6 h-[400px] overflow-y-auto space-y-4 shadow-inner">
             {transcript.map((msg, idx) => {
               const isCandidate = msg.role === 'candidate';
               const isModerator = msg.role === 'moderator';
@@ -405,7 +405,7 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
                   key={idx}
                   className={`flex flex-col ${isCandidate ? 'items-end' : 'items-start'} animate-fadeIn`}
                 >
-                  <div className="flex items-center space-x-2 text-[11px] font-bold text-[#0F1E1B]/60 mb-1">
+                  <div className="flex items-center space-x-2 text-[11px] font-bold text-[#0B2E22]/60 mb-1">
                     <span>{msg.speaker}</span>
                     <span>•</span>
                     <span>{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
@@ -414,10 +414,10 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
                   <div
                     className={`max-w-[85%] sm:max-w-[75%] p-3.5 rounded-2xl border-2 text-xs sm:text-sm leading-relaxed ${
                       isCandidate
-                        ? 'bg-[#0F1E1B] text-[#FDFBF3] border-[#0F1E1B] editorial-shadow-sm rounded-tr-none'
+                        ? 'bg-[#0B2E22] text-white border-[#0B2E22] editorial-shadow-sm rounded-tr-none'
                         : isModerator
                         ? 'bg-amber-100 text-amber-950 border-amber-600 rounded-tl-none font-medium'
-                        : 'bg-white text-[#0F1E1B] border-[#0F1E1B]/20 rounded-tl-none'
+                        : 'bg-white text-[#0B2E22] border-[#0B2E22]/20 rounded-tl-none'
                     }`}
                   >
                     {msg.text}
@@ -427,8 +427,8 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
             })}
 
             {isSending && (
-              <div className="flex items-center space-x-2 text-xs text-[#0F1E1B]/70 italic animate-pulse">
-                <Sparkles className="w-3.5 h-3.5 text-[#C1440E]" />
+              <div className="flex items-center space-x-2 text-xs text-[#0B2E22]/70 italic animate-pulse">
+                <Sparkles className="w-3.5 h-3.5 text-[#0B2E22]" />
                 <span>AI participants are formulating responses...</span>
               </div>
             )}
@@ -445,11 +445,11 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
                 className={`p-3 rounded-xl border-2 transition-all flex items-center space-x-1.5 ${
                   isListening
                     ? 'bg-rose-500 text-white border-rose-700 animate-pulse editorial-shadow-sm'
-                    : 'bg-white text-[#0F1E1B] border-[#0F1E1B] hover:bg-[#F5F2E6]'
+                    : 'bg-white text-[#0B2E22] border-[#0B2E22] hover:bg-[#FAFAF7]'
                 }`}
                 title={isListening ? 'Stop Speaking' : 'Speak via Microphone'}
               >
-                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-[#C1440E]" />}
+                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-[#0B2E22]" />}
                 <span className="text-xs font-bold hidden sm:inline">
                   {isListening ? 'Listening...' : 'Mic Input'}
                 </span>
@@ -461,8 +461,8 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
                 onClick={() => setRaisedHand(!raisedHand)}
                 className={`p-3 rounded-xl border-2 transition-all flex items-center space-x-1 ${
                   raisedHand
-                    ? 'bg-[#F5D90A] text-[#0F1E1B] border-[#0F1E1B] font-bold editorial-shadow-sm'
-                    : 'bg-white text-[#0F1E1B]/70 border-[#0F1E1B]/30 hover:border-[#0F1E1B]'
+                    ? 'bg-[#C6F432] text-[#0B2E22] border-[#0B2E22] font-bold editorial-shadow-sm'
+                    : 'bg-white text-[#0B2E22]/70 border-[#0B2E22]/30 hover:border-[#0B2E22]'
                 }`}
                 title="Raise Hand to take the floor"
               >
@@ -477,20 +477,20 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
                 onChange={(e) => setCandidateInput(e.target.value)}
                 placeholder={isListening ? 'Listening to your speech...' : 'Type or speak your perspective...'}
                 disabled={isSending}
-                className="flex-1 px-4 py-3 rounded-xl border-2 border-[#0F1E1B] bg-white text-xs sm:text-sm text-[#0F1E1B] focus:outline-hidden focus:ring-2 focus:ring-[#C1440E]"
+                className="flex-1 px-4 py-3 rounded-xl border border-[#0B2E22]/15 bg-white text-xs sm:text-sm text-[#0B2E22] focus:outline-hidden focus:ring-2 focus:ring-[#0B2E22]"
               />
 
               {/* Send Button */}
               <button
                 type="submit"
                 disabled={!candidateInput.trim() || isSending}
-                className="bg-[#0F1E1B] hover:bg-[#1A332E] text-[#FDFBF3] px-5 py-3 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all disabled:opacity-40 flex items-center space-x-1.5 shrink-0"
+                className="bg-[#0B2E22] hover:bg-[#0B2E22] text-white px-5 py-3 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all disabled:opacity-40 flex items-center space-x-1.5 shrink-0"
               >
                 <span>Send</span>
                 <Send className="w-3.5 h-3.5" />
               </button>
             </div>
-            <p className="text-[11px] text-[#0F1E1B]/60 italic">
+            <p className="text-[11px] text-[#0B2E22]/60 italic">
               Tip: Engage directly with Rohan or Priya's points. Acknowledge perspectives and support your argument with engineering trade-offs.
             </p>
           </form>

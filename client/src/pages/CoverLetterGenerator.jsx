@@ -79,17 +79,17 @@ export default function CoverLetterGenerator() {
       <div className="flex flex-col-reverse sm:flex-row items-start sm:items-center justify-between gap-3">
         <button
           onClick={() => navigate('/career-hub')}
-          className="px-3.5 py-2 rounded-xl border-2 border-[#0F1E1B] bg-[#FDFBF3] text-xs font-bold text-[#0F1E1B] hover:bg-[#F5F2E6] transition-all flex items-center space-x-1.5 cursor-pointer min-h-[40px]"
+          className="px-3.5 py-2 rounded-xl border border-[#0B2E22]/15 bg-white text-xs font-bold text-[#0B2E22] hover:bg-[#FAFAF7] transition-all flex items-center space-x-1.5 cursor-pointer min-h-[40px]"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" />
           <span>Back to Career Hub</span>
         </button>
 
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-xl bg-[#0F1E1B] text-[#F5D90A] flex items-center justify-center font-bold shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#0B2E22] text-[#C6F432] flex items-center justify-center font-bold shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-black font-serif-headline text-[#0F1E1B]">
+          <h1 className="text-xl sm:text-2xl font-black font-serif-headline text-[#0B2E22]">
             AI Cover Letter Writer
           </h1>
         </div>
@@ -98,15 +98,15 @@ export default function CoverLetterGenerator() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left Form Inputs */}
-        <div className="lg:col-span-5 bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-5 space-y-4 shadow-sm">
-          <h2 className="text-base font-bold font-serif-headline text-[#0F1E1B] flex items-center space-x-2">
-            <Building2 className="w-4 h-4 text-[#C1440E]" />
+        <div className="lg:col-span-5 bg-white border border-[#0B2E22]/15 rounded-2xl p-5 space-y-4 shadow-sm">
+          <h2 className="text-base font-bold font-serif-headline text-[#0B2E22] flex items-center space-x-2">
+            <Building2 className="w-4 h-4 text-[#0B2E22]" />
             <span>Job Details</span>
           </h2>
 
           <form onSubmit={handleGenerate} className="space-y-3">
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0F1E1B] mb-1">
+              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0B2E22] mb-1">
                 Company Name *
               </label>
               <input
@@ -115,12 +115,12 @@ export default function CoverLetterGenerator() {
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 required
-                className="w-full px-3.5 py-2 rounded-xl border border-[#0F1E1B]/30 text-xs font-bold text-[#0F1E1B] bg-[#F5F2E6] focus:outline-none focus:border-[#0F1E1B]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#0B2E22]/30 text-xs font-bold text-[#0B2E22] bg-[#FAFAF7] focus:outline-none focus:border-[#0B2E22]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0F1E1B] mb-1">
+              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0B2E22] mb-1">
                 Target Role / Job Title *
               </label>
               <input
@@ -129,12 +129,12 @@ export default function CoverLetterGenerator() {
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 required
-                className="w-full px-3.5 py-2 rounded-xl border border-[#0F1E1B]/30 text-xs font-bold text-[#0F1E1B] bg-[#F5F2E6] focus:outline-none focus:border-[#0F1E1B]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#0B2E22]/30 text-xs font-bold text-[#0B2E22] bg-[#FAFAF7] focus:outline-none focus:border-[#0B2E22]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0F1E1B] mb-1">
+              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0B2E22] mb-1">
                 Job Description Overview (Optional)
               </label>
               <textarea
@@ -142,23 +142,23 @@ export default function CoverLetterGenerator() {
                 placeholder="Paste key responsibilities or tech stack requirements to tailor the cover letter..."
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#0F1E1B]/30 text-xs font-medium text-[#0F1E1B] bg-[#F5F2E6] focus:outline-none focus:border-[#0F1E1B] font-sans-body"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#0B2E22]/30 text-xs font-medium text-[#0B2E22] bg-[#FAFAF7] focus:outline-none focus:border-[#0B2E22] font-sans-body"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-[#0F1E1B] text-[#FDFBF3] font-bold text-xs hover:bg-[#1A332E] transition-all flex items-center justify-center space-x-2 shadow-xs"
+              className="w-full py-2.5 rounded-xl bg-[#0B2E22] text-white font-bold text-xs hover:bg-[#0B2E22] transition-all flex items-center justify-center space-x-2 shadow-xs"
             >
               {loading ? (
                 <>
-                  <Sparkles className="w-4 h-4 text-[#F5D90A] animate-spin" />
+                  <Sparkles className="w-4 h-4 text-[#C6F432] animate-spin" />
                   <span>Drafting Cover Letter via OpenAI...</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-[#F5D90A]" />
+                  <Sparkles className="w-4 h-4 text-[#C6F432]" />
                   <span>Generate AI Cover Letter</span>
                 </>
               )}
@@ -167,13 +167,13 @@ export default function CoverLetterGenerator() {
         </div>
 
         {/* Right Output Editor */}
-        <div className="lg:col-span-7 bg-[#FDFBF3] border-2 border-[#0F1E1B] rounded-2xl p-5 space-y-4 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-white border border-[#0B2E22]/15 rounded-2xl p-5 space-y-4 shadow-sm flex flex-col justify-between">
           
           <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-[#0F1E1B]/10 pb-3">
+            <div className="flex items-center justify-between border-b border-[#0B2E22]/10 pb-3">
               <div className="flex items-center space-x-2">
-                <FileText className="w-4 h-4 text-[#C1440E]" />
-                <h2 className="text-base font-bold font-serif-headline text-[#0F1E1B]">
+                <FileText className="w-4 h-4 text-[#0B2E22]" />
+                <h2 className="text-base font-bold font-serif-headline text-[#0B2E22]">
                   Tailored Cover Letter
                 </h2>
               </div>
@@ -182,7 +182,7 @@ export default function CoverLetterGenerator() {
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={handleCopy}
-                    className="px-2.5 py-1 rounded-lg border border-[#0F1E1B]/20 bg-[#F5F2E6] text-xs font-bold text-[#0F1E1B] hover:bg-[#E6E4DC] flex items-center space-x-1"
+                    className="px-2.5 py-1 rounded-lg border border-[#0B2E22]/20 bg-[#FAFAF7] text-xs font-bold text-[#0B2E22] hover:bg-[#FAFAF7] flex items-center space-x-1"
                   >
                     {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -190,9 +190,9 @@ export default function CoverLetterGenerator() {
 
                   <button
                     onClick={handleDownload}
-                    className="px-2.5 py-1 rounded-lg border border-[#0F1E1B]/20 bg-[#F5F2E6] text-xs font-bold text-[#0F1E1B] hover:bg-[#E6E4DC] flex items-center space-x-1"
+                    className="px-2.5 py-1 rounded-lg border border-[#0B2E22]/20 bg-[#FAFAF7] text-xs font-bold text-[#0B2E22] hover:bg-[#FAFAF7] flex items-center space-x-1"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#C1440E]" />
+                    <Download className="w-3.5 h-3.5 text-[#0B2E22]" />
                     <span>Download</span>
                   </button>
                 </div>
@@ -201,20 +201,20 @@ export default function CoverLetterGenerator() {
 
             {loading ? (
               <div className="py-20 text-center space-y-3">
-                <Sparkles className="w-10 h-10 text-[#F5D90A] animate-bounce mx-auto" />
-                <p className="text-xs font-bold text-[#0F1E1B]">Generating personalized executive cover letter...</p>
+                <Sparkles className="w-10 h-10 text-[#C6F432] animate-bounce mx-auto" />
+                <p className="text-xs font-bold text-[#0B2E22]">Generating personalized executive cover letter...</p>
               </div>
             ) : coverLetterContent ? (
               <textarea
                 value={coverLetterContent}
                 onChange={(e) => setCoverLetterContent(e.target.value)}
                 rows={14}
-                className="w-full p-4 rounded-xl border border-[#0F1E1B]/20 bg-[#F5F2E6] text-xs font-medium text-[#0F1E1B] leading-relaxed focus:outline-none focus:border-[#0F1E1B] font-sans-body resize-y"
+                className="w-full p-4 rounded-xl border border-[#0B2E22]/20 bg-[#FAFAF7] text-xs font-medium text-[#0B2E22] leading-relaxed focus:outline-none focus:border-[#0B2E22] font-sans-body resize-y"
               />
             ) : (
-              <div className="py-16 text-center space-y-2 border-2 border-dashed border-[#0F1E1B]/20 rounded-xl bg-[#F5F2E6]/50">
-                <FileText className="w-8 h-8 text-[#0F1E1B]/30 mx-auto" />
-                <p className="text-xs font-bold text-[#0F1E1B]/70">Enter Company and Role on the left to generate your custom cover letter.</p>
+              <div className="py-16 text-center space-y-2 border-2 border-dashed border-[#0B2E22]/20 rounded-xl bg-[#FAFAF7]/50">
+                <FileText className="w-8 h-8 text-[#0B2E22]/30 mx-auto" />
+                <p className="text-xs font-bold text-[#0B2E22]/70">Enter Company and Role on the left to generate your custom cover letter.</p>
               </div>
             )}
           </div>

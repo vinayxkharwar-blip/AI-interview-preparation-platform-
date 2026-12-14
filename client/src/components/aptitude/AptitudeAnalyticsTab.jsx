@@ -38,7 +38,7 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
   if (loading) {
     return (
       <div className="text-center py-12">
-        <p className="text-xs font-bold text-[#0F1E1B]/60">Calculating performance analytics...</p>
+        <p className="text-xs font-bold text-[#0B2E22]/60">Calculating performance analytics...</p>
       </div>
     );
   }
@@ -57,66 +57,66 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
     <div className="space-y-8 animate-fadeIn">
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white border-2 border-[#0F1E1B] editorial-shadow-sm">
-          <div className="flex items-center justify-between text-[#0F1E1B]/60 text-xs font-bold uppercase">
+        <div className="p-5 rounded-2xl bg-white border border-[#0B2E22]/15 editorial-shadow-sm">
+          <div className="flex items-center justify-between text-[#0B2E22]/60 text-xs font-bold uppercase">
             <span>Tests Attempted</span>
-            <Clock className="w-4 h-4 text-[#C1440E]" />
+            <Clock className="w-4 h-4 text-[#0B2E22]" />
           </div>
           <div className="mt-2 flex items-baseline space-x-2">
-            <span className="font-serif-headline text-3xl font-black text-[#0F1E1B]">
+            <span className="font-serif-headline text-3xl font-black text-[#0B2E22]">
               {totalTests}
             </span>
-            <span className="text-xs text-[#0F1E1B]/60 font-semibold">Total sessions</span>
+            <span className="text-xs text-[#0B2E22]/60 font-semibold">Total sessions</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border-2 border-[#0F1E1B] editorial-shadow-sm">
-          <div className="flex items-center justify-between text-[#0F1E1B]/60 text-xs font-bold uppercase">
+        <div className="p-5 rounded-2xl bg-white border border-[#0B2E22]/15 editorial-shadow-sm">
+          <div className="flex items-center justify-between text-[#0B2E22]/60 text-xs font-bold uppercase">
             <span>Average Score</span>
             <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="mt-2 flex items-baseline space-x-2">
-            <span className="font-serif-headline text-3xl font-black text-[#0F1E1B]">
+            <span className="font-serif-headline text-3xl font-black text-[#0B2E22]">
               {averageScore}%
             </span>
-            <span className="text-xs text-[#0F1E1B]/60 font-semibold">Across all tests</span>
+            <span className="text-xs text-[#0B2E22]/60 font-semibold">Across all tests</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border-2 border-[#0F1E1B] editorial-shadow-sm">
-          <div className="flex items-center justify-between text-[#0F1E1B]/60 text-xs font-bold uppercase">
+        <div className="p-5 rounded-2xl bg-white border border-[#0B2E22]/15 editorial-shadow-sm">
+          <div className="flex items-center justify-between text-[#0B2E22]/60 text-xs font-bold uppercase">
             <span>Overall Pass Rate</span>
             <Award className="w-4 h-4 text-amber-500" />
           </div>
           <div className="mt-2 flex items-baseline space-x-2">
-            <span className="font-serif-headline text-3xl font-black text-[#0F1E1B]">
+            <span className="font-serif-headline text-3xl font-black text-[#0B2E22]">
               {passRate}%
             </span>
-            <span className="text-xs text-[#0F1E1B]/60 font-semibold">Passed 60%+ cutoff</span>
+            <span className="text-xs text-[#0B2E22]/60 font-semibold">Passed 60%+ cutoff</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border-2 border-[#0F1E1B] editorial-shadow-sm">
-          <div className="flex items-center justify-between text-[#0F1E1B]/60 text-xs font-bold uppercase">
+        <div className="p-5 rounded-2xl bg-white border border-[#0B2E22]/15 editorial-shadow-sm">
+          <div className="flex items-center justify-between text-[#0B2E22]/60 text-xs font-bold uppercase">
             <span>Questions Solved</span>
             <Brain className="w-4 h-4 text-indigo-600" />
           </div>
           <div className="mt-2 flex items-baseline space-x-2">
-            <span className="font-serif-headline text-3xl font-black text-[#0F1E1B]">
+            <span className="font-serif-headline text-3xl font-black text-[#0B2E22]">
               {totalQuestionsAttempted}
             </span>
-            <span className="text-xs text-[#0F1E1B]/60 font-semibold">Problems practiced</span>
+            <span className="text-xs text-[#0B2E22]/60 font-semibold">Problems practiced</span>
           </div>
         </div>
       </div>
 
       {/* Category Accuracy Breakdown */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-[#0F1E1B] editorial-shadow-sm space-y-4">
-        <h3 className="font-serif-headline text-xl font-black text-[#0F1E1B] flex items-center space-x-2">
-          <BarChart3 className="w-5 h-5 text-[#C1440E]" />
+      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#0B2E22]/15 editorial-shadow-sm space-y-4">
+        <h3 className="font-serif-headline text-xl font-black text-[#0B2E22] flex items-center space-x-2">
+          <BarChart3 className="w-5 h-5 text-[#0B2E22]" />
           <span>Category Accuracy & Proficiency</span>
         </h3>
-        <p className="text-xs text-[#0F1E1B]/70">
+        <p className="text-xs text-[#0B2E22]/70">
           Accuracy percentage calculated from your evaluated attempts in each placement section:
         </p>
 
@@ -134,10 +134,10 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
             return (
               <div
                 key={cat.name}
-                className="p-4 rounded-2xl bg-[#FDFBF3] border-2 border-[#0F1E1B]/15 space-y-2"
+                className="p-4 rounded-2xl bg-white border border-[#0B2E22]/15/15 space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-[#0F1E1B]">{cat.name}</span>
+                  <span className="text-xs font-black text-[#0B2E22]">{cat.name}</span>
                   <span
                     className={`text-xs font-black px-2 py-0.5 rounded-full ${
                       hasData && stats.accuracy >= 65
@@ -165,7 +165,7 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] font-semibold text-[#0F1E1B]/60">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#0B2E22]/60">
                   <span>{stats.correct} Correct</span>
                   <span>{stats.total} Attempted</span>
                 </div>
@@ -176,14 +176,14 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
       </div>
 
       {/* Company Track Record */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-[#0F1E1B] editorial-shadow-sm space-y-4">
-        <h3 className="font-serif-headline text-xl font-black text-[#0F1E1B] flex items-center space-x-2">
-          <Building2 className="w-5 h-5 text-[#C1440E]" />
+      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#0B2E22]/15 editorial-shadow-sm space-y-4">
+        <h3 className="font-serif-headline text-xl font-black text-[#0B2E22] flex items-center space-x-2">
+          <Building2 className="w-5 h-5 text-[#0B2E22]" />
           <span>Company-Wise Track Record</span>
         </h3>
 
         {Object.keys(companyStats).length === 0 ? (
-          <div className="text-center py-6 text-xs text-[#0F1E1B]/60">
+          <div className="text-center py-6 text-xs text-[#0B2E22]/60">
             No company tests taken yet. Launch a quick practice or full mock test above!
           </div>
         ) : (
@@ -191,24 +191,24 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
             {Object.entries(companyStats).map(([compName, stats]) => (
               <div
                 key={compName}
-                className="p-4 rounded-2xl bg-[#FDFBF3] border-2 border-[#0F1E1B]/15 space-y-2.5"
+                className="p-4 rounded-2xl bg-white border border-[#0B2E22]/15/15 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-serif-headline text-base font-black text-[#0F1E1B]">
+                  <span className="font-serif-headline text-base font-black text-[#0B2E22]">
                     {compName}
                   </span>
-                  <span className="text-[11px] font-bold text-[#0F1E1B]/70">
+                  <span className="text-[11px] font-bold text-[#0B2E22]/70">
                     {stats.attempts} Attempt{stats.attempts > 1 ? 's' : ''}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-center text-xs font-bold pt-1">
-                  <div className="bg-white p-2 rounded-xl border border-[#0F1E1B]/10">
-                    <span className="text-[10px] text-[#0F1E1B]/60 uppercase block">Average</span>
-                    <span className="text-sm font-black text-[#0F1E1B]">{stats.averageScore}%</span>
+                  <div className="bg-white p-2 rounded-xl border border-[#0B2E22]/10">
+                    <span className="text-[10px] text-[#0B2E22]/60 uppercase block">Average</span>
+                    <span className="text-sm font-black text-[#0B2E22]">{stats.averageScore}%</span>
                   </div>
-                  <div className="bg-white p-2 rounded-xl border border-[#0F1E1B]/10">
-                    <span className="text-[10px] text-[#0F1E1B]/60 uppercase block">Best Score</span>
+                  <div className="bg-white p-2 rounded-xl border border-[#0B2E22]/10">
+                    <span className="text-[10px] text-[#0B2E22]/60 uppercase block">Best Score</span>
                     <span className="text-sm font-black text-emerald-700">{stats.highestScore}%</span>
                   </div>
                 </div>
@@ -220,12 +220,12 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
 
       {/* Recent Attempts List */}
       {recentAttempts.length > 0 && (
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-[#0F1E1B] editorial-shadow-sm space-y-4">
-          <h3 className="font-serif-headline text-xl font-black text-[#0F1E1B]">
+        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#0B2E22]/15 editorial-shadow-sm space-y-4">
+          <h3 className="font-serif-headline text-xl font-black text-[#0B2E22]">
             Recent Assessment Attempts
           </h3>
 
-          <div className="divide-y divide-[#0F1E1B]/10">
+          <div className="divide-y divide-[#0B2E22]/10">
             {recentAttempts.map((att) => (
               <div
                 key={att.id}
@@ -238,8 +238,8 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
                     <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
                   )}
                   <div>
-                    <span className="font-black text-[#0F1E1B] text-sm">{att.company}</span>
-                    <p className="text-[11px] text-[#0F1E1B]/60 font-medium">
+                    <span className="font-black text-[#0B2E22] text-sm">{att.company}</span>
+                    <p className="text-[11px] text-[#0B2E22]/60 font-medium">
                       {att.totalQuestions} Questions •{' '}
                       {att.date ? new Date(att.date).toLocaleDateString() : 'Recent'}
                     </p>
@@ -260,7 +260,7 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
                   {typeof onViewAttemptResult === 'function' && (
                     <button
                       onClick={() => onViewAttemptResult(att.id)}
-                      className="bg-[#0F1E1B] hover:bg-[#1A332E] text-white px-3 py-1 rounded-xl text-xs font-bold"
+                      className="bg-[#0B2E22] hover:bg-[#0B2E22] text-white px-3 py-1 rounded-xl text-xs font-bold"
                     >
                       Review Solutions
                     </button>

@@ -70,6 +70,7 @@ export function useInterviewAudio({ sessionId, isCallEndedRef, onSpeechStart, on
   const activeBlobUrlRef = useRef(null);
   const safetyTimerRef = useRef(null);
   const sampleCheckerRef = useRef(null);
+  const speechGenRef = useRef(0);
 
   // Callbacks refs to guarantee identity stability across renders
   const onSpeechStartRef = useRef(onSpeechStart);
@@ -232,6 +233,7 @@ export function useInterviewAudio({ sessionId, isCallEndedRef, onSpeechStart, on
   }, [getAudioContext]);
 
   const stopAudio = useCallback(() => {
+    speechGenRef.current += 1;
     directFallbackTriggeredRef.current = false;
     hasEverDetectedSignalRef.current = false;
     if (sampleCheckerRef.current) {
@@ -362,13 +364,14 @@ export function useInterviewAudio({ sessionId, isCallEndedRef, onSpeechStart, on
 
     // Stop any existing playback and reset session state
     stopAudio();
+    const myGen = speechGenRef.current;
     hasEverDetectedSignalRef.current = false;
     directFallbackTriggeredRef.current = false;
 
     let hasEnded = false;
 
     const finishSpeech = () => {
-      if (hasEnded) return;
+      if (hasEnded || speechGenRef.current !== myGen) return;
       hasEnded = true;
 
       if (sampleCheckerRef.current) {
@@ -395,14 +398,14 @@ export function useInterviewAudio({ sessionId, isCallEndedRef, onSpeechStart, on
     // Master fallback timer: guarantees finishSpeech() fires even if network, audio decoding, or speech synthesis completely hangs
     const estimatedSpeechDuration = Math.max(10000, ((text.split(/\s+/).length / 2.5) + 8) * 1000);
     safetyTimerRef.current = setTimeout(() => {
-      if (!hasEnded && !isCallEndedRef?.current) {
+      if (!hasEnded && !isCallEndedRef?.current && speechGenRef.current === myGen) {
         console.warn(`[DIAGNOSTIC-TIMEOUT] Master speech safety timer fired after ${estimatedSpeechDuration}ms. Advancing interview.`);
         finishSpeech();
       }
     }, estimatedSpeechDuration);
 
     const fallbackToBrowserTTS = async (reason = 'Unknown') => {
-      if (isCallEndedRef?.current) return;
+      if (isCallEndedRef?.current || speechGenRef.current !== myGen) return;
       console.warn(`[DIAGNOSTIC-FALLBACK] Falling back to browser SpeechSynthesis. Reason: ${reason}`);
 
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
@@ -441,19 +444,19 @@ export function useInterviewAudio({ sessionId, isCallEndedRef, onSpeechStart, on
         }
 
         utterance.onend = () => {
-          if (isCallEndedRef?.current) return;
+          if (isCallEndedRef?.current || speechGenRef.current !== myGen) return;
           console.log('[DIAGNOSTIC-FALLBACK] SpeechSynthesisUtterance.onend fired!');
           finishSpeech();
         };
 
         utterance.onerror = (e) => {
-          if (isCallEndedRef?.current) return;
+          if (isCallEndedRef?.current || speechGenRef.current !== myGen) return;
           console.error('[DIAGNOSTIC-FALLBACK] Browser TTS Error:', e.error || e);
           finishSpeech();
         };
 
         synthRef.current = utterance;
-        if (isCallEndedRef?.current) return;
+        if (isCallEndedRef?.current || speechGenRef.current !== myGen) return;
         window.speechSynthesis.resume();
         window.speechSynthesis.speak(utterance);
         window.speechSynthesis.resume();
@@ -476,8 +479,8 @@ export function useInterviewAudio({ sessionId, isCallEndedRef, onSpeechStart, on
 
     ttsPromise
       .then((res) => {
-        if (isCallEndedRef?.current) {
-          console.log('[TTS Diagnostic] Call has ended — discarding in-flight OpenAI audio.');
+        if (isCallEndedRef?.current || speechGenRef.current !== myGen) {
+          console.log('[TTS Diagnostic] Superseded or ended — discarding in-flight OpenAI audio.');
           return;
         }
 
@@ -564,7 +567,7 @@ export function useInterviewAudio({ sessionId, isCallEndedRef, onSpeechStart, on
             if (playPromise !== undefined) {
               playPromise
                 .then(() => {
-                  if (isCallEndedRef?.current) {
+                  if (isCallEndedRef?.current || speechGenRef.current !== myGen) {
                     audio.pause();
                     audio.src = '';
                     return;
@@ -696,7 +699,7 @@ export function useInterviewAudio({ sessionId, isCallEndedRef, onSpeechStart, on
         }
       })
       .catch((err) => {
-        if (isCallEndedRef?.current) return;
+        if (isCallEndedRef?.current || speechGenRef.current !== myGen) return;
         console.warn(`[TTS Diagnostic] Network/backend failure: ${err.message}`);
         fallbackToBrowserTTS(`Backend error: ${err.message}`);
       });

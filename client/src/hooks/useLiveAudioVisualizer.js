@@ -1,50 +1,51 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 
-// Silence detection tuning
-const SILENCE_THRESHOLD_MS = 1800; // 1.8s continuous silence after speech to finish turn
-const MIN_RECORDING_MS_BEFORE_AUTO_STOP = 1200; // grace period, avoids instant cutoff
-const NO_SPEECH_TIMEOUT_MS = 15000; // candidate never starts speaking at all
-const MAX_ANSWER_DURATION_MS = 45000; // 45 seconds safety cap (prevents candidate from being stranded)
+const NO_SPEECH_HINT_MS = 10000; // 10 seconds of no detected human speech -> show hint (never auto-advance)
+const SPEECH_HANGOVER_FRAMES = 6; // smooth brief pauses inside natural speech
 
 /**
- * Hook to manage real-time audio volume analysis and silence detection.
- * Encapsulates AudioContext, AnalyserNode, requestAnimationFrame, and silence timers.
+ * Multi-feature Voice Activity Detection (VAD) + audio level monitor.
+ * Uses human vocal band energy (300Hz-3400Hz vs out-of-band energy),
+ * Zero-Crossing Rate (ZCR), and adaptive noise-floor SNR instead of raw volume alone.
+ * Does NOT auto-advance on silence.
  */
 export function useLiveAudioVisualizer() {
   const [micLevel, setMicLevel] = useState(0);
 
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
-  const silenceAnimFrameRef = useRef(null);
-  const recordingStartTimeRef = useRef(0);
-  const lastLoudTimeRef = useRef(0);
+  const animFrameRef = useRef(null);
+  const startTimeRef = useRef(0);
   const hasSpokenRef = useRef(false);
-  const noSpeechTimeoutRef = useRef(null);
-  const maxDurationTimeoutRef = useRef(null);
+  const noSpeechHintTimeoutRef = useRef(null);
   const isStoppingRef = useRef(false);
+  const speechSecondsRef = useRef(0);
+  const lastFrameTimeRef = useRef(0);
+  const isSpeechActiveRef = useRef(false);
+
+  const getSpeechSeconds = useCallback(() => {
+    return Number(speechSecondsRef.current.toFixed(2));
+  }, []);
 
   const cleanupMonitoring = useCallback(() => {
-    if (silenceAnimFrameRef.current) {
-      cancelAnimationFrame(silenceAnimFrameRef.current);
-      silenceAnimFrameRef.current = null;
+    if (animFrameRef.current) {
+      cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
     }
-    if (noSpeechTimeoutRef.current) {
-      clearTimeout(noSpeechTimeoutRef.current);
-      noSpeechTimeoutRef.current = null;
-    }
-    if (maxDurationTimeoutRef.current) {
-      clearTimeout(maxDurationTimeoutRef.current);
-      maxDurationTimeoutRef.current = null;
+    if (noSpeechHintTimeoutRef.current) {
+      clearTimeout(noSpeechHintTimeoutRef.current);
+      noSpeechHintTimeoutRef.current = null;
     }
     if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
       try {
         audioContextRef.current.close();
-      } catch (e) {
+      } catch {
         // ignore already closed
       }
     }
     audioContextRef.current = null;
     analyserRef.current = null;
+    isSpeechActiveRef.current = false;
     setMicLevel(0);
   }, []);
 
@@ -53,126 +54,142 @@ export function useLiveAudioVisualizer() {
     cleanupMonitoring();
   }, [cleanupMonitoring]);
 
-  const startMonitoring = useCallback((audioStream, { onSpeechStarted, onSilenceDetected, onNoSpeech, onMaxDuration } = {}) => {
-    cleanupMonitoring();
-    if (!audioStream) return;
-
-    try {
-      isStoppingRef.current = false;
-      hasSpokenRef.current = false;
-      const now = Date.now();
-      recordingStartTimeRef.current = now;
-      lastLoudTimeRef.current = now;
-
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      audioContextRef.current = audioCtx;
-      const source = audioCtx.createMediaStreamSource(audioStream);
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 512;
-      source.connect(analyser);
-      analyserRef.current = analyser;
-
-      const dataArray = new Uint8Array(analyser.frequencyBinCount);
-      const timeArray = new Uint8Array(analyser.fftSize);
-      let lastMicUpdateTime = 0;
-      let baselineNoise = 10;
-      let calibrationSamples = 0;
-      let calibrationSum = 0;
-
-      const monitor = () => {
-        if (!analyserRef.current || isStoppingRef.current) return;
-        analyser.getByteFrequencyData(dataArray);
-        analyser.getByteTimeDomainData(timeArray);
-
-        // Frequency average
-        const freqAverage = dataArray.reduce((acc, v) => acc + v, 0) / dataArray.length;
-
-        // Time-domain RMS (immune to low frequency electrical hum/DC offset)
-        let sumSquares = 0;
-        for (let i = 0; i < timeArray.length; i++) {
-          const dev = timeArray[i] - 128;
-          sumSquares += dev * dev;
-        }
-        const rms = Math.sqrt(sumSquares / timeArray.length);
-
-        // Combined audio energy level (0 - 100 scale)
-        const currentLevel = Math.min(100, Math.round((freqAverage * 0.4) + (rms * 1.6)));
-
-        const currentTime = Date.now();
-        const elapsedSinceStart = currentTime - recordingStartTimeRef.current;
-
-        // Calibrate ambient noise floor during first 400ms
-        if (elapsedSinceStart < 400) {
-          calibrationSum += currentLevel;
-          calibrationSamples++;
-          baselineNoise = Math.max(3, Math.round(calibrationSum / calibrationSamples));
-        }
-
-        // Throttle UI React state updates to ~15fps (66ms)
-        if (currentTime - lastMicUpdateTime > 66) {
-          setMicLevel(currentLevel);
-          lastMicUpdateTime = currentTime;
-        }
-
-        const speechThreshold = Math.max(14, baselineNoise + 8);
-        const silenceThreshold = Math.max(7, baselineNoise + 3);
-
-        if (currentLevel > speechThreshold) {
-          lastLoudTimeRef.current = currentTime;
-          if (!hasSpokenRef.current) {
-            hasSpokenRef.current = true;
-            console.log('[VOICE DEBUG] Speech started');
-            console.log(`[VOICE DEBUG] User speech started (level=${currentLevel}, baseline=${baselineNoise})`);
-            if (noSpeechTimeoutRef.current) {
-              clearTimeout(noSpeechTimeoutRef.current);
-              noSpeechTimeoutRef.current = null;
-            }
-            if (onSpeechStarted) onSpeechStarted();
-          }
-        }
-
-        const silenceDuration = currentTime - lastLoudTimeRef.current;
-
-        if (
-          hasSpokenRef.current &&
-          elapsedSinceStart > MIN_RECORDING_MS_BEFORE_AUTO_STOP &&
-          silenceDuration > SILENCE_THRESHOLD_MS &&
-          currentLevel <= silenceThreshold
-        ) {
-          console.log('[VOICE DEBUG] Speech ended');
-          console.log(`[VOICE DEBUG] Silence detected after ${silenceDuration}ms pause (level=${currentLevel}).`);
-          if (onSilenceDetected) onSilenceDetected();
-          return;
-        }
-
-        silenceAnimFrameRef.current = requestAnimationFrame(monitor);
-      };
-
-      silenceAnimFrameRef.current = requestAnimationFrame(monitor);
-
-      // Timeout if candidate never starts speaking
-      noSpeechTimeoutRef.current = setTimeout(() => {
-        if (!hasSpokenRef.current) {
-          console.warn('[Silence Detection] No speech detected within timeout — auto-stopping.');
-          if (onNoSpeech) onNoSpeech();
-          else if (onSilenceDetected) onSilenceDetected();
-        }
-      }, NO_SPEECH_TIMEOUT_MS);
-
-      // Hard safety cap regardless of speech activity
-      maxDurationTimeoutRef.current = setTimeout(() => {
-        console.warn('[Silence Detection] Max answer duration reached — auto-stopping.');
-        if (onMaxDuration) onMaxDuration();
-        else if (onSilenceDetected) onSilenceDetected();
-      }, MAX_ANSWER_DURATION_MS);
-    } catch (err) {
-      console.error('[Audio Visualizer Error]', err);
+  const startMonitoring = useCallback(
+    (audioStream, { onSpeechStarted, onNoSpeechHint, onSpeechStateChange } = {}) => {
       cleanupMonitoring();
-      throw err;
-    }
-  }, [cleanupMonitoring]);
+      if (!audioStream) return;
 
-  // Clean up on unmount
+      try {
+        isStoppingRef.current = false;
+        hasSpokenRef.current = false;
+        speechSecondsRef.current = 0;
+        isSpeechActiveRef.current = false;
+
+        const now = Date.now();
+        startTimeRef.current = now;
+        lastFrameTimeRef.current = now;
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        audioContextRef.current = audioCtx;
+        const source = audioCtx.createMediaStreamSource(audioStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        source.connect(analyser);
+        analyserRef.current = analyser;
+
+        const sampleRate = audioCtx.sampleRate || 48000;
+        const binHz = sampleRate / analyser.fftSize;
+        const minSpeechBin = Math.max(1, Math.floor(300 / binHz));
+        const maxSpeechBin = Math.min(analyser.frequencyBinCount - 1, Math.ceil(3400 / binHz));
+
+        const freqArray = new Uint8Array(analyser.frequencyBinCount);
+        const timeArray = new Uint8Array(analyser.fftSize);
+
+        let lastUiUpdate = 0;
+        let noiseFloor = 0.012;
+        let hangoverCount = 0;
+
+        const monitor = () => {
+          if (!analyserRef.current || isStoppingRef.current) return;
+
+          analyser.getByteFrequencyData(freqArray);
+          analyser.getByteTimeDomainData(timeArray);
+
+          const currentTime = Date.now();
+          const dtSec = Math.min(0.25, Math.max(0, (currentTime - lastFrameTimeRef.current) / 1000));
+          lastFrameTimeRef.current = currentTime;
+
+          // 1. Time-domain RMS & Zero-Crossing Rate (ZCR)
+          let sumSquares = 0;
+          let zeroCrossings = 0;
+          let prevSign = timeArray[0] - 128 >= 0;
+
+          for (let i = 0; i < timeArray.length; i++) {
+            const centered = (timeArray[i] - 128) / 128;
+            sumSquares += centered * centered;
+            const sign = timeArray[i] - 128 >= 0;
+            if (i > 0 && sign !== prevSign) {
+              zeroCrossings++;
+            }
+            prevSign = sign;
+          }
+
+          const rms = Math.sqrt(sumSquares / timeArray.length);
+          const zcr = zeroCrossings / timeArray.length;
+
+          // 2. Vocal-band (300Hz-3400Hz) energy ratio vs full spectrum
+          let speechBandEnergy = 0;
+          let totalEnergy = 0;
+          for (let b = 0; b < freqArray.length; b++) {
+            const val = freqArray[b];
+            totalEnergy += val;
+            if (b >= minSpeechBin && b <= maxSpeechBin) {
+              speechBandEnergy += val;
+            }
+          }
+          const speechBandRatio = totalEnergy > 0 ? speechBandEnergy / totalEnergy : 0;
+
+          // Adaptive background noise floor estimation when below speech criteria
+          if (rms < noiseFloor * 1.6) {
+            noiseFloor = noiseFloor * 0.96 + rms * 0.04;
+          }
+
+          // Speech classification requires SNR above noise floor + vocal band energy + voiced/fricative ZCR
+          const snrPass = rms > Math.max(0.018, noiseFloor * 2.2);
+          const bandPass = speechBandRatio >= 0.42;
+          const zcrPass = zcr >= 0.015 && zcr <= 0.35;
+          const frameIsSpeech = snrPass && bandPass && zcrPass;
+
+          if (frameIsSpeech) {
+            hangoverCount = SPEECH_HANGOVER_FRAMES;
+          } else if (hangoverCount > 0) {
+            hangoverCount--;
+          }
+
+          const activeNow = frameIsSpeech || hangoverCount > 0;
+          if (activeNow) {
+            speechSecondsRef.current += dtSec;
+            if (!hasSpokenRef.current && speechSecondsRef.current >= 0.25) {
+              hasSpokenRef.current = true;
+              if (noSpeechHintTimeoutRef.current) {
+                clearTimeout(noSpeechHintTimeoutRef.current);
+                noSpeechHintTimeoutRef.current = null;
+              }
+              if (onSpeechStarted) onSpeechStarted();
+            }
+          }
+
+          if (activeNow !== isSpeechActiveRef.current) {
+            isSpeechActiveRef.current = activeNow;
+            if (onSpeechStateChange) onSpeechStateChange(activeNow);
+          }
+
+          const displayLevel = Math.min(100, Math.round(rms * 320));
+          if (currentTime - lastUiUpdate > 66) {
+            setMicLevel(displayLevel);
+            lastUiUpdate = currentTime;
+          }
+
+          animFrameRef.current = requestAnimationFrame(monitor);
+        };
+
+        animFrameRef.current = requestAnimationFrame(monitor);
+
+        // 10-second no-speech hint ONLY (never stops recording or auto-advances)
+        noSpeechHintTimeoutRef.current = setTimeout(() => {
+          if (!hasSpokenRef.current && !isStoppingRef.current) {
+            if (onNoSpeechHint) onNoSpeechHint();
+          }
+        }, NO_SPEECH_HINT_MS);
+      } catch (err) {
+        console.error('[Audio Visualizer Error]', err);
+        cleanupMonitoring();
+      }
+    },
+    [cleanupMonitoring]
+  );
+
   useEffect(() => {
     return () => {
       cleanupMonitoring();
@@ -184,7 +201,7 @@ export function useLiveAudioVisualizer() {
     startMonitoring,
     stopMonitoring,
     cleanupMonitoring,
-    hasSpokenRef,
-    isStoppingRef,
+    getSpeechSeconds,
+    isSpeechActiveRef,
   };
 }

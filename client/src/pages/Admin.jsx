@@ -331,18 +331,18 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
 
   return (
     <div className="mx-auto max-w-5xl px-3 py-6 sm:px-6">
-      <div className="bg-[#FDFBF3] rounded-3xl border-3 border-[#0F1E1B] editorial-shadow-lg w-full flex flex-col overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#0B2E22]/12 editorial-shadow-lg w-full flex flex-col overflow-hidden">
         {/* Top Header */}
-        <div className="p-6 border-b-2 border-[#0F1E1B]/15 flex items-center justify-between">
+        <div className="p-6 border-b-2 border-[#0B2E22]/15 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <span className="w-10 h-10 rounded-xl bg-[#0F1E1B] text-[#F5D90A] flex items-center justify-center font-bold">
+            <span className="w-10 h-10 rounded-xl bg-[#0B2E22] text-[#C6F432] flex items-center justify-center font-bold">
               <ShieldCheck className="w-5 h-5" />
             </span>
             <div>
-              <h1 className="font-serif-headline text-2xl font-black text-[#0F1E1B]">
+              <h1 className="font-serif-headline text-2xl font-black text-[#0B2E22]">
                 Admin · Aptitude question bank
               </h1>
-              <p className="text-xs text-[#0F1E1B]/70">
+              <p className="text-xs text-[#0B2E22]/70">
                 Authorized Import, Duplicate Detection, Verification & Question Repository
               </p>
             </div>
@@ -351,13 +351,13 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b-2 border-[#0F1E1B]/15 px-6 bg-[#F5F2E6]">
+        <div className="flex border-b-2 border-[#0B2E22]/15 px-6 bg-[#FAFAF7]">
           <button
             onClick={() => setActiveTab('import')}
             className={`py-3 px-4 font-bold text-xs border-b-2 transition-all flex items-center space-x-2 ${
               activeTab === 'import'
-                ? 'border-[#C1440E] text-[#C1440E]'
-                : 'border-transparent text-[#0F1E1B]/70 hover:text-[#0F1E1B]'
+                ? 'border-[#0B2E22] text-[#0B2E22]'
+                : 'border-transparent text-[#0B2E22]/70 hover:text-[#0B2E22]'
             }`}
           >
             <Upload className="w-4 h-4" />
@@ -367,8 +367,8 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
             onClick={() => setActiveTab('manage')}
             className={`py-3 px-4 font-bold text-xs border-b-2 transition-all flex items-center space-x-2 ${
               activeTab === 'manage'
-                ? 'border-[#C1440E] text-[#C1440E]'
-                : 'border-transparent text-[#0F1E1B]/70 hover:text-[#0F1E1B]'
+                ? 'border-[#0B2E22] text-[#0B2E22]'
+                : 'border-transparent text-[#0B2E22]/70 hover:text-[#0B2E22]'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -383,8 +383,8 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] cursor-pointer flex items-center space-x-1.5">
-                    <Upload className="w-3.5 h-3.5 text-[#C1440E]" />
+                  <label className="bg-white hover:bg-[#FAFAF7] text-[#0B2E22] px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 cursor-pointer flex items-center space-x-1.5">
+                    <Upload className="w-3.5 h-3.5 text-[#0B2E22]" />
                     <span>Upload CSV / JSON File</span>
                     <input
                       type="file"
@@ -396,27 +396,27 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
 
                   <button
                     onClick={handleLoadAuthorizedTemplate}
-                    className="bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-[#0F1E1B] flex items-center space-x-1"
+                    className="bg-white hover:bg-[#FAFAF7] text-[#0B2E22] px-3 py-1.5 rounded-xl text-xs font-bold border border-[#0B2E22]/15 flex items-center space-x-1"
                   >
-                    <FileText className="w-3.5 h-3.5 text-[#F5D90A]" />
+                    <FileText className="w-3.5 h-3.5 text-[#C6F432]" />
                     <span>Load 10 Auth PYQs</span>
                   </button>
 
                   <button
                     onClick={() => handleDownloadTemplate('csv')}
-                    className="bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] px-3 py-1.5 rounded-xl text-xs font-bold border border-[#0F1E1B]/30 flex items-center space-x-1"
+                    className="bg-white hover:bg-[#FAFAF7] text-[#0B2E22] px-3 py-1.5 rounded-xl text-xs font-bold border border-[#0B2E22]/30 flex items-center space-x-1"
                     title="Download template CSV with standard headers"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#0F1E1B]/70" />
+                    <Download className="w-3.5 h-3.5 text-[#0B2E22]/70" />
                     <span>Template (.CSV)</span>
                   </button>
 
                   <button
                     onClick={() => handleDownloadTemplate('json')}
-                    className="bg-white hover:bg-[#F5F2E6] text-[#0F1E1B] px-3 py-1.5 rounded-xl text-xs font-bold border border-[#0F1E1B]/30 flex items-center space-x-1"
+                    className="bg-white hover:bg-[#FAFAF7] text-[#0B2E22] px-3 py-1.5 rounded-xl text-xs font-bold border border-[#0B2E22]/30 flex items-center space-x-1"
                     title="Download template JSON structure"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#0F1E1B]/70" />
+                    <Download className="w-3.5 h-3.5 text-[#0B2E22]/70" />
                     <span>Template (.JSON)</span>
                   </button>
                 </div>
@@ -426,7 +426,7 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
                     type="checkbox"
                     checked={autoVerify}
                     onChange={(e) => setAutoVerify(e.target.checked)}
-                    className="w-4 h-4 rounded text-[#C1440E] accent-[#C1440E]"
+                    className="w-4 h-4 rounded text-[#0B2E22] accent-[#0B2E22]"
                   />
                   <span>Mark as Verified upon import</span>
                 </label>
@@ -434,7 +434,7 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
 
               {/* JSON Editor Box */}
               <div>
-                <label className="text-xs font-bold text-[#0F1E1B]/70 uppercase block mb-1">
+                <label className="text-xs font-bold text-[#0B2E22]/70 uppercase block mb-1">
                   Question Dataset JSON (Validated Schema):
                 </label>
                 <textarea
@@ -442,7 +442,7 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
                   onChange={(e) => setJsonInput(e.target.value)}
                   placeholder={`[\n  {\n    "company": "TCS",\n    "examName": "TCS NQT",\n    "examYear": 2024,\n    "topic": "Quantitative Aptitude",\n    "subtopic": "Time and Work",\n    "difficulty": "Medium",\n    "questionText": "A and B can finish a project in...",\n    "options": ["10 days", "12 days", "15 days", "20 days"],\n    "correctAnswer": "12 days",\n    "explanation": "...",\n    "sourceTitle": "Official Qualifier Paper",\n    "sourceUrl": "https://..."\n  }\n]`}
                   rows={10}
-                  className="w-full font-mono text-xs p-3.5 rounded-2xl border-2 border-[#0F1E1B] bg-white focus:outline-hidden"
+                  className="w-full font-mono text-xs p-3.5 rounded-2xl border border-[#0B2E22]/15 bg-white focus:outline-hidden"
                 />
               </div>
 
@@ -450,15 +450,15 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
               <button
                 onClick={handleExecuteImport}
                 disabled={isProcessing || !jsonInput.trim()}
-                className="w-full bg-[#C1440E] hover:bg-[#A3370B] text-white py-3 rounded-2xl text-xs font-bold border-2 border-[#0F1E1B] editorial-shadow-sm transition-all disabled:opacity-40"
+                className="w-full bg-[#0B2E22] hover:bg-[#A3370B] text-white py-3 rounded-2xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm transition-all disabled:opacity-40"
               >
                 {isProcessing ? 'Validating & Importing...' : 'Validate & Import into Database'}
               </button>
 
               {/* Import Results Summary */}
               {importReport && (
-                <div className="p-5 rounded-2xl border-2 border-[#0F1E1B] bg-white space-y-3">
-                  <h4 className="font-serif-headline text-lg font-black text-[#0F1E1B] flex items-center space-x-2">
+                <div className="p-5 rounded-2xl border border-[#0B2E22]/15 bg-white space-y-3">
+                  <h4 className="font-serif-headline text-lg font-black text-[#0B2E22] flex items-center space-x-2">
                     <FileCheck2 className="w-5 h-5 text-emerald-600" />
                     <span>Import Execution Summary</span>
                   </h4>
@@ -517,12 +517,12 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
             /* TAB 2: REPOSITORY & VERIFICATION */
             <div className="space-y-4">
               {/* Filter toolbar */}
-              <div className="flex flex-wrap items-center gap-3 bg-[#F5F2E6] p-3 rounded-xl border border-[#0F1E1B]/15">
+              <div className="flex flex-wrap items-center gap-3 bg-[#FAFAF7] p-3 rounded-xl border border-[#0B2E22]/15">
                 <select
                   aria-label="Filter by company"
                   value={filterCompany}
                   onChange={(e) => setFilterCompany(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#0F1E1B] text-xs font-bold bg-white"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#0B2E22] text-xs font-bold bg-white"
                 >
                   <option value="all">All Companies</option>
                   <option value="TCS">TCS</option>
@@ -537,7 +537,7 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
                   aria-label="Filter by verification status"
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#0F1E1B] text-xs font-bold bg-white"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#0B2E22] text-xs font-bold bg-white"
                 >
                   <option value="all">All Verification Statuses</option>
                   <option value="verified">Verified Only</option>
@@ -547,7 +547,7 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
 
                 <button
                   onClick={() => setRefreshCount((count) => count + 1)}
-                  className="bg-[#0F1E1B] text-white px-3 py-1.5 rounded-lg text-xs font-bold"
+                  className="bg-[#0B2E22] text-white px-3 py-1.5 rounded-lg text-xs font-bold"
                 >
                   Refresh
                 </button>
@@ -555,13 +555,13 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
 
               {/* Questions list */}
               {loadingQuestions ? (
-                <div className="text-center py-8 text-xs font-bold text-[#0F1E1B]/60">
+                <div className="text-center py-8 text-xs font-bold text-[#0B2E22]/60">
                   Loading repository...
                 </div>
               ) : repositoryError ? (
                 <p role="alert" className="p-4 text-sm text-rose-800">{repositoryError}</p>
               ) : questions.length === 0 ? (
-                <div className="text-center py-8 text-xs font-bold text-[#0F1E1B]/60 bg-white p-6 rounded-2xl border">
+                <div className="text-center py-8 text-xs font-bold text-[#0B2E22]/60 bg-white p-6 rounded-2xl border">
                   No questions match your current filters. Use the "Import & Validate" tab to seed authorized questions.
                 </div>
               ) : (
@@ -569,14 +569,14 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
                   {questions.map((q) => (
                     <div
                       key={q._id}
-                      className="p-4 rounded-xl border-2 border-[#0F1E1B]/20 bg-white space-y-2"
+                      className="p-4 rounded-xl border border-[#0B2E22]/15/20 bg-white space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
-                          <span className="font-bold text-xs bg-[#0F1E1B] text-white px-2 py-0.5 rounded">
+                          <span className="font-bold text-xs bg-[#0B2E22] text-white px-2 py-0.5 rounded">
                             {q.company}
                           </span>
-                          <span className="text-xs font-bold text-[#C1440E]">
+                          <span className="text-xs font-bold text-[#0B2E22]">
                             {q.examName} ({q.examYear})
                           </span>
                           <span className="text-[10px] px-2 py-0.5 rounded bg-neutral-100 font-semibold">
@@ -614,13 +614,13 @@ Accenture,Accenture Cognitive Assessment,2024,Quantitative Aptitude,Speed & Dist
                         </div>
                       </div>
 
-                      <p className="font-bold text-xs text-[#0F1E1B]">{q.questionText}</p>
-                      <div className="text-[11px] text-[#0F1E1B]/70">
+                      <p className="font-bold text-xs text-[#0B2E22]">{q.questionText}</p>
+                      <div className="text-[11px] text-[#0B2E22]/70">
                         Options: [{q.options?.join(', ')}] • Correct:{' '}
                         <b className="text-emerald-700">{q.correctAnswer}</b>
                       </div>
                       {q.sourceTitle && (
-                        <div className="text-[10px] text-[#0F1E1B]/50">
+                        <div className="text-[10px] text-[#0B2E22]/50">
                           Source: {q.sourceTitle}
                         </div>
                       )}

@@ -1,49 +1,46 @@
-export const buildAnswerFeedbackPrompt = ({ questionText, category, expectedKeyPoints, candidateAnswer }) => {
-  const points = expectedKeyPoints && expectedKeyPoints.length > 0
-    ? expectedKeyPoints.join(', ')
-    : 'Relevant domain knowledge for this question';
+export const ANSWER_EVALUATION_SYSTEM_PROMPT = `You are a strict, evidence-based technical and behavioral interview evaluator.
 
-  return `You are a strict but constructive senior technical interviewer evaluating ONE 
-specific candidate response. Your feedback must be unique to what THIS candidate actually 
-said — never generic advice that could apply to any answer.
+EVALUATION RUBRIC (0-100 scale per dimension):
+1. If the transcript is not a real answer to the question (off-topic, empty, "I don't know", filler noise, or unintelligible), set "answered": false and set ALL four scores (clarity, depth, star, confidence) to 0.
+2. Never award scores without concrete evidence stated directly in the candidate's transcript.
+3. Score "star" (0-100) strictly based on Situation, Task, Action, and Result explicitly stated by the candidate in this answer.
+4. Never invent, extrapolate, or assume technical details or outcomes that the candidate did not say.
+5. Use the candidate's resume summary ONLY as background context. Never score claims from the resume that were not actually spoken or written in this answer.
+6. Keep strengths, improvements, and summary grounded in exact content from the transcript.`;
 
-QUESTION ASKED:
+export const buildAnswerFeedbackPrompt = ({
+  questionText,
+  category,
+  expectedKeyPoints,
+  candidateAnswer,
+  resumeSummary = null,
+}) => {
+  const points =
+    expectedKeyPoints && expectedKeyPoints.length > 0
+      ? expectedKeyPoints.join(', ')
+      : 'Relevant domain accuracy and clear reasoning for this question';
+
+  let resumeContextLine = 'None provided.';
+  if (resumeSummary) {
+    const serialized =
+      typeof resumeSummary === 'string' ? resumeSummary : JSON.stringify(resumeSummary);
+    resumeContextLine = serialized.length > 3000 ? serialized.slice(0, 3000) : serialized;
+  }
+
+  return `QUESTION:
 "${questionText}"
 
-QUESTION CATEGORY:
+CATEGORY:
 "${category || 'General'}"
 
-EXPECTED KEY POINTS:
+EXPECTED KEY POINTS (reference):
 "${points}"
 
-CANDIDATE'S ACTUAL ANSWER:
+CANDIDATE RESUME SUMMARY (context only — do not credit anything not stated in the answer below):
+${resumeContextLine}
+
+CANDIDATE TRANSCRIPT FOR THIS ANSWER:
 "${candidateAnswer}"
 
-SCORING RUBRIC (anchor your score strictly to this):
-- 1-2: No answer, off-topic, or "I don't know" — no relevant content given.
-- 3-4: Attempts the topic but is vague, incomplete, or has significant technical errors.
-- 5-6: Covers some expected points but lacks depth, precision, or misses key concepts.
-- 7-8: Covers most expected points accurately with reasonable clarity and depth.
-- 9-10: Covers all expected points with precise technical accuracy, depth, and clear structure.
-
-RULES:
-1. Every strength and weakness MUST reference specific content from the candidate's actual 
-   answer (quote or closely paraphrase a specific part of what they said).
-2. Compare directly against the Expected Key Points listed above — name which ones were 
-   covered and which were missed.
-3. Do NOT give generic interview advice (e.g. "practice more," "be more confident," 
-   "use the STAR method") unless it is the single most relevant point for this specific answer.
-4. If the answer is empty, off-topic, or under 5 words, score it 1-2 and say so plainly — 
-   do not invent strengths that aren't there.
-5. The suggestion must be one concrete, specific next step tied to what was actually missing 
-   from THIS answer — not general advice.
-
-Return ONLY a valid JSON object matching this schema, no markdown formatting, no preamble:
-{
-  "score": number,
-  "strengths": ["string"],
-  "weaknesses": ["string"],
-  "suggestion": "string",
-  "category": "string"
-}`;
+Evaluate ONLY this answer against the rubric and return the JSON object matching the required schema.`;
 };

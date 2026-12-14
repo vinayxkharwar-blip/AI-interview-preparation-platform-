@@ -45,7 +45,7 @@ export const getDashboardAnalytics = async (req, res) => {
       const sessionIds = userSessions.map((s) => s._id);
       if (sessionIds.length > 0) {
         const categoryAggregation = await Feedback.aggregate([
-          { $match: { session: { $in: sessionIds } } },
+          { $match: { session: { $in: sessionIds }, answered: { $ne: false }, score: { $gt: 0 } } },
           {
             $group: {
               _id: '$category',
