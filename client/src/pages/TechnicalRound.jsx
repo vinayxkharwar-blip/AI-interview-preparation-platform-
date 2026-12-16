@@ -28,8 +28,10 @@ import {
   generateTechnicalRound,
   submitTechnicalSubmission,
 } from '../api/technicalRoundApi';
+import { startTechnicalRound } from '../api/placementApi';
 import { getCompanyProfile } from '../../../shared/companyProfiles';
 import { PLACEMENT_COPY } from '../content/placementCopy';
+import { notifyAnalyticsUpdated } from '../utils/analyticsEvents';
 
 const copy = PLACEMENT_COPY.technicalRound;
 
@@ -81,6 +83,8 @@ export default function TechnicalRound() {
   const navigate = useNavigate();
   const location = useLocation();
   const explicitCompanyFromState = location.state?.companyId || null;
+  const driveIdFromState = location.state?.driveId || null;
+  const isPracticeFromState = location.state?.mode === 'practice';
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -100,6 +104,7 @@ export default function TechnicalRound() {
   const [sessionProgress, setSessionProgress] = useState(null);
 
   const [submitting, setSubmitting] = useState(false);
+  const [practiceRestarting, setPracticeRestarting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [isProblemCollapsed, setIsProblemCollapsed] = useState(false);
   const [roundFinished, setRoundFinished] = useState(false);
@@ -272,6 +277,7 @@ export default function TechnicalRound() {
       if (res?.sessionProgress) {
         setSessionProgress(res.sessionProgress);
       }
+      notifyAnalyticsUpdated({ source: 'placement_technical', sessionId, result: res?.result });
       setDirtyMap((prev) => ({ ...prev, [currentProblemId]: false }));
     } catch (err) {
       console.error('[TechnicalRound submit error]', err);
@@ -302,6 +308,46 @@ export default function TechnicalRound() {
     }
   };
 
+  const isPracticeMode = session?.mode === 'practice' || isPracticeFromState;
+
+  const handlePracticeAgain = async () => {
+    if (practiceRestarting) return;
+    if (driveIdFromState) {
+      try {
+        setPracticeRestarting(true);
+        const res = await startTechnicalRound(
+          driveIdFromState,
+          'mid',
+          companyId || 'generic',
+          'practice'
+        );
+        if (res?.sessionId) {
+          setRoundFinished(false);
+          setResultsByProblem({});
+          setCodeDrafts({});
+          setTextDrafts({});
+          setDirtyMap({});
+          setCurrentIndex(0);
+          navigate(`/placement/technical/${res.sessionId}`, {
+            state: {
+              companyId: companyId || 'generic',
+              mode: 'practice',
+              driveId: driveIdFromState,
+            },
+          });
+          return;
+        }
+      } catch (err) {
+        console.error('[TechnicalRound practice again error]', err);
+      } finally {
+        setPracticeRestarting(false);
+      }
+    }
+    setRoundFinished(false);
+    setResultsByProblem({});
+    setCurrentIndex(0);
+  };
+
   // Compute summary metrics across submitted problems
   const hasAnyEstimatePending = useMemo(() => {
     if (sessionProgress?.hasPendingEstimate) return true;
@@ -309,12 +355,13 @@ export default function TechnicalRound() {
   }, [resultsByProblem, sessionProgress]);
 
   const roundPassed = useMemo(() => {
+    if (isPracticeMode) return false;
     if (hasAnyEstimatePending) return false;
     if (typeof sessionProgress?.technicalPassed === 'boolean') {
       return sessionProgress.technicalPassed;
     }
     return false;
-  }, [hasAnyEstimatePending, sessionProgress]);
+  }, [isPracticeMode, hasAnyEstimatePending, sessionProgress]);
 
   const accentColor = companyProfile?.accent || '#0B2E22';
   const showGenericNote = companyId === 'generic' || companyProfile?.id === 'generic';
@@ -436,7 +483,14 @@ export default function TechnicalRound() {
               </p>
             </div>
 
-            {hasAnyEstimatePending ? (
+            {isPracticeMode ? (
+              <span
+                data-testid="technical-practice-badge"
+                className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#C6F432] text-[#0B2E22]"
+              >
+                {copy.summary.practiceModeBadge}
+              </span>
+            ) : hasAnyEstimatePending ? (
               <div
                 data-testid="ai-unavailable-pending"
                 className="bg-[#F7E45A]/35 border border-[#0B2E22]/15 text-[#0B2E22] px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-2"
@@ -461,7 +515,7 @@ export default function TechnicalRound() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-[#FAFAF7] rounded-2xl p-4 border border-[#0B2E22]/10">
               <span className="text-xs font-medium text-[#0B2E22]/60">
-                {copy.summary.averageScoreLabel}
+                {isPracticeMode ? copy.summary.practiceScoreLabel : copy.summary.averageScoreLabel}
               </span>
               <p className="text-3xl font-serif-headline text-[#0B2E22] mt-1">
                 {sessionProgress?.averageScore ?? 0} / 10
@@ -485,7 +539,7 @@ export default function TechnicalRound() {
             </div>
           </div>
 
-          {!hasAnyEstimatePending && roundPassed && (
+          {!isPracticeMode && !hasAnyEstimatePending && roundPassed && (
             <div className="bg-[#C6F432]/25 border border-[#0B2E22]/15 rounded-2xl p-4 flex items-center gap-3 text-[#0B2E22]">
               <Trophy className="w-5 h-5 text-[#0B2E22] shrink-0" />
               <div>
@@ -498,22 +552,47 @@ export default function TechnicalRound() {
           )}
 
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setRoundFinished(false)}
-              className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-[#FAFAF7] hover:bg-[#F1F4EF] text-[#0B2E22] rounded-full text-xs sm:text-sm font-medium border border-[#0B2E22]/15 transition-colors cursor-pointer"
-            >
-              {copy.summary.reviewProblemsButton}
-            </button>
+            {isPracticeMode ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePracticeAgain}
+                  disabled={practiceRestarting}
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-[#C6F432] hover:brightness-95 text-[#0B2E22] rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-4 h-4 ${practiceRestarting ? 'animate-spin' : ''}`} />
+                  <span>{copy.summary.practiceAgainButton}</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={handleBackToDrive}
-              className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-[#0B2E22] hover:bg-black text-white rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <span>{copy.summary.returnToDriveButton}</span>
-              <ArrowRight className="w-4 h-4 text-[#C6F432]" />
-            </button>
+                <button
+                  type="button"
+                  onClick={handleBackToDrive}
+                  className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-[#0B2E22] hover:bg-black text-white rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <span>{copy.summary.backToRoundsButton}</span>
+                  <ArrowRight className="w-4 h-4 text-[#C6F432]" />
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setRoundFinished(false)}
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-[#FAFAF7] hover:bg-[#F1F4EF] text-[#0B2E22] rounded-full text-xs sm:text-sm font-medium border border-[#0B2E22]/15 transition-colors cursor-pointer"
+                >
+                  {copy.summary.reviewProblemsButton}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleBackToDrive}
+                  className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-[#0B2E22] hover:bg-black text-white rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <span>{copy.summary.returnToDriveButton}</span>
+                  <ArrowRight className="w-4 h-4 text-[#C6F432]" />
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -543,12 +622,17 @@ export default function TechnicalRound() {
                 <h1 className="font-serif-headline text-xl sm:text-2xl font-normal text-[#0B2E22]">
                   {copy.topBar.title}
                 </h1>
-                <span
-                  className="text-[11px] font-semibold px-3 py-0.5 rounded-full text-white"
-                  style={{ backgroundColor: accentColor }}
-                >
-                  {companyProfile.name}
-                </span>
+                  <span
+                    className="text-[11px] font-semibold px-3 py-0.5 rounded-full text-white"
+                    style={{ backgroundColor: accentColor }}
+                  >
+                    {companyProfile.name}
+                  </span>
+                  {isPracticeMode && (
+                    <span className="text-[11px] font-semibold px-3 py-0.5 rounded-full bg-[#C6F432] text-[#0B2E22]">
+                      {copy.summary.practiceModeBadge}
+                    </span>
+                  )}
               </div>
               <p className="text-xs text-[#0B2E22]/65">
                 {copy.topBar.targetRoleLabel} <strong className="text-[#0B2E22]">{session?.targetRole || 'Full Stack Engineer'}</strong>

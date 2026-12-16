@@ -64,6 +64,7 @@ const placementDriveSchema = new mongoose.Schema(
     },
     rounds: {
       round1_aptitude: {
+        mode: { type: String, enum: ['official', 'practice'], default: 'official' },
         status: {
           type: String,
           enum: ['locked', 'unlocked', 'in_progress', 'completed', 'failed'],
@@ -106,6 +107,7 @@ const placementDriveSchema = new mongoose.Schema(
       },
 
       round2_technical: {
+        mode: { type: String, enum: ['official', 'practice'], default: 'official' },
         status: {
           type: String,
           enum: ['locked', 'unlocked', 'in_progress', 'completed', 'failed'],
@@ -147,6 +149,7 @@ const placementDriveSchema = new mongoose.Schema(
       },
 
       round3_gd: {
+        mode: { type: String, enum: ['official', 'practice'], default: 'official' },
         status: {
           type: String,
           enum: ['locked', 'unlocked', 'in_progress', 'completed', 'failed'],
@@ -186,6 +189,7 @@ const placementDriveSchema = new mongoose.Schema(
       },
 
       round4_resume: {
+        mode: { type: String, enum: ['official', 'practice'], default: 'official' },
         status: {
           type: String,
           enum: ['locked', 'unlocked', 'in_progress', 'completed', 'failed'],
@@ -230,6 +234,59 @@ const placementDriveSchema = new mongoose.Schema(
         },
         completedAt: { type: Date, default: null },
       },
+    },
+    practiceSession: {
+      round1_aptitude: {
+        questions: [questionAnswerSchema],
+        startedAt: { type: Date, default: null },
+      },
+      round3_gd: {
+        topic: { type: String, default: '' },
+        discussionContext: { type: String, default: '' },
+        transcript: [gdMessageSchema],
+      },
+    },
+    practiceResults: {
+      round1_aptitude: [
+        {
+          mode: { type: String, default: 'practice' },
+          score: { type: Number, default: 0 },
+          totalCorrect: { type: Number, default: 0 },
+          totalQuestions: { type: Number, default: 0 },
+          completedAt: { type: Date, default: Date.now },
+        },
+      ],
+      round2_technical: [
+        {
+          mode: { type: String, default: 'practice' },
+          sessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Session', default: null },
+          companyId: { type: String, default: 'generic' },
+          score: { type: Number, default: 0 },
+          completedAt: { type: Date, default: Date.now },
+        },
+      ],
+      round3_gd: [
+        {
+          mode: { type: String, default: 'practice' },
+          topic: { type: String, default: '' },
+          score: { type: Number, default: 0 },
+          rubrics: {
+            clarityAndArticulation: { type: Number, default: 0 },
+            problemSolvingAndIdeas: { type: Number, default: 0 },
+            collaborationAndListening: { type: Number, default: 0 },
+            persuasionAndConfidence: { type: Number, default: 0 },
+          },
+          completedAt: { type: Date, default: Date.now },
+        },
+      ],
+      round4_resume: [
+        {
+          mode: { type: String, default: 'practice' },
+          sessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Session', default: null },
+          score: { type: Number, default: 0 },
+          completedAt: { type: Date, default: Date.now },
+        },
+      ],
     },
     finalReport: {
       verdict: {

@@ -27,6 +27,8 @@ import {
   X,
 } from 'lucide-react';
 
+const SNAPSHOT_STORAGE_KEY = 'preppilot_session_snapshot_shown';
+
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'How It Works', href: '#how-it-works' },
@@ -226,8 +228,8 @@ const PRICING_PLANS = [
     period: 'to start',
     description: 'Try voice mock interviews and instant feedback before upgrading.',
     points: ['3 full AI voice mock interviews', 'STAR & clarity breakdown', 'Live transcript & pacing'],
-    cta: 'Start Free Mock Interview',
-    to: '/register',
+    cta: 'See how it works',
+    href: '#how-it-works',
     featured: false,
   },
   {
@@ -310,8 +312,10 @@ export default function LandingPage() {
   const [mobileHeroIndex, setMobileHeroIndex] = useState(1);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [activeFeatureId, setActiveFeatureId] = useState('evaluation');
+  const [showSessionSnapshot, setShowSessionSnapshot] = useState(false);
 
   const mobileHeroRef = useRef(null);
+  const featuresSectionRef = useRef(null);
 
   // Sticky navbar subtle border after scroll
   useEffect(() => {
@@ -363,6 +367,45 @@ export default function LandingPage() {
     nodes.forEach((n) => observer.observe(n));
     return () => observer.disconnect();
   }, []);
+
+  // Show Session Snapshot popup at most once per browser session when Features enters view
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SNAPSHOT_STORAGE_KEY) === 'true') return;
+    } catch {}
+
+    const target = featuresSectionRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+
+    const snapshotObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          try {
+            if (sessionStorage.getItem(SNAPSHOT_STORAGE_KEY) === 'true') {
+              snapshotObserver.disconnect();
+              return;
+            }
+            sessionStorage.setItem(SNAPSHOT_STORAGE_KEY, 'true');
+          } catch {}
+          setShowSessionSnapshot(true);
+          snapshotObserver.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    snapshotObserver.observe(target);
+    return () => snapshotObserver.disconnect();
+  }, []);
+
+  // Auto-hide Session Snapshot popup after 7 seconds
+  useEffect(() => {
+    if (!showSessionSnapshot) return;
+    const timer = setTimeout(() => {
+      setShowSessionSnapshot(false);
+    }, 7000);
+    return () => clearTimeout(timer);
+  }, [showSessionSnapshot]);
 
   const activeFeature =
     FEATURES_LIST.find((f) => f.id === activeFeatureId) || FEATURES_LIST[0];
@@ -886,8 +929,8 @@ export default function LandingPage() {
                 <div className="lg:col-span-5">
                   <div className="overflow-hidden rounded-[20px] border border-white/15 bg-[#123D2E] aspect-[4/3] lg:aspect-[4/4.4]">
                     <img
-                      src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=900&q=80"
-                      alt="Candidate smiling calmly before starting a mock interview session"
+                      src="/images/how-it-works-interview.jpg"
+                      alt="Candidate practicing a voice mock interview calmly at a minimalist desk"
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -957,7 +1000,11 @@ export default function LandingPage() {
           </section>
 
           {/* 4. EVERYTHING YOU NEED (White Section) */}
-          <section id="features" className="bg-white py-16 lg:py-24 px-5 sm:px-8 lg:px-12">
+          <section
+            id="features"
+            ref={featuresSectionRef}
+            className="bg-white py-16 lg:py-24 px-5 sm:px-8 lg:px-12"
+          >
             <div className="mx-auto max-w-[1100px]" data-reveal>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-8 lg:mb-10">
                 <div className="lg:col-span-6">
@@ -1037,43 +1084,12 @@ export default function LandingPage() {
                           )}
                         </div>
                         <ArrowRight
-                          className={`h-5 w-5 transition-transform ${
+                          className={`h-5 w-5 transition-transform shrink-0 ${
                             isActive ? 'text-[#C6F432] translate-x-0.5' : 'text-[#0B2E22]/40'
                           }`}
                           aria-hidden="true"
                         />
                       </button>
-
-                      {/* Floating Mini-Card Anchored Next to Active Row */}
-                      {isActive && (
-                        <div className="hidden xl:block absolute right-6 top-6 z-20 w-[290px] rounded-[16px] border border-[#0B2E22]/15 bg-white p-4 text-[#0B2E22] shadow-xl">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-semibold text-[#0B2E22]/60">
-                              Session Snapshot
-                            </span>
-                            <span className="rounded-full bg-[#C6F432] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2E22]">
-                              Live AI
-                            </span>
-                          </div>
-                          <p className="text-xs leading-relaxed text-[#0B2E22]/85 mb-3">
-                            {feature.summary}
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {feature.tags.map((tag, tagIdx) => (
-                              <span
-                                key={tag}
-                                className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                                  tagIdx === 0
-                                    ? 'bg-[#C6F432] text-[#0B2E22]'
-                                    : 'border border-[#0B2E22]/15 text-[#0B2E22]'
-                                }`}
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                     </div>
                   );
                 })}
@@ -1372,16 +1388,26 @@ export default function LandingPage() {
                         </ul>
                       </div>
 
-                      <Link
-                        to={plan.to}
-                        className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-5 text-sm font-semibold transition-transform lg:hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 ${
-                          plan.featured
-                            ? 'bg-[#C6F432] text-black focus-visible:ring-white'
-                            : 'bg-black text-white focus-visible:ring-[#0B2E22]'
-                        }`}
-                      >
-                        {plan.cta}
-                      </Link>
+                      {plan.href ? (
+                        <a
+                          href={plan.href}
+                          className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-sm font-semibold text-[#0B2E22] underline decoration-[#C6F432] decoration-2 underline-offset-4 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded-md"
+                        >
+                          <span>{plan.cta}</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <Link
+                          to={plan.to}
+                          className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-5 text-sm font-semibold transition-transform lg:hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 ${
+                            plan.featured
+                              ? 'bg-[#C6F432] text-black focus-visible:ring-white'
+                              : 'bg-black text-white focus-visible:ring-[#0B2E22]'
+                          }`}
+                        >
+                          {plan.cta}
+                        </Link>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1450,12 +1476,13 @@ export default function LandingPage() {
                 role.
               </p>
               <div className="mt-7 flex justify-center">
-                <Link
-                  to="/register"
-                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-full bg-[#C6F432] px-7 py-3 text-sm sm:text-base font-semibold text-black transition-transform lg:hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B2E22]"
+                <a
+                  href="#features"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 text-sm sm:text-base font-semibold text-[#C6F432] underline decoration-[#C6F432]/60 underline-offset-4 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md px-2"
                 >
-                  Start Free Mock Interview
-                </Link>
+                  <span>Explore features</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </section>
@@ -1546,6 +1573,57 @@ export default function LandingPage() {
           </div>
         </footer>
       </div>
+
+      {/* Root-level Session Snapshot Popup (shown once per browser session, auto-hides after 7s) */}
+      {showSessionSnapshot && (
+        <aside
+          role="status"
+          aria-label="Session Snapshot"
+          onClick={(e) => e.stopPropagation()}
+          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-[320px] rounded-[16px] border border-[#0B2E22]/15 bg-white p-4 text-[#0B2E22] shadow-xl"
+        >
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold text-[#0B2E22]/65">
+              Session Snapshot
+            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="rounded-full bg-[#C6F432] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2E22]">
+                Live AI
+              </span>
+              <button
+                type="button"
+                aria-label="Close session snapshot"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowSessionSnapshot(false);
+                }}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#0B2E22]/60 hover:bg-[#FAFAF7] hover:text-[#0B2E22] transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <p className="text-xs leading-relaxed text-[#0B2E22]/85 mb-3">
+            {activeFeature.summary}
+          </p>
+
+          <div className="flex flex-wrap gap-1.5">
+            {activeFeature.tags.map((tag, tagIdx) => (
+              <span
+                key={tag}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                  tagIdx === 0
+                    ? 'bg-[#C6F432] text-[#0B2E22]'
+                    : 'border border-[#0B2E22]/15 text-[#0B2E22]'
+                }`}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </aside>
+      )}
     </div>
   );
 }

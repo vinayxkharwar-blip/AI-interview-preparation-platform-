@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { toHundredScale } from '../utils/score';
 import EmptyState from './common/EmptyState';
 
-export default function SessionSummary({ session, overallScore, categoryBreakdown, onStartNew }) {
+export default function SessionSummary({ session, overallScore, categoryBreakdown, onStartNew, onPracticeAgain }) {
+  const isPractice = session?.mode === 'practice';
   const rawScore = overallScore ?? session?.overallScore;
   const isAllUnanswered = Boolean(session?.allUnanswered);
   const hasScore = !isAllUnanswered && rawScore !== undefined && rawScore !== null && Number(rawScore) > 0;
@@ -35,10 +36,10 @@ export default function SessionSummary({ session, overallScore, categoryBreakdow
       <div className="text-center space-y-2">
         <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#C6F432] text-[#0B2E22] text-xs font-semibold mb-1">
           <CheckCircle2 className="w-3.5 h-3.5 text-[#0B2E22]" />
-          <span>Interview completed</span>
+          <span>{isPractice ? 'Practice session completed' : 'Interview completed'}</span>
         </div>
         <h2 className="font-serif-headline text-3xl sm:text-5xl font-normal text-[#0B2E22] leading-tight">
-          Interview performance report
+          {isPractice ? 'Practice performance summary' : 'Interview performance report'}
         </h2>
         <p className="text-xs sm:text-sm text-[#0B2E22]/70">
           Target role: <strong className="text-[#0B2E22]">{session?.targetRole || 'Unspecified'}</strong> · Type: <strong className="text-[#0B2E22] capitalize">{session?.interviewType || 'Unspecified'}</strong>
@@ -48,7 +49,7 @@ export default function SessionSummary({ session, overallScore, categoryBreakdow
       {/* Overall Score Banner */}
       <div className="flex flex-col items-center justify-center p-6 sm:p-8 bg-[#0B2E22] text-white rounded-[20px] relative overflow-hidden">
         <span className="text-xs font-medium text-[#C6F432] mb-1.5 text-center">
-          Overall readiness score
+          {isPractice ? 'Practice score' : 'Overall readiness score'}
         </span>
         <div className="flex items-baseline space-x-2">
           <span className="font-serif-headline text-5xl sm:text-6xl font-normal text-white">
@@ -166,13 +167,34 @@ export default function SessionSummary({ session, overallScore, categoryBreakdow
           <Trophy className="w-4 h-4 shrink-0" />
           <span>Placement drive</span>
         </Link>
-        <button
-          onClick={onStartNew}
-          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full font-medium text-[#0B2E22] bg-white hover:bg-[#FAFAF7] border border-[#0B2E22]/15 transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm cursor-pointer"
-        >
-          <RotateCcw className="w-4 h-4 shrink-0" />
-          <span>Start another session</span>
-        </button>
+        {isPractice ? (
+          <>
+            {typeof onPracticeAgain === 'function' && (
+              <button
+                onClick={onPracticeAgain}
+                className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full font-semibold text-[#0B2E22] bg-[#C6F432] hover:brightness-95 transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span>Practice again</span>
+              </button>
+            )}
+            <Link
+              to="/placement-drive"
+              className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full font-semibold text-white bg-[#0B2E22] hover:bg-black transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm"
+            >
+              <Trophy className="w-4 h-4 text-[#C6F432] shrink-0" />
+              <span>Back to rounds</span>
+            </Link>
+          </>
+        ) : (
+          <button
+            onClick={onStartNew}
+            className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full font-medium text-[#0B2E22] bg-white hover:bg-[#FAFAF7] border border-[#0B2E22]/15 transition-all flex items-center justify-center space-x-2 text-xs sm:text-sm cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4 shrink-0" />
+            <span>Start another session</span>
+          </button>
+        )}
       </div>
     </div>
   );

@@ -56,6 +56,11 @@ const sessionSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    mode: {
+      type: String,
+      enum: ['official', 'practice'],
+      default: 'official',
+    },
     technicalPassed: {
       type: Boolean,
       default: false,

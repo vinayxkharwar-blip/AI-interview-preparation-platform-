@@ -14,11 +14,14 @@ import {
   MessageSquare,
   Clock,
   ArrowRight,
-  Hand
+  Hand,
+  RotateCcw
 } from 'lucide-react';
 import { sendGDMessage, evaluateGDRound } from '../../api/placementApi';
+import { notifyAnalyticsUpdated } from '../../utils/analyticsEvents';
 
-export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
+export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel, onPracticeAgain }) => {
+  const isPractice = gdData?.mode === 'practice';
   const [transcript, setTranscript] = useState(gdData?.transcript || []);
   const [candidateInput, setCandidateInput] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -130,7 +133,7 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
     setRaisedHand(false);
 
     try {
-      const res = await sendGDMessage(driveId, textToSend);
+      const res = await sendGDMessage(driveId, textToSend, isPractice ? 'practice' : 'official');
       setTranscript(res.transcript || []);
 
       // Speak latest peer responses if TTS is enabled
@@ -162,8 +165,9 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
 
     try {
-      const res = await evaluateGDRound(driveId);
+      const res = await evaluateGDRound(driveId, isPractice ? 'practice' : 'official');
       setEvaluation(res.evaluation);
+      notifyAnalyticsUpdated({ source: isPractice ? 'practice_gd' : 'placement_gd', driveId, evaluation: res.evaluation });
       if (onComplete) onComplete(res.drive);
     } catch (err) {
       console.error('Error evaluating GD:', err);
@@ -253,6 +257,24 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
             >
               {isEvaluating ? 'Evaluating Rubrics...' : 'Conclude & Evaluate GD'}
             </button>
+          ) : isPractice ? (
+            <div className="flex items-center space-x-2">
+              {typeof onPracticeAgain === 'function' && (
+                <button
+                  onClick={onPracticeAgain}
+                  className="bg-[#C6F432] hover:brightness-95 text-[#0B2E22] px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm flex items-center space-x-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Practice again</span>
+                </button>
+              )}
+              <button
+                onClick={onCancel}
+                className="bg-[#0B2E22] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm hover:bg-black cursor-pointer"
+              >
+                Back to rounds
+              </button>
+            </div>
           ) : (
             <button
               onClick={onCancel}
@@ -269,7 +291,9 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
         <div className="space-y-6">
           <div
             className={`p-6 rounded-2xl border border-[#0B2E22]/15 ${
-              evaluation.passed
+              isPractice
+                ? 'bg-[#FAFAF7] text-[#0B2E22] editorial-shadow'
+                : evaluation.passed
                 ? 'bg-emerald-50 text-emerald-950 editorial-shadow'
                 : 'bg-rose-50 text-rose-950 editorial-shadow'
             }`}
@@ -278,22 +302,30 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
               <div className="flex items-center space-x-4">
                 <div
                   className={`w-14 h-14 rounded-2xl flex items-center justify-center border border-[#0B2E22]/15 ${
-                    evaluation.passed ? 'bg-emerald-400 text-emerald-950' : 'bg-rose-400 text-rose-950'
+                    isPractice
+                      ? 'bg-[#C6F432] text-[#0B2E22]'
+                      : evaluation.passed
+                      ? 'bg-emerald-400 text-emerald-950'
+                      : 'bg-rose-400 text-rose-950'
                   }`}
                 >
-                  {evaluation.passed ? <CheckCircle2 className="w-8 h-8" /> : <AlertTriangle className="w-8 h-8" />}
+                  {isPractice || evaluation.passed ? <CheckCircle2 className="w-8 h-8" /> : <AlertTriangle className="w-8 h-8" />}
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
                     <span className="text-xs font-black uppercase tracking-wider">
-                      {evaluation.passed ? 'Round 3 Passed!' : 'Cutoff Not Cleared'}
+                      {isPractice ? 'Practice Mode' : evaluation.passed ? 'Round 3 Passed!' : 'Cutoff Not Cleared'}
                     </span>
                     <span className="text-xs font-bold opacity-75">
-                      (Score: {evaluation.score}/100 • Cutoff: 60/100)
+                      {isPractice
+                        ? `(Practice score: ${evaluation.score}/100)`
+                        : `(Score: ${evaluation.score}/100 • Cutoff: 60/100)`}
                     </span>
                   </div>
                   <h3 className="font-serif-headline text-2xl font-black mt-0.5">
-                    {evaluation.passed
+                    {isPractice
+                      ? `Practice score: ${evaluation.score}/100`
+                      : evaluation.passed
                       ? 'Round 4 (Resume-Based Interview) Unlocked'
                       : 'More Active Communication Required'}
                   </h3>
@@ -303,7 +335,9 @@ export const GDSimulationView = ({ driveId, gdData, onComplete, onCancel }) => {
 
               <div className="text-right shrink-0">
                 <div className="text-3xl font-black font-serif-headline">{evaluation.score} / 100</div>
-                <span className="text-[11px] font-bold uppercase tracking-wider opacity-75">Communication Score</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider opacity-75">
+                  {isPractice ? 'Practice score' : 'Communication Score'}
+                </span>
               </div>
             </div>
 

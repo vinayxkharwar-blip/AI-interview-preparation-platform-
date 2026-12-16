@@ -923,7 +923,7 @@ export const getUserAptitudeAnalytics = async (userId) => {
 
   attempts.forEach((att) => {
     const comp = att.company || 'General Aptitude';
-    const score = att.scorePercentage || 0;
+    const score = att.scorePercentage ?? att.percentage ?? 0;
     const isPassed = Boolean(att.passed);
 
     totalScoreSum += score;
@@ -944,18 +944,22 @@ export const getUserAptitudeAnalytics = async (userId) => {
     companyStats[comp].highestScore = Math.max(companyStats[comp].highestScore, score);
     if (isPassed) companyStats[comp].passed += 1;
 
-    // Category breakdown from attempt evaluation
-    if (Array.isArray(att.evaluation?.topicBreakdown)) {
-      att.evaluation.topicBreakdown.forEach((tb) => {
-        const top = tb.topic || 'General';
-        if (!categoryStats[top]) {
-          categoryStats[top] = { total: 0, correct: 0, incorrect: 0 };
-        }
-        categoryStats[top].total += tb.total || 0;
-        categoryStats[top].correct += tb.correct || 0;
-        categoryStats[top].incorrect += tb.incorrect || 0;
-      });
-    }
+    // Category breakdown from attempt record (stored at top-level att.topicBreakdown)
+    const breakdownList = Array.isArray(att.topicBreakdown)
+      ? att.topicBreakdown
+      : Array.isArray(att.evaluation?.topicBreakdown)
+      ? att.evaluation.topicBreakdown
+      : [];
+
+    breakdownList.forEach((tb) => {
+      const top = tb.topic || 'General';
+      if (!categoryStats[top]) {
+        categoryStats[top] = { total: 0, correct: 0, incorrect: 0 };
+      }
+      categoryStats[top].total += tb.total || 0;
+      categoryStats[top].correct += tb.correct || 0;
+      categoryStats[top].incorrect += tb.incorrect || 0;
+    });
   });
 
   const totalTests = attempts.length;

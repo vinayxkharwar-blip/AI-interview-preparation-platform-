@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
+import { startResumeRound } from '../api/placementApi';
 import QuestionCard from '../components/QuestionCard';
 import AnswerRecorder from '../components/AnswerRecorder';
 import FeedbackCard from '../components/FeedbackCard';
@@ -26,6 +27,8 @@ import {
 export default function InterviewSession() {
   const { id: sessionId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const driveIdFromState = location.state?.driveId || null;
 
   const [session, setSession] = useState(null);
   const [questions, setQuestions] = useState([]);
@@ -191,6 +194,23 @@ export default function InterviewSession() {
           overallScore={summaryData?.overallScore}
           categoryBreakdown={summaryData?.categoryBreakdown}
           onStartNew={() => navigate('/new-session')}
+          onPracticeAgain={
+            session?.mode === 'practice' && driveIdFromState
+              ? async () => {
+                  try {
+                    const res = await startResumeRound(driveIdFromState, null, 'practice');
+                    if (res?.sessionId) {
+                      setSessionCompleted(false);
+                      navigate(`/interview/${res.sessionId}`, {
+                        state: { mode: 'practice', driveId: driveIdFromState },
+                      });
+                    }
+                  } catch (err) {
+                    console.error('[Resume Practice Again Error]', err);
+                  }
+                }
+              : undefined
+          }
         />
         {improvementPlan && <ImprovementPlanCard plan={improvementPlan} />}
         <PostInterviewLearning

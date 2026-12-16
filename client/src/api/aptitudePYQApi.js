@@ -17,7 +17,9 @@ export const getAptitudeCategories = async () => {
 };
 
 export const getAptitudeAnalytics = async () => {
-  const response = await axiosClient.get('/aptitude/analytics');
+  const response = await axiosClient.get('/aptitude/analytics', {
+    params: { _t: Date.now() },
+  });
   return response.data;
 };
 

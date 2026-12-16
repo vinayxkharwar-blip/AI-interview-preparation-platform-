@@ -140,6 +140,14 @@ export default function Login() {
                 className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-[#FAFAF7] border border-[#0B2E22]/15 rounded-xl text-[#0B2E22] placeholder-[#0B2E22]/40 focus:outline-none focus:bg-white focus:border-[#0B2E22] text-sm"
               />
             </div>
+            <div className="mt-2 flex justify-end">
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium text-[#0B2E22]/80 hover:text-[#0B2E22] underline decoration-[#C6F432] decoration-2 underline-offset-4 transition-colors"
+              >
+                Forgot password?
+              </Link>
+            </div>
           </div>
 
           <button

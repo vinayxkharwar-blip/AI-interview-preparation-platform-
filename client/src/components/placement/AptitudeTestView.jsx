@@ -15,8 +15,10 @@ import {
 } from 'lucide-react';
 import { submitAptitudeTest } from '../../api/placementApi';
 import { isTokenExpired, clearAuthSession } from '../../utils/token';
+import { notifyAnalyticsUpdated } from '../../utils/analyticsEvents';
 
-export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) => {
+export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel, onPracticeAgain }) => {
+  const isPractice = testData?.mode === 'practice';
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({});
   const [timeLeft, setTimeLeft] = useState((testData?.durationMinutes || 15) * 60);
@@ -104,8 +106,9 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
     const timeSpentSeconds = Math.round((Date.now() - startTimeRef.current) / 1000);
 
     try {
-      const res = await submitAptitudeTest(driveId, answers, timeSpentSeconds);
+      const res = await submitAptitudeTest(driveId, answers, timeSpentSeconds, isPractice ? 'practice' : 'official');
       setResult(res.result);
+      notifyAnalyticsUpdated({ source: isPractice ? 'practice_aptitude' : 'placement_aptitude', driveId, result: res.result });
       if (onComplete) onComplete(res.drive);
     } catch (err) {
       console.error('Error submitting aptitude test:', err);
@@ -144,6 +147,11 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
 
         {!result ? (
           <div className="flex items-center space-x-3">
+            {isPractice && (
+              <span className="bg-[#C6F432]/35 text-[#0B2E22] px-2.5 py-1 rounded-full text-[11px] font-bold">
+                Practice Mode
+              </span>
+            )}
             <div
               className={`flex items-center space-x-2 px-3 py-1.5 rounded-xl border-2 font-mono font-bold text-sm ${
                 timeLeft < 180
@@ -161,6 +169,24 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
               className="bg-[#0B2E22] hover:bg-[#A3370B] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm hover:scale-102 transition-transform disabled:opacity-50"
             >
               {isSubmitting ? 'Evaluating...' : 'Submit Test'}
+            </button>
+          </div>
+        ) : isPractice ? (
+          <div className="flex items-center space-x-2">
+            {typeof onPracticeAgain === 'function' && (
+              <button
+                onClick={onPracticeAgain}
+                className="bg-[#C6F432] hover:brightness-95 text-[#0B2E22] px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm flex items-center space-x-1.5 transition-all cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Practice again</span>
+              </button>
+            )}
+            <button
+              onClick={onCancel}
+              className="bg-[#0B2E22] text-white px-4 py-2 rounded-xl text-xs font-bold border border-[#0B2E22]/15 editorial-shadow-sm hover:bg-black transition-all cursor-pointer"
+            >
+              Back to rounds
             </button>
           </div>
         ) : (
@@ -190,7 +216,9 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
           {/* Result Banner */}
           <div
             className={`p-6 rounded-2xl border border-[#0B2E22]/15 ${
-              result.passed
+              isPractice
+                ? 'bg-[#FAFAF7] text-[#0B2E22] editorial-shadow'
+                : result.passed
                 ? 'bg-emerald-50 text-emerald-950 editorial-shadow'
                 : 'bg-rose-50 text-rose-950 editorial-shadow'
             }`}
@@ -199,24 +227,42 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
               <div className="flex items-center space-x-4">
                 <div
                   className={`w-14 h-14 rounded-2xl flex items-center justify-center border border-[#0B2E22]/15 ${
-                    result.passed ? 'bg-emerald-400 text-emerald-950' : 'bg-rose-400 text-rose-950'
+                    isPractice
+                      ? 'bg-[#C6F432] text-[#0B2E22]'
+                      : result.passed
+                      ? 'bg-emerald-400 text-emerald-950'
+                      : 'bg-rose-400 text-rose-950'
                   }`}
                 >
-                  {result.passed ? <CheckCircle2 className="w-8 h-8" /> : <AlertTriangle className="w-8 h-8" />}
+                  {isPractice || result.passed ? <CheckCircle2 className="w-8 h-8" /> : <AlertTriangle className="w-8 h-8" />}
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
                     <span className="text-xs font-black uppercase tracking-wider">
-                      {result.passed ? 'Round 1 Passed!' : 'Cutoff Not Cleared'}
+                      {isPractice
+                        ? 'Practice Mode'
+                        : result.passed
+                        ? 'Round 1 Passed!'
+                        : 'Cutoff Not Cleared'}
                     </span>
                     <span className="text-xs font-bold opacity-75">
-                      (Score: {result.score}% • Cutoff: {result.passThreshold}%)
+                      {isPractice
+                        ? `(Practice score: ${result.score}%)`
+                        : `(Score: ${result.score}% • Cutoff: ${result.passThreshold}%)`}
                     </span>
                   </div>
                   <h3 className="font-serif-headline text-2xl font-black mt-0.5">
-                    {result.passed ? 'Round 2 Technical Interview Unlocked' : 'Need Practice on Speed & Accuracy'}
+                    {isPractice
+                      ? `Practice score: ${result.score}%`
+                      : result.passed
+                      ? 'Round 2 Technical Interview Unlocked'
+                      : 'Need Practice on Speed & Accuracy'}
                   </h3>
-                  <p className="text-xs sm:text-sm mt-1 opacity-90">{result.feedback}</p>
+                  <p className="text-xs sm:text-sm mt-1 opacity-90">
+                    {isPractice
+                      ? 'Practice attempts do not affect official round attempts, cutoff pass status, or unlock progress.'
+                      : result.feedback}
+                  </p>
                 </div>
               </div>
 
@@ -224,7 +270,9 @@ export const AptitudeTestView = ({ driveId, testData, onComplete, onCancel }) =>
                 <div className="text-3xl font-black font-serif-headline">
                   {result.totalCorrect} / {result.totalQuestions}
                 </div>
-                <span className="text-[11px] font-bold uppercase tracking-wider opacity-75">Correct Answers</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider opacity-75">
+                  {isPractice ? 'Practice score' : 'Correct Answers'}
+                </span>
               </div>
             </div>
 

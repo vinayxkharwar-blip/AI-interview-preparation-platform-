@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { submitPYQTest } from '../../api/aptitudePYQApi';
 import { isTokenExpired, clearAuthSession } from '../../utils/token';
+import { notifyAnalyticsUpdated } from '../../utils/analyticsEvents';
 
 export const PYQTestEngine = ({
   testData,
@@ -101,6 +102,7 @@ export const PYQTestEngine = ({
 
     try {
       const res = await submitPYQTest(testData.testId, answers, timeSpentSeconds);
+      notifyAnalyticsUpdated({ source: 'pyq_aptitude', testId: testData.testId, result: res.result });
       if (onComplete) onComplete(res.result);
     } catch (err) {
       console.error('Error submitting PYQ test:', err);

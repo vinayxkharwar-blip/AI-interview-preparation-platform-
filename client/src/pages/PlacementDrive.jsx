@@ -203,12 +203,12 @@ export default function PlacementDrive() {
     }
   };
 
-  // 1. APTITUDE TEST LAUNCH (Diagnostic)
-  const handleStartAptitude = async () => {
+  // 1. APTITUDE TEST LAUNCH (Official & Practice)
+  const handleStartAptitude = async (mode = 'official') => {
     if (!drive) return;
     try {
       setActionLoading(true);
-      const testData = await startAptitudeTest(drive._id);
+      const testData = await startAptitudeTest(drive._id, mode);
       setActiveTest(testData);
     } catch (err) {
       console.error('Failed to start aptitude test:', err);
@@ -252,18 +252,39 @@ export default function PlacementDrive() {
     }
   };
 
-  // 2. TECHNICAL INTERVIEW LAUNCH & SYNC
+  // 2. TECHNICAL INTERVIEW LAUNCH (Official & Practice) & SYNC
   const handleStartTechnical = async () => {
     if (!drive || !companyId) return;
     try {
       setActionLoading(true);
-      const res = await startTechnicalRound(drive._id, 'mid', companyId);
+      const res = await startTechnicalRound(drive._id, 'mid', companyId, 'official');
       setDrive(res.drive);
       if (res.sessionId) {
-        navigate(`/placement/technical/${res.sessionId}`, { state: { companyId } });
+        navigate(`/placement/technical/${res.sessionId}`, {
+          state: { companyId, mode: 'official', driveId: drive._id },
+        });
       }
     } catch (err) {
       console.error('Failed to start technical round:', err);
+      alert(err.response?.data?.message || copy.dialogs.startTechnicalFailed);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handlePracticeTechnical = async () => {
+    if (!drive) return;
+    const targetCompany = companyId || 'generic';
+    try {
+      setActionLoading(true);
+      const res = await startTechnicalRound(drive._id, 'mid', targetCompany, 'practice');
+      if (res.sessionId) {
+        navigate(`/placement/technical/${res.sessionId}`, {
+          state: { companyId: targetCompany, mode: 'practice', driveId: drive._id },
+        });
+      }
+    } catch (err) {
+      console.error('Failed to start practice technical round:', err);
       alert(err.response?.data?.message || copy.dialogs.startTechnicalFailed);
     } finally {
       setActionLoading(false);
@@ -285,13 +306,15 @@ export default function PlacementDrive() {
     }
   };
 
-  // 3. GROUP DISCUSSION LAUNCH
-  const handleStartGD = async () => {
+  // 3. GROUP DISCUSSION LAUNCH (Official & Practice)
+  const handleStartGD = async (mode = 'official') => {
     if (!drive) return;
     try {
       setActionLoading(true);
-      const res = await startGDRound(drive._id);
-      setDrive(res.drive);
+      const res = await startGDRound(drive._id, 0, mode);
+      if (mode === 'official' && res.drive) {
+        setDrive(res.drive);
+      }
       setActiveGD(res);
     } catch (err) {
       console.error('Failed to start GD round:', err);
@@ -301,15 +324,19 @@ export default function PlacementDrive() {
     }
   };
 
-  // 4. RESUME-BASED INTERVIEW LAUNCH & SYNC
-  const handleStartResume = async () => {
+  // 4. RESUME-BASED INTERVIEW LAUNCH (Official & Practice) & SYNC
+  const handleStartResume = async (mode = 'official') => {
     if (!drive) return;
     try {
       setActionLoading(true);
-      const res = await startResumeRound(drive._id);
-      setDrive(res.drive);
+      const res = await startResumeRound(drive._id, null, mode);
+      if (mode === 'official' && res.drive) {
+        setDrive(res.drive);
+      }
       if (res.sessionId) {
-        navigate(`/interview/${res.sessionId}`);
+        navigate(`/interview/${res.sessionId}`, {
+          state: { mode, driveId: drive._id },
+        });
       }
     } catch (err) {
       console.error('Failed to start resume round:', err);
@@ -372,6 +399,7 @@ export default function PlacementDrive() {
           onComplete={(updatedDrive) => {
             if (updatedDrive) setDrive(updatedDrive);
           }}
+          onPracticeAgain={() => handleStartAptitude('practice')}
           onCancel={async () => {
             setActiveTest(null);
             await fetchCurrentDrive();
@@ -389,8 +417,9 @@ export default function PlacementDrive() {
           driveId={drive._id}
           gdData={activeGD}
           onComplete={(updatedDrive) => {
-            setDrive(updatedDrive);
+            if (updatedDrive) setDrive(updatedDrive);
           }}
+          onPracticeAgain={() => handleStartGD('practice')}
           onCancel={() => {
             setActiveGD(null);
             fetchCurrentDrive();
@@ -638,6 +667,14 @@ export default function PlacementDrive() {
             });
             const isRound1 = round.id === 'round1_aptitude';
             const isLocked = !isRound1 && r.status === 'locked';
+            const maxAttempts = r.maxAttempts || 3;
+            const attemptsUsed = r.attempts || 0;
+            const isAttemptsExhausted = !r.passed && attemptsUsed >= maxAttempts;
+            const practiceList = drive?.practiceResults?.[round.id] || [];
+            const latestPractice =
+              Array.isArray(practiceList) && practiceList.length > 0
+                ? practiceList[practiceList.length - 1]
+                : null;
 
             const statusBadgeLabel = isLocked
               ? copy.statusBadges.locked
@@ -715,53 +752,76 @@ export default function PlacementDrive() {
                         </div>
                       )}
 
-                      {(isRound1 || r.score > 0) && (
-                        <div className="flex items-center justify-between text-xs text-[#0B2E22]/70 px-1">
-                          {isRound1 ? (
-                            <span>
-                              {copy.metrics.attemptsLabel} <strong className="text-[#0B2E22]">{r.attempts}/{r.maxAttempts}</strong>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#0B2E22]/70 px-1 pt-0.5">
+                        <span>
+                          {copy.metrics.attemptsLabel}{' '}
+                          <strong className="text-[#0B2E22]">
+                            {attemptsUsed}/{maxAttempts}
+                          </strong>
+                        </span>
+                        <div className="flex items-center gap-3">
+                          {latestPractice && (
+                            <span className="text-[#0B2E22]/80">
+                              {copy.metrics.practiceScoreLabel}{' '}
+                              <strong className="text-[#0B2E22]">{latestPractice.score}%</strong>
                             </span>
-                          ) : (
-                            <span />
                           )}
                           {r.score > 0 && (
                             <span>
-                              {copy.metrics.scoreLabel} <strong className="text-[#0B2E22]">{r.score}%</strong>
+                              {copy.metrics.scoreLabel}{' '}
+                              <strong className="text-[#0B2E22]">{r.score}%</strong>
                             </span>
                           )}
                         </div>
-                      )}
+                      </div>
+                    </div>
+                  )}
+                  {isLocked && latestPractice && (
+                    <div className="text-xs text-[#0B2E22]/80 px-1">
+                      {copy.metrics.practiceScoreLabel}{' '}
+                      <strong className="text-[#0B2E22]">{latestPractice.score}%</strong>
                     </div>
                   )}
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-[#0B2E22]/10">
-                  {isLocked ? (
-                    <button
-                      disabled
-                      className="w-full min-h-[44px] bg-[#E8EDE9] text-[#0B2E22]/45 py-2 rounded-full text-xs font-semibold flex items-center justify-center space-x-1.5 cursor-not-allowed"
-                    >
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>{copy.statusBadges.locked}</span>
-                    </button>
-                  ) : round.id === 'round1_aptitude' ? (
+                <div className="pt-4 mt-4 border-t border-[#0B2E22]/10 space-y-2.5">
+                  {round.id === 'round1_aptitude' ? (
                     <div className="space-y-2.5">
-                      <button
-                        onClick={handleLaunchPYQSelector}
-                        className="w-full min-h-[44px] bg-[#C6F432] hover:brightness-95 text-[#0B2E22] py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition-all cursor-pointer"
-                      >
-                        <Building2 className="w-4 h-4 text-[#0B2E22]" />
-                        <span>{roundCopy.pyqArenaButton}</span>
-                        <ArrowRight className="w-4 h-4 text-[#0B2E22]" />
-                      </button>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button
+                          onClick={handleLaunchPYQSelector}
+                          className="w-full min-h-[44px] bg-[#C6F432] hover:brightness-95 text-[#0B2E22] py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-1.5 transition-all cursor-pointer"
+                        >
+                          <Building2 className="w-4 h-4 text-[#0B2E22] shrink-0" />
+                          <span>{roundCopy.pyqArenaButton}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-testid="practice-round-round1_aptitude"
+                          onClick={() => handleStartAptitude('practice')}
+                          disabled={actionLoading}
+                          className="w-full min-h-[44px] bg-[#FAFAF7] hover:bg-[#F1F4EF] text-[#0B2E22] border border-[#0B2E22]/20 py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <span>{copy.actions.practiceButton}</span>
+                          <ArrowRight className="w-4 h-4 text-[#0B2E22]" />
+                        </button>
+                      </div>
 
                       <div className="flex items-center justify-between text-xs font-medium pt-0.5 px-1">
                         <button
-                          onClick={handleStartAptitude}
-                          disabled={actionLoading || r.attempts >= r.maxAttempts}
-                          className="text-[#0B2E22]/70 hover:text-[#0B2E22] hover:underline disabled:opacity-40 cursor-pointer"
+                          data-testid="official-round-round1_aptitude"
+                          onClick={() => handleStartAptitude('official')}
+                          disabled={actionLoading || isAttemptsExhausted}
+                          className="text-[#0B2E22]/80 hover:text-[#0B2E22] hover:underline disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-semibold"
                         >
-                          {r.passed ? roundCopy.reviewDiagnosticButton : roundCopy.startDiagnosticButton}
+                          {isAttemptsExhausted
+                            ? copy.metrics.attemptsExhaustedLabel
+                            : r.passed
+                            ? roundCopy.reviewDiagnosticButton
+                            : attemptsUsed > 0
+                            ? copy.actions.retryOfficialButton
+                            : roundCopy.startDiagnosticButton}
                         </button>
 
                         <button
@@ -807,22 +867,47 @@ export default function PlacementDrive() {
                         </select>
                       </div>
 
-                      <button
-                        onClick={handleStartTechnical}
-                        disabled={!companyId || actionLoading}
-                        className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black disabled:bg-[#E8EDE9] disabled:text-[#0B2E22]/45 disabled:cursor-not-allowed text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition-colors cursor-pointer"
-                      >
-                        <span>{r.sessionId ? roundCopy.resumeButton : roundCopy.startButton}</span>
-                        <ArrowRight className={`w-4 h-4 ${!companyId ? 'text-[#0B2E22]/35' : 'text-[#C6F432]'}`} />
-                      </button>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          data-testid="official-round-round2_technical"
+                          onClick={handleStartTechnical}
+                          disabled={isLocked || isAttemptsExhausted || !companyId || actionLoading}
+                          className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black disabled:bg-[#E8EDE9] disabled:text-[#0B2E22]/45 disabled:cursor-not-allowed text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
+                        >
+                          {isLocked && <Lock className="w-3.5 h-3.5 shrink-0" />}
+                          <span>
+                            {isLocked
+                              ? copy.actions.lockedOfficialButton
+                              : isAttemptsExhausted
+                              ? copy.metrics.attemptsExhaustedLabel
+                              : r.sessionId && !r.passed
+                              ? roundCopy.resumeButton
+                              : attemptsUsed > 0 && !r.passed
+                              ? roundCopy.retryButton
+                              : roundCopy.startButton}
+                          </span>
+                        </button>
 
-                      {!companyId && (
+                        <button
+                          type="button"
+                          data-testid="practice-round-round2_technical"
+                          onClick={handlePracticeTechnical}
+                          disabled={actionLoading}
+                          className="w-full min-h-[44px] bg-[#C6F432] hover:brightness-95 text-[#0B2E22] py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <span>{copy.actions.practiceButton}</span>
+                          <ArrowRight className="w-4 h-4 text-[#0B2E22]" />
+                        </button>
+                      </div>
+
+                      {!isLocked && !isAttemptsExhausted && !companyId && (
                         <p className="text-xs text-[#0B2E22]/60 text-center">
                           {roundCopy.selectCompanyPrompt}
                         </p>
                       )}
 
-                      {r.sessionId && !r.passed && (
+                      {!isLocked && r.sessionId && !r.passed && !isAttemptsExhausted && (
                         <button
                           onClick={handleSyncTechnical}
                           disabled={actionLoading}
@@ -833,26 +918,76 @@ export default function PlacementDrive() {
                       )}
                     </div>
                   ) : round.id === 'round3_gd' ? (
-                    <button
-                      onClick={handleStartGD}
-                      disabled={actionLoading}
-                      className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition-colors cursor-pointer"
-                    >
-                      <span>{r.passed ? roundCopy.reviewButton : roundCopy.enterButton}</span>
-                      <ArrowRight className="w-4 h-4 text-[#C6F432]" />
-                    </button>
-                  ) : (
-                    <div className="space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <button
-                        onClick={handleStartResume}
-                        disabled={actionLoading}
-                        className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-2 transition-colors cursor-pointer"
+                        type="button"
+                        data-testid="official-round-round3_gd"
+                        onClick={() => handleStartGD('official')}
+                        disabled={isLocked || isAttemptsExhausted || actionLoading}
+                        className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black disabled:bg-[#E8EDE9] disabled:text-[#0B2E22]/45 disabled:cursor-not-allowed text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
                       >
-                        <span>{r.sessionId ? roundCopy.resumeButton : roundCopy.startButton}</span>
-                        <ArrowRight className="w-4 h-4 text-[#C6F432]" />
+                        {isLocked && <Lock className="w-3.5 h-3.5 shrink-0" />}
+                        <span>
+                          {isLocked
+                            ? copy.actions.lockedOfficialButton
+                            : isAttemptsExhausted
+                            ? copy.metrics.attemptsExhaustedLabel
+                            : r.passed
+                            ? roundCopy.reviewButton
+                            : attemptsUsed > 0
+                            ? copy.actions.retryOfficialButton
+                            : roundCopy.enterButton}
+                        </span>
                       </button>
 
-                      {r.sessionId && !r.passed && (
+                      <button
+                        type="button"
+                        data-testid="practice-round-round3_gd"
+                        onClick={() => handleStartGD('practice')}
+                        disabled={actionLoading}
+                        className="w-full min-h-[44px] bg-[#C6F432] hover:brightness-95 text-[#0B2E22] py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <span>{copy.actions.practiceButton}</span>
+                        <ArrowRight className="w-4 h-4 text-[#0B2E22]" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          data-testid="official-round-round4_resume"
+                          onClick={() => handleStartResume('official')}
+                          disabled={isLocked || isAttemptsExhausted || actionLoading}
+                          className="w-full min-h-[44px] bg-[#0B2E22] hover:bg-black disabled:bg-[#E8EDE9] disabled:text-[#0B2E22]/45 disabled:cursor-not-allowed text-white py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
+                        >
+                          {isLocked && <Lock className="w-3.5 h-3.5 shrink-0" />}
+                          <span>
+                            {isLocked
+                              ? copy.actions.lockedOfficialButton
+                              : isAttemptsExhausted
+                              ? copy.metrics.attemptsExhaustedLabel
+                              : r.sessionId && !r.passed
+                              ? roundCopy.resumeButton
+                              : attemptsUsed > 0 && !r.passed
+                              ? copy.actions.retryOfficialButton
+                              : roundCopy.startButton}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-testid="practice-round-round4_resume"
+                          onClick={() => handleStartResume('practice')}
+                          disabled={actionLoading}
+                          className="w-full min-h-[44px] bg-[#C6F432] hover:brightness-95 text-[#0B2E22] py-2 px-4 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center space-x-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <span>{copy.actions.practiceButton}</span>
+                          <ArrowRight className="w-4 h-4 text-[#0B2E22]" />
+                        </button>
+                      </div>
+
+                      {!isLocked && r.sessionId && !r.passed && !isAttemptsExhausted && (
                         <button
                           onClick={handleSyncResume}
                           disabled={actionLoading}

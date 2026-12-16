@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   TrendingUp,
   Award,
@@ -11,34 +11,101 @@ import {
   BookOpen,
   ArrowRight,
   RotateCcw,
-  Sparkles
+  Sparkles,
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
-import { getAptitudeAnalytics, getUserPYQAttempts } from '../../api/aptitudePYQApi';
+import { getAptitudeAnalytics } from '../../api/aptitudePYQApi';
+import {
+  ANALYTICS_UPDATED_EVENT,
+  ANALYTICS_UPDATED_STORAGE_KEY,
+} from '../../utils/analyticsEvents';
 
 export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    loadAnalytics();
-  }, []);
-
-  const loadAnalytics = async () => {
+  const loadAnalytics = useCallback(async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (silent) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError('');
       const res = await getAptitudeAnalytics();
       setAnalytics(res.analytics);
     } catch (err) {
       console.warn('Failed to load aptitude analytics:', err);
+      setError(
+        err?.response?.data?.message ||
+          err?.userMessage ||
+          'Failed to load placement aptitude analytics. Please try again.'
+      );
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
+
+  useEffect(() => {
+    const handleRefresh = () => {
+      loadAnalytics({ silent: Boolean(analytics) });
+    };
+
+    const handleStorage = (e) => {
+      if (e.key === ANALYTICS_UPDATED_STORAGE_KEY) {
+        loadAnalytics({ silent: Boolean(analytics) });
+      }
+    };
+
+    window.addEventListener(ANALYTICS_UPDATED_EVENT, handleRefresh);
+    window.addEventListener('focus', handleRefresh);
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      window.removeEventListener(ANALYTICS_UPDATED_EVENT, handleRefresh);
+      window.removeEventListener('focus', handleRefresh);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [loadAnalytics, analytics]);
 
   if (loading) {
     return (
-      <div className="text-center py-12">
+      <div className="text-center py-12 space-y-2">
+        <RefreshCw className="w-6 h-6 animate-spin text-[#0B2E22] mx-auto" />
         <p className="text-xs font-bold text-[#0B2E22]/60">Calculating performance analytics...</p>
+      </div>
+    );
+  }
+
+  if (error && !analytics) {
+    return (
+      <div
+        role="alert"
+        className="bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+      >
+        <div className="flex items-center space-x-3">
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+          <div>
+            <p className="text-sm font-bold">Unable to load placement analytics</p>
+            <p className="text-xs text-rose-800/85">{error}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => loadAnalytics()}
+          className="inline-flex items-center space-x-1.5 bg-[#0B2E22] text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer shrink-0"
+        >
+          <RotateCcw className="w-3.5 h-3.5 text-[#C6F432]" />
+          <span>Retry</span>
+        </button>
       </div>
     );
   }
@@ -55,6 +122,33 @@ export const AptitudeAnalyticsTab = ({ onViewAttemptResult }) => {
 
   return (
     <div className="space-y-8 animate-fadeIn">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-[#0B2E22]/65 font-medium">
+          Aggregated from your completed company PYQ & placement aptitude tests
+        </p>
+        <button
+          type="button"
+          onClick={() => loadAnalytics({ silent: true })}
+          disabled={refreshing}
+          className="inline-flex items-center space-x-1.5 bg-white hover:bg-[#FAFAF7] text-[#0B2E22] border border-[#0B2E22]/15 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 text-[#0B2E22] ${refreshing ? 'animate-spin' : ''}`} />
+          <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+        </button>
+      </div>
+
+      {error && (
+        <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-900 rounded-xl p-3 text-xs font-semibold flex items-center justify-between gap-2">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => loadAnalytics({ silent: true })}
+            className="underline font-bold cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-white border border-[#0B2E22]/15 editorial-shadow-sm">

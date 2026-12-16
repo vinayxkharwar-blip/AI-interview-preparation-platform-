@@ -160,8 +160,23 @@ export const AuthProvider = ({ children }) => {
     });
   }, []);
 
+  // PLACEHOLDER: No /api/auth/forgot-password endpoint exists in server/routes/authRoutes.js yet.
+  // Replace the simulated delay below with `axiosClient.post('/auth/forgot-password', { email: cleanEmail })`
+  // once the backend password-reset route and email provider are implemented.
+  const requestPasswordReset = useCallback(async (email) => {
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!cleanEmail) {
+      throw new Error('Please enter a valid email address.');
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return {
+      isPlaceholder: true,
+      message: `Password reset request prepared for ${cleanEmail}. Connect POST /api/auth/forgot-password on the backend to send real reset emails.`,
+    };
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, updateUser, requestPasswordReset }}>
       {children}
     </AuthContext.Provider>
   );

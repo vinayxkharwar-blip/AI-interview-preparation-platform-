@@ -390,54 +390,83 @@ export const completeSession = async (req, res) => {
       }
     }
 
-    // Auto-sync completed session with any active PlacementDrive
+    // Auto-sync completed session with any active PlacementDrive (official mode only)
     try {
       const scaledScore = overallScore <= 10 && overallScore > 0 ? Math.round(overallScore * 10) : overallScore;
-      let drive = null;
-      if (mongoose.connection.readyState === 1) {
-        drive = await PlacementDrive.findOne({
-          user: req.user._id,
-          $or: [
-            { 'rounds.round2_technical.sessionId': id },
-            { 'rounds.round4_resume.sessionId': id }
-          ]
-        });
-      }
-      if (!drive) {
-        drive = memoryPlacementDrives.find(
-          (d) => String(d.user) === String(req.user._id) &&
-            (String(d.rounds?.round2_technical?.sessionId) === String(id) ||
-              String(d.rounds?.round4_resume?.sessionId) === String(id))
-        );
-      }
-      if (drive) {
-        if (String(drive.rounds?.round2_technical?.sessionId) === String(id)) {
-          const passThresh = drive.rounds.round2_technical.passThreshold || 60;
-          drive.rounds.round2_technical.score = scaledScore;
-          drive.rounds.round2_technical.categoryBreakdown = categoryBreakdown;
-          drive.rounds.round2_technical.completedAt = new Date();
-          if (scaledScore >= passThresh) {
-            drive.rounds.round2_technical.passed = true;
-            drive.rounds.round2_technical.status = 'completed';
-            if (drive.rounds.round3_gd.status === 'locked') {
-              drive.rounds.round3_gd.status = 'unlocked';
-            }
-            drive.currentRound = Math.max(drive.currentRound || 1, 3);
+      const isPracticeSession = session?.mode === 'practice';
+
+      if (isPracticeSession) {
+        let userDrive = null;
+        if (mongoose.connection.readyState === 1) {
+          userDrive = await PlacementDrive.findOne({ user: req.user._id }).sort({ updatedAt: -1, createdAt: -1 });
+        }
+        if (!userDrive) {
+          userDrive = memoryPlacementDrives.find((d) => String(d.user) === String(req.user._id));
+        }
+        if (userDrive) {
+          userDrive.practiceResults = userDrive.practiceResults || {};
+          if (!Array.isArray(userDrive.practiceResults.round4_resume)) {
+            userDrive.practiceResults.round4_resume = [];
           }
-        } else if (String(drive.rounds?.round4_resume?.sessionId) === String(id)) {
-          const passThresh = drive.rounds.round4_resume.passThreshold || 60;
-          drive.rounds.round4_resume.score = scaledScore;
-          drive.rounds.round4_resume.categoryBreakdown = categoryBreakdown;
-          drive.rounds.round4_resume.completedAt = new Date();
-          if (scaledScore >= passThresh) {
-            drive.rounds.round4_resume.passed = true;
-            drive.rounds.round4_resume.status = 'completed';
-            drive.currentRound = 5;
-            drive.status = 'completed';
+          userDrive.practiceResults.round4_resume.push({
+            mode: 'practice',
+            sessionId: id,
+            score: scaledScore,
+            completedAt: new Date(),
+          });
+          if (typeof userDrive.save === 'function') {
+            await userDrive.save();
           }
         }
-        if (typeof drive.save === 'function') {
-          await drive.save();
+      } else {
+        let drive = null;
+        if (mongoose.connection.readyState === 1) {
+          drive = await PlacementDrive.findOne({
+            user: req.user._id,
+            $or: [
+              { 'rounds.round2_technical.sessionId': id },
+              { 'rounds.round4_resume.sessionId': id }
+            ]
+          });
+        }
+        if (!drive) {
+          drive = memoryPlacementDrives.find(
+            (d) => String(d.user) === String(req.user._id) &&
+              (String(d.rounds?.round2_technical?.sessionId) === String(id) ||
+                String(d.rounds?.round4_resume?.sessionId) === String(id))
+          );
+        }
+        if (drive) {
+          if (String(drive.rounds?.round2_technical?.sessionId) === String(id)) {
+            const passThresh = drive.rounds.round2_technical.passThreshold || 60;
+            drive.rounds.round2_technical.mode = 'official';
+            drive.rounds.round2_technical.score = scaledScore;
+            drive.rounds.round2_technical.categoryBreakdown = categoryBreakdown;
+            drive.rounds.round2_technical.completedAt = new Date();
+            if (scaledScore >= passThresh) {
+              drive.rounds.round2_technical.passed = true;
+              drive.rounds.round2_technical.status = 'completed';
+              if (drive.rounds.round3_gd.status === 'locked') {
+                drive.rounds.round3_gd.status = 'unlocked';
+              }
+              drive.currentRound = Math.max(drive.currentRound || 1, 3);
+            }
+          } else if (String(drive.rounds?.round4_resume?.sessionId) === String(id)) {
+            const passThresh = drive.rounds.round4_resume.passThreshold || 60;
+            drive.rounds.round4_resume.mode = 'official';
+            drive.rounds.round4_resume.score = scaledScore;
+            drive.rounds.round4_resume.categoryBreakdown = categoryBreakdown;
+            drive.rounds.round4_resume.completedAt = new Date();
+            if (scaledScore >= passThresh) {
+              drive.rounds.round4_resume.passed = true;
+              drive.rounds.round4_resume.status = 'completed';
+              drive.currentRound = 5;
+              drive.status = 'completed';
+            }
+          }
+          if (typeof drive.save === 'function') {
+            await drive.save();
+          }
         }
       }
     } catch (syncErr) {

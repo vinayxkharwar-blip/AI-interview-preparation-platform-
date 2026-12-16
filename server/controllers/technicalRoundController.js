@@ -813,14 +813,19 @@ export const submitTechnicalSubmission = async (req, res) => {
         ? Number((uniqueScores.reduce((s, n) => s + n, 0) / uniqueScores.length).toFixed(1))
         : 0;
 
-    const passed = technicalRoundPassed(session, {
-      averageScore,
-      codingSubmittedCount: submittedCodingQuestionIds.size,
-      codingCount: companyProfile.codingCount,
-    });
+    const isPracticeMode = session.mode === 'practice';
+    const passed = isPracticeMode
+      ? false
+      : technicalRoundPassed(session, {
+          averageScore,
+          codingSubmittedCount: submittedCodingQuestionIds.size,
+          codingCount: companyProfile.codingCount,
+        });
 
     session.overallScore = averageScore;
-    session.technicalPassed = passed;
+    if (!isPracticeMode) {
+      session.technicalPassed = passed;
+    }
     if (submittedCodingQuestionIds.size >= companyProfile.codingCount && uniqueScores.length >= questions.length) {
       session.status = 'completed';
     }
@@ -831,17 +836,53 @@ export const submitTechnicalSubmission = async (req, res) => {
       const memIdx = memorySessions.findIndex((s) => String(s._id) === String(sessionId));
       if (memIdx >= 0) {
         memorySessions[memIdx].overallScore = session.overallScore;
-        memorySessions[memIdx].technicalPassed = session.technicalPassed;
+        if (!isPracticeMode) {
+          memorySessions[memIdx].technicalPassed = session.technicalPassed;
+        }
         memorySessions[memIdx].status = session.status;
       }
     }
 
-    // Unlock Round 3 on any PlacementDrive linked to this Round 2 session
-    if (passed && mongoose.connection.readyState === 1) {
+    if (isPracticeMode) {
+      // Save practice score separately; NEVER touch official rounds, attempts, or Round 3 unlock
+      if (mongoose.connection.readyState === 1) {
+        try {
+          const userDrive = await PlacementDrive.findOne({
+            user: req.user._id || req.user.id,
+          }).sort({ updatedAt: -1, createdAt: -1 });
+          if (userDrive) {
+            userDrive.practiceResults = userDrive.practiceResults || {};
+            if (!Array.isArray(userDrive.practiceResults.round2_technical)) {
+              userDrive.practiceResults.round2_technical = [];
+            }
+            const existingIdx = userDrive.practiceResults.round2_technical.findIndex(
+              (entry) => String(entry.sessionId) === String(sessionId)
+            );
+            const practiceEntry = {
+              mode: 'practice',
+              sessionId,
+              companyId: companyProfile.id,
+              score: Math.round(averageScore * 10),
+              completedAt: new Date(),
+            };
+            if (existingIdx >= 0) {
+              userDrive.practiceResults.round2_technical[existingIdx] = practiceEntry;
+            } else {
+              userDrive.practiceResults.round2_technical.push(practiceEntry);
+            }
+            await userDrive.save();
+          }
+        } catch (practiceErr) {
+          console.warn('[Technical Practice Save Notice]', practiceErr.message);
+        }
+      }
+    } else if (passed && mongoose.connection.readyState === 1) {
+      // Unlock Round 3 ONLY for official attempts that pass Round 2
       try {
         const linkedDrive = await PlacementDrive.findOne({ 'rounds.round2_technical.sessionId': sessionId });
         if (linkedDrive) {
           const r2 = linkedDrive.rounds.round2_technical;
+          r2.mode = 'official';
           r2.score = Math.round(averageScore * 10);
           r2.passed = true;
           r2.status = 'completed';
@@ -862,7 +903,9 @@ export const submitTechnicalSubmission = async (req, res) => {
     return res.json({
       answer: savedAnswer,
       feedback: savedFeedback,
+      mode: isPracticeMode ? 'practice' : 'official',
       result: {
+        mode: isPracticeMode ? 'practice' : 'official',
         score: graded.score,
         correctness: graded.correctness,
         complexity: graded.complexity,
@@ -875,12 +918,13 @@ export const submitTechnicalSubmission = async (req, res) => {
         evaluationSource: graded.evaluationSource,
       },
       sessionProgress: {
+        mode: isPracticeMode ? 'practice' : 'official',
         averageScore,
         codingSubmittedCount: submittedCodingQuestionIds.size,
         requiredCodingCount: companyProfile.codingCount,
         totalProblems: questions.length,
         submittedProblems: latestFeedbackByQuestion.size,
-        technicalPassed: passed,
+        technicalPassed: isPracticeMode ? false : passed,
         hasPendingEstimate: Array.from(latestFeedbackByQuestion.values()).some(
           (f) => f.evaluationSource === 'heuristic'
         ),

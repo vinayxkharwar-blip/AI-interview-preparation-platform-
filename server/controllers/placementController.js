@@ -677,6 +677,7 @@ export const getDriveById = async (req, res) => {
 export const startAptitudeTest = async (req, res) => {
   try {
     const { id } = req.params;
+    const mode = req.body?.mode === 'practice' ? 'practice' : 'official';
     const drive = await findDrive({ _id: id });
 
     if (!drive) return res.status(404).json({ message: 'Placement drive not found' });
@@ -686,19 +687,16 @@ export const startAptitudeTest = async (req, res) => {
 
     const round1 = drive.rounds.round1_aptitude;
 
-    // Check retry limits
-    if (round1.attempts >= round1.maxAttempts && !round1.passed) {
+    // Official attempt limit check only applies to official mode
+    if (mode === 'official' && round1.attempts >= round1.maxAttempts && !round1.passed) {
       return res.status(400).json({
-        message: `Maximum retry limit of ${round1.maxAttempts} attempts reached for Aptitude Test. You may restart the Placement Drive.`,
+        message: `Maximum retry limit of ${round1.maxAttempts} attempts reached for Aptitude Test. You may restart the Placement Drive or continue in Practice mode.`,
       });
     }
 
     // Generate randomized 15-question test
     const { fullQuestions, clientQuestions } = generateAptitudeTest();
-
-    // Securely cache the full questions in drive for verification on submit
-    round1.status = 'in_progress';
-    round1.questions = fullQuestions.map((q) => ({
+    const formattedQuestions = fullQuestions.map((q) => ({
       questionId: q.id,
       section: q.section,
       questionText: q.questionText,
@@ -709,10 +707,23 @@ export const startAptitudeTest = async (req, res) => {
       isCorrect: false,
     }));
 
+    if (mode === 'practice') {
+      drive.practiceSession = drive.practiceSession || {};
+      drive.practiceSession.round1_aptitude = {
+        questions: formattedQuestions,
+        startedAt: new Date(),
+      };
+    } else {
+      round1.mode = 'official';
+      round1.status = 'in_progress';
+      round1.questions = formattedQuestions;
+    }
+
     await saveDrive(drive);
 
     res.json({
-      message: 'Aptitude test started successfully',
+      message: mode === 'practice' ? 'Practice aptitude test started successfully' : 'Aptitude test started successfully',
+      mode,
       currentAttempt: round1.attempts + 1,
       maxAttempts: round1.maxAttempts,
       durationMinutes: 15,
@@ -725,13 +736,14 @@ export const startAptitudeTest = async (req, res) => {
 };
 
 /**
- * @desc Submit Aptitude Test answers, score server-side, unlock Round 2 if passed
+ * @desc Submit Aptitude Test answers, score server-side, unlock Round 2 if official & passed
  * @route POST /api/placement/:id/aptitude/submit
  */
 export const submitAptitudeTest = async (req, res) => {
   try {
     const { id } = req.params;
-    const { answers = {}, timeSpentSeconds = 0 } = req.body;
+    const { answers = {}, timeSpentSeconds = 0, mode: rawMode } = req.body;
+    const mode = rawMode === 'practice' ? 'practice' : 'official';
 
     const drive = await findDrive({ _id: id });
     if (!drive) return res.status(404).json({ message: 'Placement drive not found' });
@@ -741,9 +753,50 @@ export const submitAptitudeTest = async (req, res) => {
 
     const round1 = drive.rounds.round1_aptitude;
 
-    // Concurrency guard: reject if already completed or locked
+    if (mode === 'practice') {
+      const practiceQuestions = drive.practiceSession?.round1_aptitude?.questions || [];
+      if (practiceQuestions.length === 0) {
+        return res.status(400).json({ message: 'No active practice aptitude test found. Please start practice again.' });
+      }
+
+      const evaluation = evaluateAptitudeAnswers(practiceQuestions, answers);
+      drive.practiceResults = drive.practiceResults || {};
+      if (!Array.isArray(drive.practiceResults.round1_aptitude)) {
+        drive.practiceResults.round1_aptitude = [];
+      }
+      drive.practiceResults.round1_aptitude.push({
+        mode: 'practice',
+        score: evaluation.score,
+        totalCorrect: evaluation.totalCorrect,
+        totalQuestions: evaluation.totalQuestions,
+        completedAt: new Date(),
+      });
+
+      const savedDrive = await saveDrive(drive);
+      return res.json({
+        message: 'Practice aptitude test evaluated.',
+        mode: 'practice',
+        result: {
+          mode: 'practice',
+          score: evaluation.score,
+          passed: null,
+          passThreshold: round1.passThreshold,
+          totalCorrect: evaluation.totalCorrect,
+          totalQuestions: evaluation.totalQuestions,
+          breakdown: evaluation.breakdown,
+          feedback: evaluation.feedback,
+          questions: evaluation.questions,
+        },
+        drive: savedDrive,
+      });
+    }
+
+    // Concurrency guard: reject if already completed in official mode
     if (round1.status === 'completed' && round1.passed) {
       return res.status(400).json({ message: 'Aptitude test has already been passed.' });
+    }
+    if (round1.attempts >= round1.maxAttempts && !round1.passed) {
+      return res.status(400).json({ message: `Maximum retry limit of ${round1.maxAttempts} official attempts reached.` });
     }
 
     const fullQuestions = round1.questions || [];
@@ -754,6 +807,7 @@ export const submitAptitudeTest = async (req, res) => {
     // Evaluate answers server-side
     const evaluation = evaluateAptitudeAnswers(fullQuestions, answers);
 
+    round1.mode = 'official';
     round1.attempts += 1;
     round1.score = evaluation.score;
     round1.passed = evaluation.passed;
@@ -783,7 +837,9 @@ export const submitAptitudeTest = async (req, res) => {
 
     res.json({
       message: evaluation.passed ? 'Congratulations! You passed the Aptitude Test.' : 'Aptitude test not cleared.',
+      mode: 'official',
       result: {
+        mode: 'official',
         score: evaluation.score,
         passed: evaluation.passed,
         passThreshold: round1.passThreshold,
@@ -814,7 +870,8 @@ export const submitAptitudeTest = async (req, res) => {
 export const startTechnicalRound = async (req, res) => {
   try {
     const { id } = req.params;
-    const { difficulty = 'mid', companyId: rawCompanyId } = req.body || {};
+    const { difficulty = 'mid', companyId: rawCompanyId, mode: rawMode } = req.body || {};
+    const mode = rawMode === 'practice' ? 'practice' : 'official';
 
     if (rawCompanyId !== undefined && rawCompanyId !== null && typeof rawCompanyId !== 'string') {
       return res.status(400).json({ message: 'companyId must be a string when provided.' });
@@ -829,18 +886,21 @@ export const startTechnicalRound = async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: You do not have access to this drive' });
     }
 
-    // SERVER-SIDE ROUND UNLOCK CHECK: Round 1 must be passed
-    if (!drive.rounds.round1_aptitude.passed) {
-      return res.status(400).json({
-        message: 'Round 1 (Aptitude Test) must be successfully passed before unlocking Round 2 (Technical Interview).',
-      });
-    }
-
     const round2 = drive.rounds.round2_technical;
-    if (round2.attempts >= round2.maxAttempts && !round2.passed) {
-      return res.status(400).json({
-        message: `Maximum retry limit of ${round2.maxAttempts} attempts reached for Technical Interview.`,
-      });
+
+    // SERVER-SIDE ROUND UNLOCK & ATTEMPT CHECK: applies strictly to official mode
+    if (mode === 'official') {
+      if (!drive.rounds.round1_aptitude.passed) {
+        return res.status(400).json({
+          message: 'Round 1 (Aptitude Test) must be successfully passed before unlocking Round 2 (Technical Interview).',
+        });
+      }
+
+      if (round2.attempts >= round2.maxAttempts && !round2.passed) {
+        return res.status(400).json({
+          message: `Maximum retry limit of ${round2.maxAttempts} official attempts reached for Technical Interview. Practice mode remains available.`,
+        });
+      }
     }
 
     const targetRole = drive.targetRole || req.user.targetRole || 'Full Stack Engineer';
@@ -848,7 +908,7 @@ export const startTechnicalRound = async (req, res) => {
     const userId = req.user._id || req.user.id;
     const expectedTotalQuestions = companyProfile.codingCount + companyProfile.conceptCount;
 
-    // 1. Create linked Session record with explicit validated companyId
+    // 1. Create linked Session record with explicit validated companyId & mode
     let session = null;
     if (mongoose.connection.readyState === 1) {
       try {
@@ -862,6 +922,7 @@ export const startTechnicalRound = async (req, res) => {
           status: 'in_progress',
           focusTopic: `${companyProfile.name} Technical Coding Assessment`,
           companyId: companyProfile.id,
+          mode,
           technicalPassed: false,
         });
       } catch (e) {
@@ -881,19 +942,24 @@ export const startTechnicalRound = async (req, res) => {
         status: 'in_progress',
         focusTopic: `${companyProfile.name} Technical Coding Assessment`,
         companyId: companyProfile.id,
+        mode,
         technicalPassed: false,
         createdAt: new Date(),
       };
     }
     memorySessions.push(session);
 
-    // Update drive with linked session
-    round2.sessionId = sessionId;
-    round2.status = 'in_progress';
-    await saveDrive(drive);
+    // Update official drive slot ONLY for official attempts
+    if (mode === 'official') {
+      round2.mode = 'official';
+      round2.sessionId = sessionId;
+      round2.status = 'in_progress';
+      await saveDrive(drive);
+    }
 
     res.json({
-      message: 'Technical round session initialized',
+      message: mode === 'practice' ? 'Practice technical round session initialized' : 'Technical round session initialized',
+      mode,
       sessionId,
       companyId: companyProfile.id,
       companyProfile,
@@ -938,6 +1004,18 @@ export const syncTechnicalRound = async (req, res) => {
 
     if (!session) {
       return res.status(404).json({ message: 'Linked technical interview session not found.' });
+    }
+
+    if (session.mode === 'practice') {
+      return res.status(400).json({
+        message: 'Practice sessions are stored separately and cannot be synced as official Round 2 attempts.',
+      });
+    }
+
+    if (round2.attempts >= round2.maxAttempts && !round2.passed) {
+      return res.status(400).json({
+        message: `Maximum retry limit of ${round2.maxAttempts} official attempts reached for Round 2.`,
+      });
     }
 
     if (session.evaluationStatus === 'FAILED') {
@@ -1006,6 +1084,7 @@ export const syncTechnicalRound = async (req, res) => {
       passed = score >= round2.passThreshold;
     }
 
+    round2.mode = 'official';
     round2.attempts += 1;
     round2.score = score;
     round2.passed = passed;
@@ -1054,7 +1133,8 @@ export const syncTechnicalRound = async (req, res) => {
 export const startGDRound = async (req, res) => {
   try {
     const { id } = req.params;
-    const { topicIndex = 0 } = req.body;
+    const { topicIndex = 0, mode: rawMode } = req.body || {};
+    const mode = rawMode === 'practice' ? 'practice' : 'official';
 
     const drive = await findDrive({ _id: id });
     if (!drive) return res.status(404).json({ message: 'Placement drive not found' });
@@ -1062,31 +1142,45 @@ export const startGDRound = async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: You do not have access to this drive' });
     }
 
-    // SERVER-SIDE UNLOCK CHECK: Round 2 must be passed
-    if (!drive.rounds.round2_technical.passed) {
-      return res.status(400).json({
-        message: 'Round 2 (Technical Interview) must be successfully passed before unlocking Round 3 (Group Discussion).',
-      });
-    }
-
     const round3 = drive.rounds.round3_gd;
-    if (round3.attempts >= round3.maxAttempts && !round3.passed) {
-      return res.status(400).json({
-        message: `Maximum retry limit of ${round3.maxAttempts} attempts reached for Group Discussion.`,
-      });
+
+    // SERVER-SIDE UNLOCK & ATTEMPT CHECK: applies strictly to official mode
+    if (mode === 'official') {
+      if (!drive.rounds.round2_technical.passed) {
+        return res.status(400).json({
+          message: 'Round 2 (Technical Interview) must be successfully passed before unlocking Round 3 (Group Discussion).',
+        });
+      }
+
+      if (round3.attempts >= round3.maxAttempts && !round3.passed) {
+        return res.status(400).json({
+          message: `Maximum retry limit of ${round3.maxAttempts} attempts reached for Group Discussion.`,
+        });
+      }
     }
 
     const initialGD = initializeGDRound(topicIndex);
 
-    round3.status = 'in_progress';
-    round3.topic = initialGD.topic;
-    round3.discussionContext = initialGD.discussionContext;
-    round3.transcript = initialGD.transcript;
+    if (mode === 'practice') {
+      drive.practiceSession = drive.practiceSession || {};
+      drive.practiceSession.round3_gd = {
+        topic: initialGD.topic,
+        discussionContext: initialGD.discussionContext,
+        transcript: initialGD.transcript,
+      };
+    } else {
+      round3.mode = 'official';
+      round3.status = 'in_progress';
+      round3.topic = initialGD.topic;
+      round3.discussionContext = initialGD.discussionContext;
+      round3.transcript = initialGD.transcript;
+    }
 
     await saveDrive(drive);
 
     res.json({
-      message: 'Group discussion initiated',
+      message: mode === 'practice' ? 'Practice group discussion initiated' : 'Group discussion initiated',
+      mode,
       topic: initialGD.topic,
       discussionContext: initialGD.discussionContext,
       transcript: initialGD.transcript,
@@ -1105,7 +1199,8 @@ export const startGDRound = async (req, res) => {
 export const sendGDMessage = async (req, res) => {
   try {
     const { id } = req.params;
-    const { message } = req.body;
+    const { message, mode: rawMode } = req.body || {};
+    const mode = rawMode === 'practice' ? 'practice' : 'official';
 
     if (!message || !message.trim()) {
       return res.status(400).json({ message: 'Message text is required.' });
@@ -1117,7 +1212,15 @@ export const sendGDMessage = async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: You do not have access to this drive' });
     }
 
-    const round3 = drive.rounds.round3_gd;
+    let gdState = drive.rounds.round3_gd;
+    if (mode === 'practice') {
+      drive.practiceSession = drive.practiceSession || {};
+      if (!drive.practiceSession.round3_gd) {
+        drive.practiceSession.round3_gd = { topic: '', discussionContext: '', transcript: [] };
+      }
+      gdState = drive.practiceSession.round3_gd;
+    }
+
     const candidateMsg = {
       speaker: `${req.user.name || 'Candidate'} (You)`,
       role: 'candidate',
@@ -1125,22 +1228,23 @@ export const sendGDMessage = async (req, res) => {
       timestamp: new Date(),
     };
 
-    round3.transcript.push(candidateMsg);
+    gdState.transcript.push(candidateMsg);
 
     // Generate AI peer and moderator responses
     const peerResponses = await generatePeerResponses(
       candidateMsg.text,
-      round3.transcript,
-      round3.topic
+      gdState.transcript,
+      gdState.topic
     );
 
-    peerResponses.forEach((m) => round3.transcript.push(m));
+    peerResponses.forEach((m) => gdState.transcript.push(m));
     await saveDrive(drive);
 
     res.json({
+      mode,
       candidateMessage: candidateMsg,
       peerResponses,
-      transcript: round3.transcript,
+      transcript: gdState.transcript,
     });
   } catch (error) {
     console.error('[sendGDMessage Error]', error);
@@ -1155,10 +1259,47 @@ export const sendGDMessage = async (req, res) => {
 export const evaluateGDRound = async (req, res) => {
   try {
     const { id } = req.params;
+    const mode = req.body?.mode === 'practice' ? 'practice' : 'official';
     const drive = await findDrive({ _id: id });
     if (!drive) return res.status(404).json({ message: 'Placement drive not found' });
     if (!checkOwnership(drive, req.user)) {
       return res.status(403).json({ message: 'Forbidden: You do not have access to this drive' });
+    }
+
+    if (mode === 'practice') {
+      const practiceGD = drive.practiceSession?.round3_gd || { topic: '', transcript: [] };
+      const evaluation = await evaluateGDPerformance(practiceGD.transcript, practiceGD.topic);
+
+      if (evaluation.evaluationStatus === 'FAILED') {
+        return res.status(422).json({
+          message: 'AI evaluation service temporarily unavailable for practice Group Discussion. Please try again.',
+          evaluationStatus: 'FAILED',
+          mode: 'practice',
+          evaluation: { ...evaluation, mode: 'practice' },
+          drive,
+        });
+      }
+
+      drive.practiceResults = drive.practiceResults || {};
+      if (!Array.isArray(drive.practiceResults.round3_gd)) {
+        drive.practiceResults.round3_gd = [];
+      }
+      drive.practiceResults.round3_gd.push({
+        mode: 'practice',
+        topic: practiceGD.topic || '',
+        score: evaluation.score,
+        rubrics: evaluation.rubrics,
+        completedAt: new Date(),
+      });
+
+      await saveDrive(drive);
+
+      return res.json({
+        message: 'Practice Group Discussion evaluated!',
+        mode: 'practice',
+        evaluation: { ...evaluation, mode: 'practice', passed: null },
+        drive,
+      });
     }
 
     const round3 = drive.rounds.round3_gd;
@@ -1180,6 +1321,7 @@ export const evaluateGDRound = async (req, res) => {
       });
     }
 
+    round3.mode = 'official';
     round3.attempts += 1;
     round3.score = evaluation.score;
     round3.passed = evaluation.passed;
@@ -1290,7 +1432,8 @@ export const retryGDRound = async (req, res) => {
 export const startResumeRound = async (req, res) => {
   try {
     const { id } = req.params;
-    const { resumeId } = req.body;
+    const { resumeId, mode: rawMode } = req.body || {};
+    const mode = rawMode === 'practice' ? 'practice' : 'official';
 
     const drive = await findDrive({ _id: id });
     if (!drive) return res.status(404).json({ message: 'Placement drive not found' });
@@ -1298,18 +1441,21 @@ export const startResumeRound = async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: You do not have access to this drive' });
     }
 
-    // SERVER-SIDE UNLOCK CHECK: Round 3 must be passed
-    if (!drive.rounds.round3_gd.passed) {
-      return res.status(400).json({
-        message: 'Round 3 (Group Discussion) must be successfully passed before unlocking Round 4 (Resume-Based Interview).',
-      });
-    }
-
     const round4 = drive.rounds.round4_resume;
-    if (round4.attempts >= round4.maxAttempts && !round4.passed) {
-      return res.status(400).json({
-        message: `Maximum retry limit of ${round4.maxAttempts} attempts reached for Resume-Based Interview.`,
-      });
+
+    // SERVER-SIDE UNLOCK & ATTEMPT CHECK: applies strictly to official mode
+    if (mode === 'official') {
+      if (!drive.rounds.round3_gd.passed) {
+        return res.status(400).json({
+          message: 'Round 3 (Group Discussion) must be successfully passed before unlocking Round 4 (Resume-Based Interview).',
+        });
+      }
+
+      if (round4.attempts >= round4.maxAttempts && !round4.passed) {
+        return res.status(400).json({
+          message: `Maximum retry limit of ${round4.maxAttempts} attempts reached for Resume-Based Interview.`,
+        });
+      }
     }
 
     const userId = req.user._id || req.user.id;
@@ -1355,6 +1501,7 @@ export const startResumeRound = async (req, res) => {
           difficulty: 'mid',
           totalQuestions: 5,
           status: 'in_progress',
+          mode,
           focusTopic: 'Resume Deep Dive: Projects, Architecture & Personal Contributions',
         });
       } catch (e) {
@@ -1373,6 +1520,7 @@ export const startResumeRound = async (req, res) => {
         difficulty: 'mid',
         totalQuestions: 5,
         status: 'in_progress',
+        mode,
         focusTopic: 'Resume Deep Dive: Projects, Architecture & Personal Contributions',
         createdAt: new Date(),
       };
@@ -1474,13 +1622,17 @@ Format strictly as JSON:
     }
     questionsToSave.forEach((q) => memoryQuestions.push(q));
 
-    round4.sessionId = sessionId;
-    round4.resumeId = targetResume?._id || null;
-    round4.status = 'in_progress';
-    await saveDrive(drive);
+    if (mode === 'official') {
+      round4.mode = 'official';
+      round4.sessionId = sessionId;
+      round4.resumeId = targetResume?._id || null;
+      round4.status = 'in_progress';
+      await saveDrive(drive);
+    }
 
     res.json({
-      message: 'Resume-based interview session initiated',
+      message: mode === 'practice' ? 'Practice resume-based interview session initiated' : 'Resume-based interview session initiated',
+      mode,
       sessionId,
       session,
       resume: targetResume,
@@ -1525,6 +1677,12 @@ export const syncResumeRound = async (req, res) => {
       return res.status(404).json({ message: 'Linked resume session not found.' });
     }
 
+    if (session.mode === 'practice') {
+      return res.status(400).json({
+        message: 'Practice sessions are stored separately and cannot be synced as official Round 4 attempts.',
+      });
+    }
+
     if (session.evaluationStatus === 'FAILED') {
       round4.evaluationStatus = 'FAILED';
       round4.passed = false;
@@ -1541,7 +1699,14 @@ export const syncResumeRound = async (req, res) => {
       score = Math.round(score * 10);
     }
 
+    if (round4.attempts >= round4.maxAttempts && !round4.passed) {
+      return res.status(400).json({
+        message: `Maximum retry limit of ${round4.maxAttempts} official attempts reached for Resume-Based Interview.`,
+      });
+    }
+
     const passed = score >= round4.passThreshold;
+    round4.mode = 'official';
     round4.attempts += 1;
     round4.score = score;
     round4.passed = passed;
