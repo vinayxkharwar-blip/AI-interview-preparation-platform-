@@ -691,13 +691,25 @@ export default function LandingPage() {
           }`}
         >
           <div className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-3.5 sm:px-8 lg:px-12">
-            {/* Brand */}
-            <a
-              href="#home"
-              className="pp-serif inline-flex min-h-[44px] items-center text-[28px] leading-none text-[#0B2E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded-lg px-1"
-            >
-              PrepPilot
-            </a>
+            {/* Left: Mobile Hamburger + Brand */}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={mobileMenuOpen}
+                className="lg:hidden inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#0B2E22]/15 text-[#0B2E22] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22]"
+              >
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </button>
+
+              <a
+                href="#home"
+                className="pp-serif inline-flex min-h-[44px] items-center text-[28px] leading-none text-[#0B2E22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22] rounded-lg px-1"
+              >
+                PrepPilot
+              </a>
+            </div>
 
             {/* Centered Desktop Links */}
             <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-7">
@@ -727,17 +739,6 @@ export default function LandingPage() {
                 Sign up
               </Link>
             </div>
-
-            {/* Mobile Hamburger */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#0B2E22]/15 text-[#0B2E22] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E22]"
-            >
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            </button>
           </div>
         </header>
 
@@ -750,8 +751,7 @@ export default function LandingPage() {
             className="fixed inset-0 z-50 flex flex-col justify-between bg-white px-5 py-4 lg:hidden"
           >
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#0B2E22]/10">
-                <span className="pp-serif text-[28px] leading-none text-[#0B2E22]">PrepPilot</span>
+              <div className="flex items-center gap-3 pb-4 border-b border-[#0B2E22]/10">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
@@ -760,6 +760,7 @@ export default function LandingPage() {
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
+                <span className="pp-serif text-[28px] leading-none text-[#0B2E22]">PrepPilot</span>
               </div>
 
               <nav aria-label="Mobile links" className="mt-6 flex flex-col gap-1">

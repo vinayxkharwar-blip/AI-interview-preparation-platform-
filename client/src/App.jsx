@@ -1,6 +1,6 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthContext, AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { Loader2 } from 'lucide-react';
@@ -35,14 +35,21 @@ function RouteFallback() {
 }
 
 function MainLayout() {
+  const { user } = useContext(AuthContext);
   const location = useLocation();
   const isLandingPage = location.pathname === '/';
+  const isAuthPage = ['/login', '/register', '/forgot-password'].includes(location.pathname);
+  const useSidebarLayout = Boolean(user) && !isLandingPage && !isAuthPage;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF7] text-[#0B2E22] selection:bg-[#C6F432] selection:text-[#0B2E22] flex flex-col font-sans-body">
-      {!isLandingPage && <Navbar />}
-      
-      <main className="flex-1">
+    <div
+      className={`min-h-screen bg-[#FAFAF7] text-[#0B2E22] selection:bg-[#C6F432] selection:text-[#0B2E22] flex font-sans-body ${
+        useSidebarLayout ? 'flex-col lg:flex-row' : 'flex-col'
+      }`}
+    >
+      {!isLandingPage && <Navbar sidebarMode={useSidebarLayout} />}
+
+      <main className="flex-1 min-w-0">
         <Suspense fallback={<RouteFallback />}>
           <Routes>
           {/* Public Landing & Auth Routes */}
